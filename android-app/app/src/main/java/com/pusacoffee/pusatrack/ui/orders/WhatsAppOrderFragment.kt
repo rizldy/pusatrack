@@ -13,6 +13,7 @@ import com.pusacoffee.pusatrack.data.model.LeadTimeFormatter
 import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentWhatsappOrderBinding
 import com.pusacoffee.pusatrack.utils.IntentHelper
+import com.pusacoffee.pusatrack.utils.MotionHelper
 
 class WhatsAppOrderFragment : Fragment() {
 
@@ -51,10 +52,11 @@ class WhatsAppOrderFragment : Fragment() {
         }
 
         binding.btnLater.setOnClickListener {
-            val navOptions = NavOptions.Builder()
-                .setPopUpTo(R.id.ordersFragment, false)
-                .setLaunchSingleTop(true)
-                .build()
+            val navOptions = MotionHelper.fadeNavOptions(
+                popUpToId = R.id.ordersFragment,
+                inclusive = false,
+                launchSingleTop = true
+            )
             findNavController().navigate(R.id.ordersFragment, null, navOptions)
         }
     }

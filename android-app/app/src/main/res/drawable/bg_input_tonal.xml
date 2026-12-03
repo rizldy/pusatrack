@@ -4,24 +4,24 @@
         <shape android:shape="rectangle">
             <solid android:color="@color/bg_white" />
             <stroke
-                android:width="1.8dp"
+                android:width="1.6dp"
                 android:color="@color/primary_forest" />
-            <corners android:radius="15dp" />
+            <corners android:radius="@dimen/radius_input" />
         </shape>
     </item>
     <item android:state_activated="true">
         <shape android:shape="rectangle">
             <solid android:color="@color/bg_white" />
             <stroke
-                android:width="1.8dp"
+                android:width="1.6dp"
                 android:color="@color/primary_forest" />
-            <corners android:radius="15dp" />
+            <corners android:radius="@dimen/radius_input" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/surface_tonal" />
-            <corners android:radius="15dp" />
+            <corners android:radius="@dimen/radius_input" />
         </shape>
     </item>
 </selector>

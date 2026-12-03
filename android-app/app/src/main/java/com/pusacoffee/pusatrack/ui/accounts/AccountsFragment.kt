@@ -19,6 +19,7 @@ import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.User
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.databinding.FragmentAccountsBinding
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.launch
 
 class AccountsFragment : Fragment() {
@@ -48,7 +49,7 @@ class AccountsFragment : Fragment() {
         val currentUserId = SessionManager(requireContext()).getUserId()
         adapter = AccountAdapter(currentUserId) { user ->
             val args = Bundle().apply { putInt("userId", user.userId) }
-            findNavController().navigate(R.id.accountDetailFragment, args)
+            findNavController().navigatePush(R.id.accountDetailFragment, args)
         }
 
         binding.rvAccounts.layoutManager = LinearLayoutManager(requireContext())
@@ -56,7 +57,7 @@ class AccountsFragment : Fragment() {
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.fabAddAccount.setOnClickListener {
-            findNavController().navigate(R.id.addAccountFragment)
+            findNavController().navigatePush(R.id.addAccountFragment)
         }
 
         binding.etSearch.setOnFocusChangeListener { _, hasFocus ->

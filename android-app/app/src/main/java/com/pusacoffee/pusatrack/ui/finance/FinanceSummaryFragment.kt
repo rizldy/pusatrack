@@ -28,6 +28,7 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentFinanceSummaryBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -52,7 +53,7 @@ class FinanceSummaryFragment : Fragment() {
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.fabRecordExpense.setOnClickListener {
-            findNavController().navigate(R.id.expensesFragment)
+            findNavController().navigatePush(R.id.expensesFragment)
         }
 
         binding.btnPeriodDaily.setOnClickListener { selectPeriod(FinancePeriod.DAILY) }

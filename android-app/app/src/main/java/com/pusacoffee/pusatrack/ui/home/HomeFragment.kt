@@ -27,6 +27,9 @@ import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentHomeBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.navigateFade
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
@@ -63,6 +66,13 @@ class HomeFragment : Fragment() {
         binding.tvGreeting.text = DateFormatter.getGreeting()
         binding.tvUserName.text = fullName
         binding.tvHeroDate.text = DateFormatter.formatDate()
+
+        val words = fullName.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        binding.tvProfileInitials.text = when {
+            words.size >= 2 -> "${words[0][0]}${words[1][0]}".uppercase()
+            words.size == 1 -> words[0].take(2).uppercase()
+            else -> "KR"
+        }
     }
 
     private fun observeLiveSummaries() {
@@ -147,8 +157,15 @@ class HomeFragment : Fragment() {
     private fun setupClickListeners() {
         val mainActivity = activity as? MainActivity
 
+        MotionHelper.attachPressScale(binding.btnOpenCashier)
+        MotionHelper.attachPressScale(binding.btnProfileAvatar, 0.94f)
+
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
+        }
+
+        binding.btnProfileAvatar.setOnClickListener {
+            findNavController().navigatePush(R.id.accountsFragment)
         }
 
         binding.btnOpenCashier.setOnClickListener {
@@ -160,14 +177,14 @@ class HomeFragment : Fragment() {
         }
 
         binding.cardExpenseToday.setOnClickListener {
-            findNavController().navigate(R.id.financeFragment)
+            findNavController().navigatePush(R.id.financeFragment)
         }
 
         binding.cardLastTransaction.setOnClickListener {
             val saleId = latestSaleId
             if (saleId != null) {
                 val args = Bundle().apply { putInt("saleId", saleId) }
-                findNavController().navigate(R.id.transactionDetailFragment, args)
+                findNavController().navigatePush(R.id.transactionDetailFragment, args)
             } else {
                 mainActivity?.navigateToTab(R.id.historyFragment)
             }
@@ -183,27 +200,27 @@ class HomeFragment : Fragment() {
 
         // Menu Lainnya
         binding.menuFinance.setOnClickListener {
-            findNavController().navigate(R.id.financeFragment)
+            findNavController().navigatePush(R.id.financeFragment)
         }
 
         binding.menuReports.setOnClickListener {
-            findNavController().navigate(R.id.reportsFragment)
+            findNavController().navigatePush(R.id.reportsFragment)
         }
 
         binding.menuExpenses.setOnClickListener {
-            findNavController().navigate(R.id.expensesFragment)
+            findNavController().navigatePush(R.id.expensesFragment)
         }
 
         binding.menuProducts.setOnClickListener {
-            findNavController().navigate(R.id.productsFragment)
+            findNavController().navigatePush(R.id.productsFragment)
         }
 
         binding.menuStockCheck.setOnClickListener {
-            findNavController().navigate(R.id.stockCheckFragment)
+            findNavController().navigatePush(R.id.stockCheckFragment)
         }
 
         binding.menuAccounts.setOnClickListener {
-            findNavController().navigate(R.id.accountsFragment)
+            findNavController().navigatePush(R.id.accountsFragment)
         }
 
         binding.menuLogout.setOnClickListener {
@@ -225,10 +242,11 @@ class HomeFragment : Fragment() {
     private fun performLogout() {
         viewLifecycleOwner.lifecycleScope.launch {
             authRepository.logout()
-            val navOptions = NavOptions.Builder()
-                .setPopUpTo(R.id.nav_graph, true)
-                .build()
-            findNavController().navigate(R.id.loginFragment, null, navOptions)
+            findNavController().navigateFade(
+                destinationId = R.id.loginFragment,
+                popUpToId = R.id.nav_graph,
+                inclusive = true
+            )
         }
     }
 

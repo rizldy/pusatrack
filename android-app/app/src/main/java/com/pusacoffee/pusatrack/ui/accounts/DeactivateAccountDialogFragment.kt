@@ -11,6 +11,7 @@ import android.view.Window
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import com.pusacoffee.pusatrack.databinding.DialogDeactivateAccountBinding
+import com.pusacoffee.pusatrack.utils.MotionHelper
 
 class DeactivateAccountDialogFragment : DialogFragment() {
 
@@ -34,6 +35,7 @@ class DeactivateAccountDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        MotionHelper.applyDialogAnimation(dialog)
         dialog?.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = (resources.displayMetrics.widthPixels * 0.92).toInt()

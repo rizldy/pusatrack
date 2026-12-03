@@ -20,6 +20,7 @@ import com.pusacoffee.pusatrack.databinding.FragmentCreateOrderBinding
 import com.pusacoffee.pusatrack.databinding.ItemCartRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
 import java.util.Calendar
 
 class CreateOrderFragment : Fragment() {
@@ -66,9 +67,10 @@ class CreateOrderFragment : Fragment() {
         ) { _, bundle ->
             val createdOrderId = bundle.getInt(ConfirmOrderDialogFragment.KEY_ORDER_ID, -1)
             if (createdOrderId != -1) {
-                val navOptions = NavOptions.Builder()
-                    .setPopUpTo(R.id.createOrderFragment, true)
-                    .build()
+                val navOptions = MotionHelper.pushNavOptions(
+                    popUpToId = R.id.createOrderFragment,
+                    inclusive = true
+                )
                 val args = Bundle().apply { putInt("orderId", createdOrderId) }
                 findNavController().navigate(R.id.orderCreatedFragment, args, navOptions)
             }

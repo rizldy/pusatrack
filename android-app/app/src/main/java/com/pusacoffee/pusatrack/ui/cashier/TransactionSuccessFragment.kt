@@ -16,6 +16,8 @@ import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentTransactionSuccessBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.navigatePush
 
 class TransactionSuccessFragment : Fragment() {
 
@@ -77,15 +79,16 @@ class TransactionSuccessFragment : Fragment() {
         }
 
         binding.btnNewTransaction.setOnClickListener {
-            val navOptions = NavOptions.Builder()
-                .setPopUpTo(R.id.cashierFragment, false)
-                .setLaunchSingleTop(true)
-                .build()
+            val navOptions = MotionHelper.fadeNavOptions(
+                popUpToId = R.id.cashierFragment,
+                inclusive = false,
+                launchSingleTop = true
+            )
             findNavController().navigate(R.id.cashierFragment, null, navOptions)
         }
 
         binding.btnViewSaleDetail.setOnClickListener {
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.transactionDetailFragment,
                 bundleOf("saleId" to sale.saleId)
             )

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card"
     android:layout_width="match_parent"
@@ -20,11 +21,15 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <!-- Tonal Icon / Photo Thumbnail -->
-            <FrameLayout
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/bg_menu_icon_tile">
+            <!-- Rounded Photo Thumbnail (16dp) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                app:cardBackgroundColor="@color/surface_tonal"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/card_stroke"
+                app:strokeWidth="1dp">
 
                 <TextView
                     android:id="@+id/tvInitial"
@@ -33,7 +38,7 @@
                     android:layout_gravity="center"
                     android:fontFamily="@font/plus_jakarta_sans_bold"
                     android:textColor="@color/primary_forest"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     tools:text="SU" />
 
                 <ImageView
@@ -43,7 +48,7 @@
                     android:contentDescription="Foto bahan baku"
                     android:scaleType="centerCrop"
                     android:visibility="gone" />
-            </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -96,11 +101,12 @@
                 android:id="@+id/progressStock"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="6dp"
+                android:layout_height="7dp"
                 android:layout_gravity="center_vertical"
                 android:max="100"
                 android:progress="39"
                 android:progressBackgroundTint="@color/outline_divider"
+                android:progressDrawable="@drawable/bg_progress_rounded"
                 android:progressTint="@color/secondary_caramel" />
 
             <!-- Minimum threshold vertical guide at 50% -->

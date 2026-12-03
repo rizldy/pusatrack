@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.data.model.StockCountEntry
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.DialogConfirmStockCheckBinding
+import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.DateFormatter
 
 class ConfirmStockCheckDialogFragment : DialogFragment() {
@@ -45,6 +46,7 @@ class ConfirmStockCheckDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        MotionHelper.applyDialogAnimation(dialog)
         dialog?.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = (resources.displayMetrics.widthPixels * 0.92).toInt()

@@ -13,12 +13,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import com.pusacoffee.pusatrack.MainActivity
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.User
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentAccountDetailBinding
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.launch
 
 class AccountDetailFragment : Fragment() {
@@ -48,12 +50,12 @@ class AccountDetailFragment : Fragment() {
 
         binding.btnEditAccount.setOnClickListener {
             val args = Bundle().apply { putInt("userId", targetUserId) }
-            findNavController().navigate(R.id.editAccountFragment, args)
+            findNavController().navigatePush(R.id.editAccountFragment, args)
         }
 
         binding.btnResetPassword.setOnClickListener {
             val args = Bundle().apply { putInt("userId", targetUserId) }
-            findNavController().navigate(R.id.resetPasswordFragment, args)
+            findNavController().navigatePush(R.id.resetPasswordFragment, args)
         }
 
         binding.btnToggleActive.setOnClickListener {
@@ -188,6 +190,16 @@ class AccountDetailFragment : Fragment() {
             )
             binding.tvSelfProtectNote.isVisible = false
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (activity as? MainActivity)?.setStatusBarSurfaceDark(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        (activity as? MainActivity)?.setStatusBarSurfaceDark(false)
     }
 
     override fun onDestroyView() {

@@ -20,6 +20,8 @@ import com.pusacoffee.pusatrack.databinding.FragmentCashierBinding
 import com.pusacoffee.pusatrack.databinding.ItemCartRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -47,7 +49,7 @@ class CashierFragment : Fragment() {
         binding.tvCashierSubtitle.text = "Kasir: $fullName · ${DateFormatter.formatDate()}"
 
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
         }
 
         menuAdapter = CashierProductAdapter { product ->
@@ -60,9 +62,10 @@ class CashierFragment : Fragment() {
             cashierViewModel.clearCart()
         }
 
+        MotionHelper.attachPressScale(binding.btnProceedPayment)
         binding.btnProceedPayment.setOnClickListener {
             if (cashierViewModel.getTotalItemCount() > 0) {
-                findNavController().navigate(R.id.paymentFragment)
+                findNavController().navigatePush(R.id.paymentFragment)
             }
         }
 

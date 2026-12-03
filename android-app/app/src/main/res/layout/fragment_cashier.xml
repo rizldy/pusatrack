@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@color/bg_canvas"
     android:orientation="vertical"
     tools:context=".ui.cashier.CashierFragment">
 
@@ -51,7 +51,7 @@
                 android:layout_height="44dp"
                 android:layout_gravity="center"
                 android:background="@drawable/bg_circle_white"
-                android:elevation="6dp"
+                android:elevation="2dp"
                 android:outlineAmbientShadowColor="@color/shadow_card"
                 android:outlineSpotShadowColor="@color/shadow_card"
                 tools:targetApi="p">
@@ -72,7 +72,7 @@
                 android:layout_marginTop="1dp"
                 android:layout_marginEnd="1dp"
                 android:background="@drawable/bg_badge_count"
-                android:elevation="8dp"
+                android:elevation="4dp"
                 android:fontFamily="@font/plus_jakarta_sans_bold"
                 android:gravity="center"
                 android:textColor="@color/bg_white"
@@ -88,9 +88,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:fillViewport="true"
         android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="28dp">
+        android:paddingBottom="32dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -212,8 +213,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:fontFeatureSettings="tnum"
                             android:textColor="@color/text_ink"
-                            android:textSize="20sp"
+                            android:textSize="21sp"
                             android:textStyle="bold"
                             tools:text="Rp 30.000" />
                     </LinearLayout>

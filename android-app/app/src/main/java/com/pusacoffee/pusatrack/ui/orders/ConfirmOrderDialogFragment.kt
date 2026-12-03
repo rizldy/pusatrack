@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.DialogConfirmOrderBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
 
 class ConfirmOrderDialogFragment : DialogFragment() {
 
@@ -48,6 +49,7 @@ class ConfirmOrderDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        MotionHelper.applyDialogAnimation(dialog)
         dialog?.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = (resources.displayMetrics.widthPixels * 0.92).toInt()

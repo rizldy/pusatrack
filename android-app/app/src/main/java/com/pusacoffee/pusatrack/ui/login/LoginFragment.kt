@@ -18,8 +18,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
+import com.pusacoffee.pusatrack.MainActivity
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.databinding.FragmentLoginBinding
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.navigateFade
 import kotlinx.coroutines.launch
 
 class LoginFragment : Fragment() {
@@ -63,12 +66,17 @@ class LoginFragment : Fragment() {
     }
 
     private fun applyStatusBarStyle(isDarkBackground: Boolean) {
+        val mainActivity = activity as? MainActivity
+        if (mainActivity != null) {
+            mainActivity.setStatusBarSurfaceDark(isDarkBackground)
+            return
+        }
         val ctx = context ?: return
         val window = activity?.window ?: return
         val bgColor = if (isDarkBackground) {
             ContextCompat.getColor(ctx, R.color.primary_forest)
         } else {
-            ContextCompat.getColor(ctx, R.color.bg_white)
+            ContextCompat.getColor(ctx, R.color.bg_canvas)
         }
         @Suppress("DEPRECATION")
         window.statusBarColor = bgColor
@@ -123,6 +131,7 @@ class LoginFragment : Fragment() {
     }
 
     private fun setupActions() {
+        MotionHelper.attachPressScale(binding.btnLogin)
         binding.btnLogin.setOnClickListener {
             attemptLogin()
         }
@@ -177,10 +186,11 @@ class LoginFragment : Fragment() {
     }
 
     private fun navigateToHome() {
-        val navOptions = NavOptions.Builder()
-            .setPopUpTo(R.id.loginFragment, true)
-            .build()
-        findNavController().navigate(R.id.homeFragment, null, navOptions)
+        findNavController().navigateFade(
+            destinationId = R.id.homeFragment,
+            popUpToId = R.id.loginFragment,
+            inclusive = true
+        )
     }
 
     override fun onDestroyView() {

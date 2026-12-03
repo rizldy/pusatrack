@@ -20,6 +20,7 @@ import com.pusacoffee.pusatrack.data.repository.ProductRepository
 import com.pusacoffee.pusatrack.databinding.FragmentProductDetailBinding
 import com.pusacoffee.pusatrack.databinding.ItemRecipeRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -48,7 +49,7 @@ class ProductDetailFragment : Fragment() {
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.btnEditRecipe.setOnClickListener {
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.editRecipeFragment,
                 bundleOf("productId" to productId)
             )

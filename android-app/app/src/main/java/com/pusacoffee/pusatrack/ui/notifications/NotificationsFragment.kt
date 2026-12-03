@@ -16,6 +16,8 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.AppNotification
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentNotificationsBinding
+import com.pusacoffee.pusatrack.utils.navigateFade
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.launch
 
 class NotificationsFragment : Fragment() {
@@ -69,17 +71,17 @@ class NotificationsFragment : Fragment() {
         when {
             ingredientId != null -> {
                 val args = Bundle().apply { putInt("ingredientId", ingredientId) }
-                findNavController().navigate(R.id.ingredientDetailFragment, args)
+                findNavController().navigatePush(R.id.ingredientDetailFragment, args)
             }
 
             orderId != null -> {
                 (activity as? MainActivity)?.navigateToTab(R.id.ordersFragment)
-                    ?: findNavController().navigate(R.id.ordersFragment)
+                    ?: findNavController().navigateFade(R.id.ordersFragment)
             }
 
             else -> {
                 (activity as? MainActivity)?.navigateToTab(R.id.inventoryFragment)
-                    ?: findNavController().navigate(R.id.inventoryFragment)
+                    ?: findNavController().navigateFade(R.id.inventoryFragment)
             }
         }
     }

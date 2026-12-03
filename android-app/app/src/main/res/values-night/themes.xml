@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Always Light Mode — identical to values/themes.xml -->
+    <!-- Always Light Mode — identical to values/themes.xml (v8 Warm Boutique Coffee) -->
     <style name="Base.Theme.PusaTrack" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary_forest</item>
         <item name="colorOnPrimary">@color/bg_white</item>
@@ -22,8 +22,8 @@
         <item name="colorErrorContainer">@color/tertiary_container</item>
         <item name="colorOnErrorContainer">@color/tertiary_text</item>
 
-        <item name="android:colorBackground">@color/bg_white</item>
-        <item name="android:windowBackground">@color/bg_white</item>
+        <item name="android:colorBackground">@color/bg_canvas</item>
+        <item name="android:windowBackground">@color/bg_canvas</item>
         <item name="colorSurface">@color/surface_card</item>
         <item name="colorOnSurface">@color/text_ink</item>
         <item name="colorSurfaceVariant">@color/surface_tonal</item>
@@ -31,7 +31,7 @@
         <item name="colorOutline">@color/outline_muted</item>
         <item name="colorOutlineVariant">@color/outline_divider</item>
 
-        <item name="android:statusBarColor">@color/bg_white</item>
+        <item name="android:statusBarColor">@color/bg_canvas</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/bg_white</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>

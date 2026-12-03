@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentInventoryBinding
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.launch
 
 class InventoryFragment : Fragment() {
@@ -52,7 +53,7 @@ class InventoryFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = IngredientAdapter { ingredient ->
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.ingredientDetailFragment,
                 bundleOf("ingredientId" to ingredient.ingredientId)
             )
@@ -63,15 +64,15 @@ class InventoryFragment : Fragment() {
 
     private fun setupControls() {
         binding.btnStockCheck.setOnClickListener {
-            findNavController().navigate(R.id.stockCheckFragment)
+            findNavController().navigatePush(R.id.stockCheckFragment)
         }
 
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
         }
 
         binding.fabAddIngredient.setOnClickListener {
-            findNavController().navigate(R.id.addIngredientFragment)
+            findNavController().navigatePush(R.id.addIngredientFragment)
         }
 
         binding.etSearch.setOnFocusChangeListener { _, hasFocus ->

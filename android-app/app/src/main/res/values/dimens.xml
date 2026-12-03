@@ -5,21 +5,22 @@
     <dimen name="spacing_sm">8dp</dimen>
     <dimen name="spacing_md">12dp</dimen>
     <dimen name="spacing_lg">16dp</dimen>
+    <dimen name="spacing_screen">20dp</dimen>
     <dimen name="spacing_xl">24dp</dimen>
     <dimen name="spacing_2xl">32dp</dimen>
 
-    <!-- Corner Radii -->
-    <dimen name="radius_input">15dp</dimen>
+    <!-- Corner Radii (v8 Warm Boutique Coffee) -->
+    <dimen name="radius_input">16dp</dimen>
     <dimen name="radius_tile">18dp</dimen>
     <dimen name="radius_card">20dp</dimen>
     <dimen name="radius_card_lg">24dp</dimen>
-    <dimen name="radius_pill">28dp</dimen>
-    <dimen name="radius_sheet_top">34dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+    <dimen name="radius_sheet_top">32dp</dimen>
 
     <!-- Elevation & Stroke -->
-    <dimen name="card_elevation">6dp</dimen>
-    <dimen name="card_stroke_width">0dp</dimen>
-    <dimen name="input_focus_stroke_width">1.8dp</dimen>
+    <dimen name="card_elevation">2dp</dimen>
+    <dimen name="card_stroke_width">1dp</dimen>
+    <dimen name="input_focus_stroke_width">1.6dp</dimen>
 
     <!-- Interactive Targets -->
     <dimen name="touch_target_min">48dp</dimen>

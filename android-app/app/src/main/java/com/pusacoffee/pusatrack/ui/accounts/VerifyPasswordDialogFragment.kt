@@ -18,6 +18,7 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.databinding.DialogVerifyPasswordBinding
+import com.pusacoffee.pusatrack.utils.MotionHelper
 
 class VerifyPasswordDialogFragment : DialogFragment() {
 
@@ -43,6 +44,7 @@ class VerifyPasswordDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        MotionHelper.applyDialogAnimation(dialog)
         dialog?.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = (resources.displayMetrics.widthPixels * 0.92).toInt()

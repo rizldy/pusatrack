@@ -104,7 +104,7 @@
                     android:layout_marginStart="9dp"
                     android:background="@color/primary_container" />
 
-                <!-- Step 2: Dalam perjalanan (Caramel dot) -->
+                <!-- Step 2: Dalam perjalanan (Caramel halo dot) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -112,9 +112,9 @@
                     android:orientation="horizontal">
 
                     <View
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:layout_marginHorizontal="3dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginHorizontal="1dp"
                         android:background="@drawable/bg_dot_caramel" />
 
                     <TextView
@@ -161,7 +161,7 @@
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/bg_menu_icon_tile">
+                android:background="@drawable/bg_menu_icon_circle">
 
                 <ImageView
                     android:layout_width="24dp"

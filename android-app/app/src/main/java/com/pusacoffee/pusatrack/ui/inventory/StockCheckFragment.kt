@@ -17,6 +17,7 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.databinding.FragmentStockCheckBinding
 import com.pusacoffee.pusatrack.databinding.ItemStockCheckBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
 
 class StockCheckFragment : Fragment() {
 
@@ -92,10 +93,11 @@ class StockCheckFragment : Fragment() {
             viewLifecycleOwner
         ) { _, bundle ->
             if (bundle.getBoolean(ConfirmStockCheckDialogFragment.KEY_ADJUSTED, false)) {
-                val navOptions = NavOptions.Builder()
-                    .setPopUpTo(R.id.inventoryFragment, false)
-                    .setLaunchSingleTop(true)
-                    .build()
+                val navOptions = MotionHelper.fadeNavOptions(
+                    popUpToId = R.id.inventoryFragment,
+                    inclusive = false,
+                    launchSingleTop = true
+                )
                 findNavController().navigate(R.id.inventoryFragment, null, navOptions)
             }
         }

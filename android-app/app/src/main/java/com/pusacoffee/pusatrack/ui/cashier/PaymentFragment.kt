@@ -19,6 +19,7 @@ import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.PaymentMethod
 import com.pusacoffee.pusatrack.databinding.FragmentPaymentBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
 
 class PaymentFragment : Fragment() {
 
@@ -91,9 +92,10 @@ class PaymentFragment : Fragment() {
         ) { _, bundle ->
             val confirmedSaleId = bundle.getInt(ConfirmSaleDialogFragment.KEY_SALE_ID, -1)
             if (confirmedSaleId != -1) {
-                val navOptions = NavOptions.Builder()
-                    .setPopUpTo(R.id.paymentFragment, true)
-                    .build()
+                val navOptions = MotionHelper.pushNavOptions(
+                    popUpToId = R.id.paymentFragment,
+                    inclusive = true
+                )
                 findNavController().navigate(
                     R.id.transactionSuccessFragment,
                     bundleOf("saleId" to confirmedSaleId),

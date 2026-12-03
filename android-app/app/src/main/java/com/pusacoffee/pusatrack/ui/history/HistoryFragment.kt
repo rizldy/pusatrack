@@ -22,6 +22,7 @@ import com.pusacoffee.pusatrack.data.repository.ActivityHistoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentHistoryBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
@@ -53,7 +54,7 @@ class HistoryFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         adapter = ActivityHistoryAdapter { saleId ->
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.transactionDetailFragment,
                 bundleOf("saleId" to saleId)
             )
@@ -67,7 +68,7 @@ class HistoryFragment : Fragment() {
 
     private fun setupControls() {
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
         }
 
         binding.btnFilterDate.setOnClickListener { showDateFilterDialog() }

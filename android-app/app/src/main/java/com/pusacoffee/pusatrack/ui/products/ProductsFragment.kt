@@ -16,6 +16,7 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.ProductRepository
 import com.pusacoffee.pusatrack.databinding.FragmentProductsBinding
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -40,11 +41,11 @@ class ProductsFragment : Fragment() {
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.fabAddProduct.setOnClickListener {
-            findNavController().navigate(R.id.addProductFragment)
+            findNavController().navigatePush(R.id.addProductFragment)
         }
 
         adapter = ProductAdapter { product ->
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.productDetailFragment,
                 bundleOf("productId" to product.productId)
             )

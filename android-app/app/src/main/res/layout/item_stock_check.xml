@@ -66,9 +66,9 @@
 
             <ImageButton
                 android:id="@+id/btnMinus"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_menu_icon_tile"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_menu_icon_circle"
                 android:contentDescription="Kurangi kemasan"
                 android:padding="10dp"
                 android:scaleType="centerInside"
@@ -79,6 +79,7 @@
                 android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:textColor="@color/text_ink"
                 android:textSize="16sp"
@@ -86,8 +87,8 @@
 
             <ImageButton
                 android:id="@+id/btnPlus"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:background="@drawable/bg_circle_forest"
                 android:contentDescription="Tambah kemasan"
                 android:padding="10dp"

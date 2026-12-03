@@ -14,6 +14,8 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentOrderCreatedBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.navigatePush
 
 class OrderCreatedFragment : Fragment() {
 
@@ -67,14 +69,15 @@ class OrderCreatedFragment : Fragment() {
 
         binding.btnSendToWhatsApp.setOnClickListener {
             val args = Bundle().apply { putInt("orderId", order.orderId) }
-            findNavController().navigate(R.id.whatsAppOrderFragment, args)
+            findNavController().navigatePush(R.id.whatsAppOrderFragment, args)
         }
 
         binding.btnViewOrders.setOnClickListener {
-            val navOptions = NavOptions.Builder()
-                .setPopUpTo(R.id.ordersFragment, false)
-                .setLaunchSingleTop(true)
-                .build()
+            val navOptions = MotionHelper.fadeNavOptions(
+                popUpToId = R.id.ordersFragment,
+                inclusive = false,
+                launchSingleTop = true
+            )
             findNavController().navigate(R.id.ordersFragment, null, navOptions)
         }
     }

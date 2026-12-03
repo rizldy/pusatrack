@@ -23,6 +23,7 @@ import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientDetailBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -56,14 +57,14 @@ class IngredientDetailFragment : Fragment() {
         binding.rvMovements.adapter = movementAdapter
 
         binding.btnEditIngredient.setOnClickListener {
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.editIngredientFragment,
                 bundleOf("ingredientId" to ingredientId)
             )
         }
 
         binding.btnAddStock.setOnClickListener {
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.addStockFragment,
                 bundleOf("ingredientId" to ingredientId)
             )

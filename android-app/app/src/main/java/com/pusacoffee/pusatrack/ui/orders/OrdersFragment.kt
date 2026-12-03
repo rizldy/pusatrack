@@ -19,6 +19,7 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentOrdersBinding
 import com.pusacoffee.pusatrack.databinding.ItemActiveOrderBinding
 import com.pusacoffee.pusatrack.databinding.ItemReceivedOrderBinding
+import com.pusacoffee.pusatrack.utils.navigatePush
 import kotlinx.coroutines.launch
 
 class OrdersFragment : Fragment() {
@@ -39,11 +40,11 @@ class OrdersFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
         }
 
         binding.fabCreateOrder.setOnClickListener {
-            findNavController().navigate(R.id.createOrderFragment)
+            findNavController().navigatePush(R.id.createOrderFragment)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -116,7 +117,7 @@ class OrdersFragment : Fragment() {
 
             itemBinding.btnConfirmReceive.setOnClickListener {
                 val args = Bundle().apply { putInt("orderId", order.orderId) }
-                findNavController().navigate(R.id.receiveOrderFragment, args)
+                findNavController().navigatePush(R.id.receiveOrderFragment, args)
             }
 
             binding.containerActiveOrders.addView(itemBinding.root)

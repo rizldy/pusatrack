@@ -3,7 +3,11 @@
     android:color="#40FFFFFF">
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/primary_forest" />
+            <gradient
+                android:angle="315"
+                android:endColor="@color/primary_forest_light"
+                android:startColor="@color/primary_forest"
+                android:type="linear" />
             <stroke
                 android:width="4dp"
                 android:color="@color/bg_white" />
