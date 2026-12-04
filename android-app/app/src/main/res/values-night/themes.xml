@@ -47,4 +47,17 @@
 
     <style name="Theme.PusaTrack" parent="Base.Theme.PusaTrack" />
 
+    <!-- Seamless Cold-Start Splash Theme (identical in night mode, zero dark/white flash) -->
+    <style name="Theme.PusaTrack.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/primary_forest</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_transparent</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
+        <item name="postSplashScreenTheme">@style/Theme.PusaTrack</item>
+        <item name="android:windowBackground">@color/primary_forest</item>
+        <item name="android:statusBarColor">@color/primary_forest</item>
+        <item name="android:navigationBarColor">@color/primary_forest</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+
 </resources>

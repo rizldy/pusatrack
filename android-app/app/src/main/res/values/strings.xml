@@ -4,6 +4,7 @@
     <string name="brand_name">Pusa Coffee</string>
     <string name="brand_subtitle">Inventory &amp; Financial Tracking System</string>
     <string name="branch_footer">Pusa Coffee Cabang BTP · PUSATRACK v1.0</string>
+    <string name="splash_footer_branch">Pusa Coffee Cabang BTP</string>
 
     <!-- Login (L01) -->
     <string name="login_title">Selamat datang kembali</string>

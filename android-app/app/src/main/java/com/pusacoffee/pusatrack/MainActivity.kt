@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -39,20 +40,34 @@ class MainActivity : AppCompatActivity() {
         R.id.historyFragment
     )
 
+    // Public destinations allowed without an active in-memory session
+    private val publicAuthDestinations = setOf(
+        R.id.splashFragment,
+        R.id.loginFragment
+    )
+
     // Screens with dark forest top areas needing light (white) status bar icons
     private val darkStatusBarDestinations = setOf(
+        R.id.splashFragment,
         R.id.loginFragment,
         R.id.accountDetailFragment
     )
 
+    // Screens with dark forest bottom areas needing light (white) navigation gesture bar
+    private val darkNavigationBarDestinations = setOf(
+        R.id.splashFragment
+    )
+
     // Screens whose own top visual extends full-bleed behind the status bar (they pad their own header)
     private val fullBleedTopDestinations = setOf(
+        R.id.splashFragment,
         R.id.loginFragment,
         R.id.accountDetailFragment
     )
 
     // Screens whose own bottom sheet extends full-bleed behind the gesture bar (they pad their own footer & IME)
     private val fullBleedBottomDestinations = setOf(
+        R.id.splashFragment,
         R.id.loginFragment
     )
 
@@ -94,13 +109,14 @@ class MainActivity : AppCompatActivity() {
         R.id.resetPasswordFragment
     )
 
-    private var currentDestinationId: Int = R.id.loginFragment
+    private var currentDestinationId: Int = R.id.splashFragment
     private var currentCanvasTheme: CanvasTheme? = null
     private var lastBottomNavState: Boolean? = null
     private var isRootTabVisible = false
     private var isRedirectingToLogin = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         // True Edge-to-Edge: draw backgrounds full-bleed behind status bar & gesture navigation bar
@@ -176,7 +192,10 @@ class MainActivity : AppCompatActivity() {
 
             currentDestinationId = destination.id
 
-            updateSystemBarAppearance(isDarkStatusBar = destination.id in darkStatusBarDestinations)
+            updateSystemBarAppearance(
+                isDarkStatusBar = destination.id in darkStatusBarDestinations,
+                isDarkNavBar = destination.id in darkNavigationBarDestinations
+            )
             updateCanvasBackground(destination.id)
 
             val isRootTab = destination.id in rootTabDestinations
@@ -193,7 +212,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun ensureAuthenticatedOrRedirect(destinationId: Int?): Boolean {
-        if (destinationId == null || destinationId == R.id.loginFragment) return true
+        if (destinationId == null || destinationId in publicAuthDestinations) return true
         if (sessionManager.isLoggedIn()) return true
         if (isRedirectingToLogin) return false
 
@@ -213,20 +232,23 @@ class MainActivity : AppCompatActivity() {
         return false
     }
 
-    private fun updateSystemBarAppearance(isDarkStatusBar: Boolean) {
+    private fun updateSystemBarAppearance(
+        isDarkStatusBar: Boolean,
+        isDarkNavBar: Boolean = false
+    ) {
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         controller.isAppearanceLightStatusBars = !isDarkStatusBar
-        controller.isAppearanceLightNavigationBars = true
+        controller.isAppearanceLightNavigationBars = !isDarkNavBar
     }
 
     /**
      * Background Hoisting: keeps static background bitmaps pinned in MainActivity.
      * - Same theme group: no animation or reload (zero overdraw / zero stutter).
-     * - Different theme group (Wave <-> Botanical / Login): smooth 220ms FastOutSlowIn cross-fade.
+     * - Different theme group (Wave <-> Botanical / Splash / Login): smooth 220ms FastOutSlowIn cross-fade.
      */
     private fun updateCanvasBackground(destinationId: Int) {
         val targetTheme = when (destinationId) {
-            R.id.loginFragment -> CanvasTheme.NONE
+            R.id.splashFragment, R.id.loginFragment -> CanvasTheme.NONE
             in waveDestinations -> CanvasTheme.WAVE
             in botanicalDestinations -> CanvasTheme.BOTANICAL
             else -> CanvasTheme.WAVE
@@ -235,6 +257,13 @@ class MainActivity : AppCompatActivity() {
         val previousTheme = currentCanvasTheme
         if (previousTheme == targetTheme) return
         currentCanvasTheme = targetTheme
+
+        val rootBgRes = if (targetTheme == CanvasTheme.NONE) {
+            R.color.primary_forest
+        } else {
+            R.color.bg_canvas
+        }
+        binding.main.setBackgroundColor(ContextCompat.getColor(this, rootBgRes))
 
         val waveView = binding.ivBgWave
         val botanicalView = binding.ivBgBotanical
