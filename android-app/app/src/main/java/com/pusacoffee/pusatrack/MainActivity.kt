@@ -15,6 +15,7 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
+import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.databinding.ActivityMainBinding
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.NotificationHelper
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+    private lateinit var sessionManager: SessionManager
 
     private enum class CanvasTheme { NONE, WAVE, BOTANICAL }
 
@@ -96,6 +98,7 @@ class MainActivity : AppCompatActivity() {
     private var currentCanvasTheme: CanvasTheme? = null
     private var lastBottomNavState: Boolean? = null
     private var isRootTabVisible = false
+    private var isRedirectingToLogin = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,10 +113,16 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        sessionManager = SessionManager(this)
         NotificationHelper.ensureChannel(this)
         setupWindowInsets()
         setupNavigation()
         setupBottomNavigation()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ensureAuthenticatedOrRedirect(navController.currentDestination?.id)
     }
 
     private fun setupWindowInsets() {
@@ -161,6 +170,10 @@ class MainActivity : AppCompatActivity() {
         navController = navHostFragment.navController
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
+            if (!ensureAuthenticatedOrRedirect(destination.id)) {
+                return@addOnDestinationChangedListener
+            }
+
             currentDestinationId = destination.id
 
             updateSystemBarAppearance(isDarkStatusBar = destination.id in darkStatusBarDestinations)
@@ -174,6 +187,30 @@ class MainActivity : AppCompatActivity() {
             }
             ViewCompat.requestApplyInsets(binding.main)
         }
+
+        // Session Guard: block restored back stack from savedInstanceState after process death
+        ensureAuthenticatedOrRedirect(navController.currentDestination?.id)
+    }
+
+    private fun ensureAuthenticatedOrRedirect(destinationId: Int?): Boolean {
+        if (destinationId == null || destinationId == R.id.loginFragment) return true
+        if (sessionManager.isLoggedIn()) return true
+        if (isRedirectingToLogin) return false
+
+        isRedirectingToLogin = true
+        try {
+            isRootTabVisible = false
+            setBottomNavVisibility(false)
+
+            val navOptions = NavOptions.Builder()
+                .setLaunchSingleTop(true)
+                .setPopUpTo(R.id.nav_graph, inclusive = true)
+                .build()
+            navController.navigate(R.id.loginFragment, null, navOptions)
+        } finally {
+            isRedirectingToLogin = false
+        }
+        return false
     }
 
     private fun updateSystemBarAppearance(isDarkStatusBar: Boolean) {

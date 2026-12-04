@@ -19,14 +19,18 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentOrdersBinding
 import com.pusacoffee.pusatrack.databinding.ItemActiveOrderBinding
 import com.pusacoffee.pusatrack.databinding.ItemReceivedOrderBinding
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.setupTabTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class OrdersFragment : Fragment() {
 
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
+    private var refreshJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +48,8 @@ class OrdersFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
 
         binding.btnNotifications.setOnClickListener {
             findNavController().navigatePush(R.id.notificationsFragment)
@@ -143,7 +149,25 @@ class OrdersFragment : Fragment() {
         }
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                NotificationRepository.refresh()
+                renderOrdersScreen(PurchaseOrderRepository.orders.value)
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

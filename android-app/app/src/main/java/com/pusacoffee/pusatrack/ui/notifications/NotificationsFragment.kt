@@ -16,9 +16,12 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.AppNotification
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentNotificationsBinding
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigateFade
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class NotificationsFragment : Fragment() {
@@ -27,6 +30,7 @@ class NotificationsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var adapter: NotificationAdapter
+    private var refreshJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +52,7 @@ class NotificationsFragment : Fragment() {
         NotificationRepository.refresh()
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
         binding.btnMarkAllRead.setOnClickListener {
             NotificationRepository.markAllAsRead()
         }
@@ -93,7 +98,28 @@ class NotificationsFragment : Fragment() {
         }
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                NotificationRepository.refresh()
+                val list = NotificationRepository.notifications.value
+                adapter.submitList(list)
+                binding.layoutEmpty.isVisible = list.isEmpty()
+                binding.rvNotifications.isVisible = list.isNotEmpty()
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

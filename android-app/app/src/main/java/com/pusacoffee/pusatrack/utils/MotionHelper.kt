@@ -11,6 +11,7 @@ import androidx.annotation.IdRes
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.transition.MaterialFadeThrough
 import com.google.android.material.transition.MaterialSharedAxis
 import com.pusacoffee.pusatrack.R
@@ -113,6 +114,33 @@ fun View.performLightHaptic() {
     val performed = performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
     if (!performed) {
         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+    }
+}
+
+/**
+ * Applies Warm Boutique Coffee pull-to-refresh styling to SwipeRefreshLayout:
+ * - Indicator colors: Deep Forest (#153D2C) & Warm Gold (#C89B54)
+ * - Spinner background circle: Warm Alabaster Cream (#F9F8F4)
+ * - Progress offset respects [topInsetPx] so spinner clears Edge-to-Edge status bar
+ * - Triggers subtle haptic feedback when pull-to-refresh fires
+ */
+fun SwipeRefreshLayout.applyPusaTheme(
+    topInsetPx: Int = 0,
+    onRefresh: (() -> Unit)? = null
+) {
+    setColorSchemeResources(R.color.primary_forest, R.color.accent_warm_gold)
+    setProgressBackgroundColorSchemeResource(R.color.bg_canvas)
+
+    val density = resources.displayMetrics.density
+    val startOffset = topInsetPx + (8f * density).toInt()
+    val endOffset = topInsetPx + (64f * density).toInt()
+    setProgressViewOffset(true, startOffset, endOffset)
+
+    if (onRefresh != null) {
+        setOnRefreshListener {
+            performLightHaptic()
+            onRefresh()
+        }
     }
 }
 

@@ -33,6 +33,7 @@
 
     <!-- Secondary (Warm Caramel / Warning) -->
     <color name="secondary_caramel">#C98A2E</color>
+    <color name="accent_warm_gold">#C89B54</color>
     <color name="secondary_text">#8A5A12</color>
     <color name="secondary_container">#FDF4E3</color>
     <color name="secondary_surface_soft">#FFFBF2</color>

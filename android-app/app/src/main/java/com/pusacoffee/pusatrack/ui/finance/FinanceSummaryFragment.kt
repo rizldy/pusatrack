@@ -28,9 +28,12 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentFinanceSummaryBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -40,6 +43,7 @@ class FinanceSummaryFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var selectedPeriod: FinancePeriod = FinancePeriod.MONTHLY
+    private var refreshJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,8 +71,24 @@ class FinanceSummaryFragment : Fragment() {
         binding.btnPeriodWeekly.setOnClickListener { it.performLightHaptic(); selectPeriod(FinancePeriod.WEEKLY) }
         binding.btnPeriodMonthly.setOnClickListener { it.performLightHaptic(); selectPeriod(FinancePeriod.MONTHLY) }
         binding.btnSetOpeningCash.setOnClickListener { showOpeningCashDialog() }
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
 
         observeFinanceData()
+    }
+
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                updatePeriodButtonsUi()
+                renderSummary(FinanceRepository.getSummary(selectedPeriod))
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
     }
 
     private fun selectPeriod(period: FinancePeriod) {
@@ -222,6 +242,9 @@ class FinanceSummaryFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

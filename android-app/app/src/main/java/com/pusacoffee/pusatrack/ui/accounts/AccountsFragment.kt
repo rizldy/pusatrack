@@ -19,9 +19,12 @@ import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.User
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.databinding.FragmentAccountsBinding
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class AccountsFragment : Fragment() {
@@ -35,6 +38,7 @@ class AccountsFragment : Fragment() {
     private var selectedFilter: StatusFilter = StatusFilter.ALL
     private var searchQuery: String = ""
     private var allUsers: List<User> = emptyList()
+    private var refreshJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,6 +68,7 @@ class AccountsFragment : Fragment() {
         binding.rvAccounts.adapter = adapter
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
         binding.fabAddAccount.setOnClickListener {
             findNavController().navigatePush(R.id.addAccountFragment)
         }
@@ -138,7 +143,27 @@ class AccountsFragment : Fragment() {
         binding.rvAccounts.isVisible = filtered.isNotEmpty()
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                allUsers = AccountRepository.users.value
+                updateCountsAndSummary()
+                updateChipStyles()
+                applyFilterAndRender()
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

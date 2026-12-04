@@ -22,9 +22,12 @@ import com.pusacoffee.pusatrack.data.repository.ActivityHistoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentHistoryBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupTabTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
@@ -42,6 +45,7 @@ class HistoryFragment : Fragment() {
     private var toMillis: Long? = null
     private var dateLabel: String = "Semua tanggal"
     private var newestFirst: Boolean = true
+    private var refreshJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +79,8 @@ class HistoryFragment : Fragment() {
     }
 
     private fun setupControls() {
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
+
         binding.btnNotifications.setOnClickListener {
             findNavController().navigatePush(R.id.notificationsFragment)
         }
@@ -252,7 +258,26 @@ class HistoryFragment : Fragment() {
         binding.rvHistory.isVisible = filtered.isNotEmpty()
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                NotificationRepository.refresh()
+                updateTypeChipStyles()
+                applyFilterAndRender()
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

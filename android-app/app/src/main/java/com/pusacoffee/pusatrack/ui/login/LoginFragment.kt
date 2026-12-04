@@ -23,6 +23,7 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.databinding.FragmentLoginBinding
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.navigateFade
+import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.launch
@@ -52,15 +53,21 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (viewModel.isAlreadyLoggedIn()) {
-            navigateToHome()
-            return
-        }
-
         setupEdgeToEdgeInsets()
         setupInputs()
+        prefillLastUsername()
         setupActions()
         observeUiState()
+    }
+
+    private fun prefillLastUsername() {
+        if (binding.etUsername.text.isNullOrBlank()) {
+            val lastUsername = viewModel.getLastUsername()
+            if (!lastUsername.isNullOrBlank()) {
+                binding.etUsername.setText(lastUsername)
+                binding.etUsername.setSelection(lastUsername.length)
+            }
+        }
     }
 
     private fun setupEdgeToEdgeInsets() {
@@ -162,7 +169,8 @@ class LoginFragment : Fragment() {
 
                         is LoginUiState.Success -> {
                             setLoading(false)
-                            navigateToHome()
+                            viewModel.consumeSuccessState()
+                            navigateAfterLogin()
                         }
                     }
                 }
@@ -181,12 +189,19 @@ class LoginFragment : Fragment() {
         )
     }
 
-    private fun navigateToHome() {
-        findNavController().navigateFade(
+    private fun navigateAfterLogin() {
+        val navController = findNavController()
+        val shouldOpenNotifications = viewModel.consumePendingOpenNotifications()
+
+        navController.navigateFade(
             destinationId = R.id.homeFragment,
             popUpToId = R.id.loginFragment,
             inclusive = true
         )
+
+        if (shouldOpenNotifications && navController.currentDestination?.id == R.id.homeFragment) {
+            navController.navigatePush(R.id.notificationsFragment)
+        }
     }
 
     override fun onDestroyView() {
