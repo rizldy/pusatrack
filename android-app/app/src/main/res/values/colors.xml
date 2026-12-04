@@ -4,6 +4,7 @@
     <color name="bg_canvas">#F9F8F4</color>
     <color name="bg_white">#FFFFFF</color>
     <color name="surface_card">#FFFFFF</color>
+    <color name="login_card_surface">#FCFBF7</color>
     <color name="card_stroke">#ECE9E2</color>
     <color name="surface_tonal">#F2F0EB</color>
     <color name="outline_divider">#EBE8E1</color>

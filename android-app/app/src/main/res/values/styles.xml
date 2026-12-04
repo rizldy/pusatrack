@@ -161,6 +161,12 @@
         <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
     </style>
 
+    <!-- Circular Shape Appearance for Brand Logo & Avatars -->
+    <style name="ShapeAppearance.PusaTrack.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <!-- Smooth Lightweight Dialog Window Animation (180ms scale + fade) -->
     <style name="PusaDialogAnimation">
         <item name="android:windowEnterAnimation">@anim/dialog_enter</item>

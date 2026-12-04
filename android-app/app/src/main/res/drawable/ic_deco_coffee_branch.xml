@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Main slender stem curving from bottom-right toward top-center -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M108,114 C94,90 82,66 76,20"
+        android:strokeColor="#7A5638"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.4" />
+
+    <!-- Top-most leaf -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M76,20 C67,10 68,4 78,4 C85,12 84,18 76,20 Z"
+        android:strokeColor="#7A5638"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+
+    <!-- Upper-left coffee leaf -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M78,40 C58,28 42,26 32,34 C44,44 62,48 78,40 Z"
+        android:strokeColor="#7A5638"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M78,40 C60,36 46,35 35,34"
+        android:strokeColor="#7A5638"
+        android:strokeLineCap="round"
+        android:strokeWidth="0.8" />
+
+    <!-- Upper-right coffee leaf -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M81,46 C94,32 106,24 114,24 C112,36 100,46 81,46 Z"
+        android:strokeColor="#7A5638"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+
+    <!-- Mid-left coffee leaf -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M86,66 C64,56 44,58 30,68 C46,78 68,78 86,66 Z"
+        android:strokeColor="#7A5638"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M86,66 C66,64 48,66 34,68"
+        android:strokeColor="#7A5638"
+        android:strokeLineCap="round"
+        android:strokeWidth="0.8" />
+
+    <!-- Lower-left coffee leaf -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M96,90 C76,84 58,90 48,102 C64,108 84,104 96,90 Z"
+        android:strokeColor="#7A5638"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+
+    <!-- Small coffee cherries along stem -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M89,75 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0"
+        android:strokeColor="#7A5638"
+        android:strokeWidth="1.1" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M80,55 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0"
+        android:strokeColor="#7A5638"
+        android:strokeWidth="1.1" />
+</vector>
+

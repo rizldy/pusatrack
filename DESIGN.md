@@ -221,8 +221,8 @@ Seluruh animasi hanya menggunakan properti GPU-friendly (`alpha`, `translationX`
 
 ### Modul M1 & M2 — Autentikasi & Beranda (`L01–L02`)
 
-* **`L01` Login:** Header bergradien *forest-espresso* (`#153D2C` → `#0F2C20`), logo bundar Pusa Coffee, panel bawah putih/alabaster membulat `32dp`, kolom tonal `username` & `password` (toggle lihat/sembunyi), tombol pill hijau **Masuk**, teks bantuan *"Lupa password? Minta tim untuk mereset akunmu"*. Pesan error wajib generik.
-* **`L02` Beranda:** Header bersih dengan sapaan + `full_name`, tombol lonceng notifikasi ber-badge (`L09`), dan avatar inisial bundar pintasan ke `L33`; kartu hero gradien forest **Ringkasan Hari Ini** (total Rp besar, jumlah transaksi, rincian Tunai & QRIS, tombol pill putih **Buka Kasir**); banner peringatan stok menipis bernuansa caramel hangat + tombol **Lihat**; grid 2×2 kartu ringkasan berbingkai tipis (**Pengeluaran Hari Ini**, **Transaksi Terakhir**, **Perlu Distok**, **Pesanan Berjalan**); grid **Menu Lainnya** berikon bundar tonal `56dp` (Keuangan, Laporan, Pengeluaran, Produk, Cek Fisik, **Akun**, Keluar).
+* **`L01` Login:** Latar penuh `@drawable/bg_login_coffee` (biji kopi panggang & uap hangat) + scrim gradien gelap lembut; logo bundar resmi **PUSA Coffee** (`@drawable/logo_pusa_coffee` via `ShapeableImageView` ber-stroke cream `2.5dp`); komposisi berlapis berupa sheet bawah melengkung krem alabaster (`#F9F8F4`, `32dp`) dengan kartu form melayang (`#FCFBF7`, `26dp`, elevasi `8dp`, aksen daun kopi vektor tipis), input kapsul tonal `username` & `password` (toggle lihat/sembunyi), tombol pill hijau **Masuk**, dan teks bantuan di area footer. Pesan error wajib generik.
+* **`L02` Beranda:** Latar statis `@drawable/bg_canvas_wave`; header bersih dengan sapaan + `full_name`, tombol lonceng notifikasi ber-badge (`L09`), dan avatar inisial bundar pintasan ke `L33`; kartu hero gradien forest **Ringkasan Hari Ini** (total Rp besar, jumlah transaksi, rincian Tunai & QRIS, tombol pill putih **Buka Kasir**); banner peringatan stok menipis bernuansa caramel hangat + tombol **Lihat**; grid 2×2 kartu ringkasan berbingkai tipis (**Pengeluaran Hari Ini**, **Transaksi Terakhir**, **Perlu Distok**, **Pesanan Berjalan**); grid **Menu Lainnya** berikon bundar tonal `56dp` (Keuangan, Laporan, Pengeluaran, Produk, Cek Fisik, **Akun**, Keluar).
 
 ### Modul M3 — Kasir / Penjualan (`L03–L06`)
 
@@ -292,8 +292,14 @@ Seluruh animasi hanya menggunakan properti GPU-friendly (`alpha`, `translationX`
 
 ---
 
-## 7. Panduan Implementasi Android & Integrasi Intent
+## 7. Panduan Implementasi Android, Aset Branding & Integrasi Intent
 
+* **Aset Branding Resmi (`res/drawable-nodpi/`):**
+  * `logo_pusa_coffee.jpg` — Logo bundar resmi PUSA Coffee pada layar `L01 Login` (dibingkai lingkaran `ShapeableImageView` + `MaterialCardView` ber-stroke cream `#F9F8F4`).
+  * `bg_login_coffee.jpg` — Latar khusus `L01 Login` (`ImageView` statis `centerCrop` + scrim gelap tipis di belakang kartu form melayang & sheet bawah melengkung).
+  * `bg_canvas_wave.jpg` — Latar kanvas statis untuk kelompok **Dashboard, Kasir, Riwayat, Notifikasi & Keuangan** (`L02–L09`, `L23–L28`).
+  * `bg_canvas_botanical.jpg` — Latar kanvas statis untuk kelompok **Inventori, Pesanan Stok, Produk & Resep, serta Manajemen Akun** (`L10–L22`, `L29–L39`).
+  * Seluruh background dipasang pada `<ImageView>` statis (`match_parent × match_parent`, `scaleType="centerCrop"`, `importantForAccessibility="no"`) di lapisan terbawah `FrameLayout`/`CoordinatorLayout` agar tidak melar saat scroll dan hemat memori.
 * **Font Lokal & Ikon:** Gunakan 4 berkas `.ttf` *Plus Jakarta Sans* di `res/font/` dan *Vector Drawable* Material Rounded agar tajam dan ringan.
 * **Kartu v8:** `MaterialCardView` dengan `style="@style/Widget.PusaTrack.Card"` (`cardBackgroundColor="@color/surface_card"`, `strokeWidth="1dp"`, `strokeColor="@color/card_stroke"`, `cardElevation="2dp"`).
 * **Animasi & Utilitas:** Gunakan `MotionHelper` (`navigatePush`, `navigateFade`, `applyDialogAnimation`, `attachPressScale`) serta `<action>` di `res/navigation/nav_graph.xml` untuk konsistensi gerak di semua 39 layar.
