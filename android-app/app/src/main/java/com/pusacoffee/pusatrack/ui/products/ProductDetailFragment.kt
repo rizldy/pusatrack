@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.databinding.FragmentProductDetailBinding
 import com.pusacoffee.pusatrack.databinding.ItemRecipeRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -32,6 +33,11 @@ class ProductDetailFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var productId: Int = -1
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

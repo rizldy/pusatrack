@@ -34,11 +34,13 @@
         <item name="colorOutline">@color/outline_muted</item>
         <item name="colorOutlineVariant">@color/outline_divider</item>
 
-        <!-- System Bars (Light Mode) -->
-        <item name="android:statusBarColor">@color/bg_canvas</item>
+        <!-- Edge-to-Edge Transparent System Bars (Light Mode) -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/bg_white</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
 
         <!-- Default Typography (Local Plus Jakarta Sans) -->
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>

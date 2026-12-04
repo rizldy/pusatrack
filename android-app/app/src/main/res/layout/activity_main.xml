@@ -10,6 +10,36 @@
     android:clipToPadding="false"
     tools:context=".MainActivity">
 
+    <!-- Hoisted Static Background Layer 1: Wave (Dashboard, Kasir, Riwayat, Notifikasi, Keuangan) -->
+    <ImageView
+        android:id="@+id/ivBgWave"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_canvas_wave"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Hoisted Static Background Layer 2: Botanical (Inventori, Pesanan, Produk, Akun) -->
+    <ImageView
+        android:id="@+id/ivBgBotanical"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_canvas_botanical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/navHostFragment"
         android:name="androidx.navigation.fragment.NavHostFragment"

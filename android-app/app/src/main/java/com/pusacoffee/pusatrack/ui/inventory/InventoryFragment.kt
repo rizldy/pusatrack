@@ -22,6 +22,8 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentInventoryBinding
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.launch
 
 class InventoryFragment : Fragment() {
@@ -33,6 +35,11 @@ class InventoryFragment : Fragment() {
     private var selectedFilter: StockStatus? = null
     private var searchQuery: String = ""
     private var allIngredients: List<Ingredient> = emptyList()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,6 +65,7 @@ class InventoryFragment : Fragment() {
                 bundleOf("ingredientId" to ingredient.ingredientId)
             )
         }
+        binding.rvIngredients.setHasFixedSize(true)
         binding.rvIngredients.layoutManager = LinearLayoutManager(requireContext())
         binding.rvIngredients.adapter = adapter
     }
@@ -84,10 +92,10 @@ class InventoryFragment : Fragment() {
             applyFilterAndRender()
         }
 
-        binding.chipAll.setOnClickListener { selectFilter(null) }
-        binding.chipSafe.setOnClickListener { selectFilter(StockStatus.SAFE) }
-        binding.chipLow.setOnClickListener { selectFilter(StockStatus.LOW) }
-        binding.chipOut.setOnClickListener { selectFilter(StockStatus.OUT) }
+        binding.chipAll.setOnClickListener { it.performLightHaptic(); selectFilter(null) }
+        binding.chipSafe.setOnClickListener { it.performLightHaptic(); selectFilter(StockStatus.SAFE) }
+        binding.chipLow.setOnClickListener { it.performLightHaptic(); selectFilter(StockStatus.LOW) }
+        binding.chipOut.setOnClickListener { it.performLightHaptic(); selectFilter(StockStatus.OUT) }
     }
 
     private fun selectFilter(status: StockStatus?) {

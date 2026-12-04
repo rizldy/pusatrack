@@ -16,11 +16,17 @@ import com.pusacoffee.pusatrack.databinding.FragmentOrderCreatedBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
 class OrderCreatedFragment : Fragment() {
 
     private var _binding: FragmentOrderCreatedBinding? = null
     private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

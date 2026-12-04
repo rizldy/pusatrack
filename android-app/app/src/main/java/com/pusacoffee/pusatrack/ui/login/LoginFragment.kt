@@ -8,21 +8,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
-import com.pusacoffee.pusatrack.MainActivity
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.databinding.FragmentLoginBinding
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.navigateFade
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.launch
 
 class LoginFragment : Fragment() {
@@ -32,6 +34,11 @@ class LoginFragment : Fragment() {
 
     private val viewModel: LoginViewModel by viewModels()
     private var isPasswordVisible = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,38 +57,26 @@ class LoginFragment : Fragment() {
             return
         }
 
+        setupEdgeToEdgeInsets()
         setupInputs()
         setupActions()
         observeUiState()
     }
 
-    override fun onResume() {
-        super.onResume()
-        applyStatusBarStyle(isDarkBackground = true)
-    }
+    private fun setupEdgeToEdgeInsets() {
+        val baseHeaderTop = binding.layoutLoginBrandHeader.paddingTop
+        val baseFooterBottom = binding.layoutLoginFooter.paddingBottom
 
-    override fun onStop() {
-        super.onStop()
-        applyStatusBarStyle(isDarkBackground = false)
-    }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
 
-    private fun applyStatusBarStyle(isDarkBackground: Boolean) {
-        val mainActivity = activity as? MainActivity
-        if (mainActivity != null) {
-            mainActivity.setStatusBarSurfaceDark(isDarkBackground)
-            return
+            binding.layoutLoginBrandHeader.updatePadding(top = baseHeaderTop + systemBars.top)
+            binding.layoutLoginFooter.updatePadding(bottom = baseFooterBottom + systemBars.bottom)
+            binding.scrollLogin.updatePadding(bottom = ime.bottom)
+            insets
         }
-        val ctx = context ?: return
-        val window = activity?.window ?: return
-        val bgColor = if (isDarkBackground) {
-            ContextCompat.getColor(ctx, R.color.primary_forest)
-        } else {
-            ContextCompat.getColor(ctx, R.color.bg_canvas)
-        }
-        @Suppress("DEPRECATION")
-        window.statusBarColor = bgColor
-        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
-            !isDarkBackground
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     private fun setupInputs() {
@@ -133,6 +128,7 @@ class LoginFragment : Fragment() {
     private fun setupActions() {
         MotionHelper.attachPressScale(binding.btnLogin)
         binding.btnLogin.setOnClickListener {
+            it.performLightHaptic()
             attemptLogin()
         }
     }

@@ -18,6 +18,8 @@ import com.pusacoffee.pusatrack.databinding.FragmentStockCheckBinding
 import com.pusacoffee.pusatrack.databinding.ItemStockCheckBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 
 class StockCheckFragment : Fragment() {
 
@@ -37,6 +39,11 @@ class StockCheckFragment : Fragment() {
     }
 
     private val drafts = mutableListOf<CountDraft>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -162,11 +169,13 @@ class StockCheckFragment : Fragment() {
 
             rowBinding.btnMinus.setOnClickListener {
                 if (draft.countedWhole > 0) {
+                    it.performLightHaptic()
                     draft.countedWhole--
                     updateCardUi()
                 }
             }
             rowBinding.btnPlus.setOnClickListener {
+                it.performLightHaptic()
                 draft.countedWhole++
                 updateCardUi()
             }

@@ -1,27 +1,33 @@
 package com.pusacoffee.pusatrack
 
+import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import com.pusacoffee.pusatrack.databinding.ActivityMainBinding
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.NotificationHelper
+import com.pusacoffee.pusatrack.utils.performLightHaptic
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+
+    private enum class CanvasTheme { NONE, WAVE, BOTANICAL }
+
+    private val fastOutSlowIn = FastOutSlowInInterpolator()
 
     private val rootTabDestinations = setOf(
         R.id.homeFragment,
@@ -31,11 +37,76 @@ class MainActivity : AppCompatActivity() {
         R.id.historyFragment
     )
 
+    // Screens with dark forest top areas needing light (white) status bar icons
+    private val darkStatusBarDestinations = setOf(
+        R.id.loginFragment,
+        R.id.accountDetailFragment
+    )
+
+    // Screens whose own top visual extends full-bleed behind the status bar (they pad their own header)
+    private val fullBleedTopDestinations = setOf(
+        R.id.loginFragment,
+        R.id.accountDetailFragment
+    )
+
+    // Screens whose own bottom sheet extends full-bleed behind the gesture bar (they pad their own footer & IME)
+    private val fullBleedBottomDestinations = setOf(
+        R.id.loginFragment
+    )
+
+    // Wave canvas group: Dashboard, Kasir, Riwayat, Notifikasi, Keuangan, Pengeluaran & Laporan
+    private val waveDestinations = setOf(
+        R.id.homeFragment,
+        R.id.cashierFragment,
+        R.id.paymentFragment,
+        R.id.transactionSuccessFragment,
+        R.id.historyFragment,
+        R.id.transactionDetailFragment,
+        R.id.notificationsFragment,
+        R.id.financeFragment,
+        R.id.expensesFragment,
+        R.id.reportsFragment
+    )
+
+    // Botanical canvas group: Inventori, Cek Fisik, Pesanan Stok, Produk & Resep, Manajemen Akun
+    private val botanicalDestinations = setOf(
+        R.id.inventoryFragment,
+        R.id.ingredientDetailFragment,
+        R.id.addStockFragment,
+        R.id.addIngredientFragment,
+        R.id.editIngredientFragment,
+        R.id.stockCheckFragment,
+        R.id.ordersFragment,
+        R.id.receiveOrderFragment,
+        R.id.createOrderFragment,
+        R.id.orderCreatedFragment,
+        R.id.whatsAppOrderFragment,
+        R.id.productsFragment,
+        R.id.productDetailFragment,
+        R.id.editRecipeFragment,
+        R.id.addProductFragment,
+        R.id.accountsFragment,
+        R.id.accountDetailFragment,
+        R.id.editAccountFragment,
+        R.id.addAccountFragment,
+        R.id.resetPasswordFragment
+    )
+
+    private var currentDestinationId: Int = R.id.loginFragment
+    private var currentCanvasTheme: CanvasTheme? = null
     private var lastBottomNavState: Boolean? = null
     private var isRootTabVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // True Edge-to-Edge: draw backgrounds full-bleed behind status bar & gesture navigation bar
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -50,19 +121,36 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
 
-            binding.navHostFragment.updatePadding(top = systemBars.top)
+            // Background layers (ivBgWave, ivBgBotanical) stay unpadded full-bleed behind system bars.
+            // Content container (navHostFragment) receives top inset except on full-bleed dark-header screens
+            // that apply top inset inside their own header.
+            val navTopPadding = if (currentDestinationId in fullBleedTopDestinations) {
+                0
+            } else {
+                systemBars.top
+            }
+
+            // Bottom Navigation bar keeps its white surface full-bleed to the bottom edge while
+            // padding its tab row cleanly above the gesture bar.
             binding.bottomNavWrapper.updatePadding(bottom = systemBars.bottom)
 
-            val navBottomPadding = if (isRootTabVisible) {
-                if (ime.bottom > 0) {
-                    (ime.bottom - binding.bottomNavWrapper.height).coerceAtLeast(0)
-                } else {
-                    0
+            val navBottomPadding = when {
+                currentDestinationId in fullBleedBottomDestinations -> 0
+                isRootTabVisible -> {
+                    if (ime.bottom > 0) {
+                        (ime.bottom - binding.bottomNavWrapper.height).coerceAtLeast(0)
+                    } else {
+                        0
+                    }
                 }
-            } else {
-                maxOf(systemBars.bottom, ime.bottom)
+
+                else -> maxOf(systemBars.bottom, ime.bottom)
             }
-            binding.navHostFragment.updatePadding(bottom = navBottomPadding)
+
+            binding.navHostFragment.updatePadding(
+                top = navTopPadding,
+                bottom = navBottomPadding
+            )
             insets
         }
     }
@@ -73,6 +161,11 @@ class MainActivity : AppCompatActivity() {
         navController = navHostFragment.navController
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
+            currentDestinationId = destination.id
+
+            updateSystemBarAppearance(isDarkStatusBar = destination.id in darkStatusBarDestinations)
+            updateCanvasBackground(destination.id)
+
             val isRootTab = destination.id in rootTabDestinations
             isRootTabVisible = isRootTab
             setBottomNavVisibility(isRootTab)
@@ -80,6 +173,88 @@ class MainActivity : AppCompatActivity() {
                 updateSelectedTabUi(destination.id)
             }
             ViewCompat.requestApplyInsets(binding.main)
+        }
+    }
+
+    private fun updateSystemBarAppearance(isDarkStatusBar: Boolean) {
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !isDarkStatusBar
+        controller.isAppearanceLightNavigationBars = true
+    }
+
+    /**
+     * Background Hoisting: keeps static background bitmaps pinned in MainActivity.
+     * - Same theme group: no animation or reload (zero overdraw / zero stutter).
+     * - Different theme group (Wave <-> Botanical / Login): smooth 220ms FastOutSlowIn cross-fade.
+     */
+    private fun updateCanvasBackground(destinationId: Int) {
+        val targetTheme = when (destinationId) {
+            R.id.loginFragment -> CanvasTheme.NONE
+            in waveDestinations -> CanvasTheme.WAVE
+            in botanicalDestinations -> CanvasTheme.BOTANICAL
+            else -> CanvasTheme.WAVE
+        }
+
+        val previousTheme = currentCanvasTheme
+        if (previousTheme == targetTheme) return
+        currentCanvasTheme = targetTheme
+
+        val waveView = binding.ivBgWave
+        val botanicalView = binding.ivBgBotanical
+
+        waveView.animate().cancel()
+        botanicalView.animate().cancel()
+
+        // First destination render: snap cleanly without transition flicker
+        if (previousTheme == null) {
+            waveView.isVisible = targetTheme == CanvasTheme.WAVE
+            waveView.alpha = if (targetTheme == CanvasTheme.WAVE) 1f else 0f
+
+            botanicalView.isVisible = targetTheme == CanvasTheme.BOTANICAL
+            botanicalView.alpha = if (targetTheme == CanvasTheme.BOTANICAL) 1f else 0f
+            return
+        }
+
+        // Cross-fade Wave layer
+        if (targetTheme == CanvasTheme.WAVE) {
+            waveView.isVisible = true
+            waveView.animate()
+                .alpha(1f)
+                .setDuration(220L)
+                .setInterpolator(fastOutSlowIn)
+                .start()
+        } else if (waveView.isVisible) {
+            waveView.animate()
+                .alpha(0f)
+                .setDuration(220L)
+                .setInterpolator(fastOutSlowIn)
+                .withEndAction {
+                    if (currentCanvasTheme != CanvasTheme.WAVE) {
+                        waveView.isVisible = false
+                    }
+                }
+                .start()
+        }
+
+        // Cross-fade Botanical layer
+        if (targetTheme == CanvasTheme.BOTANICAL) {
+            botanicalView.isVisible = true
+            botanicalView.animate()
+                .alpha(1f)
+                .setDuration(220L)
+                .setInterpolator(fastOutSlowIn)
+                .start()
+        } else if (botanicalView.isVisible) {
+            botanicalView.animate()
+                .alpha(0f)
+                .setDuration(220L)
+                .setInterpolator(fastOutSlowIn)
+                .withEndAction {
+                    if (currentCanvasTheme != CanvasTheme.BOTANICAL) {
+                        botanicalView.isVisible = false
+                    }
+                }
+                .start()
         }
     }
 
@@ -99,19 +274,19 @@ class MainActivity : AppCompatActivity() {
         if (show) {
             wrapper.isVisible = true
             wrapper.alpha = 0f
-            wrapper.translationY = 24f
+            wrapper.translationY = 28f
             wrapper.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setDuration(160L)
-                .setInterpolator(DecelerateInterpolator())
+                .setDuration(200L)
+                .setInterpolator(fastOutSlowIn)
                 .start()
         } else {
             wrapper.animate()
                 .alpha(0f)
-                .translationY(24f)
-                .setDuration(140L)
-                .setInterpolator(AccelerateInterpolator())
+                .translationY(28f)
+                .setDuration(200L)
+                .setInterpolator(fastOutSlowIn)
                 .withEndAction {
                     if (!isRootTabVisible) {
                         wrapper.isVisible = false
@@ -123,37 +298,43 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    fun setStatusBarSurfaceDark(isDark: Boolean) {
-        val bgColor = ContextCompat.getColor(
-            this,
-            if (isDark) R.color.primary_forest else R.color.bg_canvas
-        )
-        binding.main.setBackgroundColor(bgColor)
-        @Suppress("DEPRECATION")
-        window.statusBarColor = bgColor
-        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
-            !isDark
-    }
-
     private fun setupBottomNavigation() {
-        binding.tabHome.setOnClickListener { navigateToTab(R.id.homeFragment) }
-        binding.tabInventory.setOnClickListener { navigateToTab(R.id.inventoryFragment) }
-        binding.tabCashierFab.setOnClickListener { navigateToTab(R.id.cashierFragment) }
-        binding.tabCashierLabelArea.setOnClickListener { navigateToTab(R.id.cashierFragment) }
-        binding.tabOrders.setOnClickListener { navigateToTab(R.id.ordersFragment) }
-        binding.tabHistory.setOnClickListener { navigateToTab(R.id.historyFragment) }
+        binding.tabHome.setOnClickListener {
+            it.performLightHaptic()
+            navigateToTab(R.id.homeFragment)
+        }
+        binding.tabInventory.setOnClickListener {
+            it.performLightHaptic()
+            navigateToTab(R.id.inventoryFragment)
+        }
+        binding.tabCashierFab.setOnClickListener {
+            it.performLightHaptic()
+            navigateToTab(R.id.cashierFragment)
+        }
+        binding.tabCashierLabelArea.setOnClickListener {
+            it.performLightHaptic()
+            navigateToTab(R.id.cashierFragment)
+        }
+        binding.tabOrders.setOnClickListener {
+            it.performLightHaptic()
+            navigateToTab(R.id.ordersFragment)
+        }
+        binding.tabHistory.setOnClickListener {
+            it.performLightHaptic()
+            navigateToTab(R.id.historyFragment)
+        }
 
         MotionHelper.attachPressScale(binding.tabCashierFab, scaleDown = 0.94f)
     }
 
+    /**
+     * Tab navigation driven by MaterialFadeThrough in each root Fragment.
+     * Deliberately omits XML enter/exit anims to avoid double-animation clashes.
+     */
     fun navigateToTab(destinationId: Int) {
         if (navController.currentDestination?.id == destinationId) return
 
         val navOptions = NavOptions.Builder()
-            .setEnterAnim(R.anim.nav_tab_enter)
-            .setExitAnim(R.anim.nav_tab_exit)
-            .setPopEnterAnim(R.anim.nav_tab_enter)
-            .setPopExitAnim(R.anim.nav_tab_exit)
             .setLaunchSingleTop(true)
             .setRestoreState(true)
             .setPopUpTo(R.id.homeFragment, inclusive = false, saveState = true)
@@ -201,15 +382,16 @@ class MainActivity : AppCompatActivity() {
             indicator.animate()
                 .alpha(1f)
                 .scaleX(1f)
-                .setDuration(150L)
-                .setInterpolator(DecelerateInterpolator())
+                .setDuration(180L)
+                .setInterpolator(fastOutSlowIn)
                 .start()
         } else {
             if (indicator.visibility == View.VISIBLE) {
                 indicator.animate()
                     .alpha(0f)
                     .scaleX(0.72f)
-                    .setDuration(110L)
+                    .setDuration(140L)
+                    .setInterpolator(fastOutSlowIn)
                     .withEndAction { indicator.visibility = View.INVISIBLE }
                     .start()
             } else {

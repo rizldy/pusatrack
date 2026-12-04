@@ -21,6 +21,8 @@ import com.pusacoffee.pusatrack.databinding.ItemCartRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
 
 class CreateOrderFragment : Fragment() {
@@ -30,6 +32,11 @@ class CreateOrderFragment : Fragment() {
 
     private val orderCalendar: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
     private val selectedQuantities = linkedMapOf<Int, Int>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -165,6 +172,7 @@ class CreateOrderFragment : Fragment() {
             rowBinding.tvQty.text = qty.toString()
 
             rowBinding.btnMinus.setOnClickListener {
+                it.performLightHaptic()
                 val next = qty - 1
                 if (next <= 0) {
                     selectedQuantities.remove(ingredientId)
@@ -174,6 +182,7 @@ class CreateOrderFragment : Fragment() {
                 renderOrderItems()
             }
             rowBinding.btnPlus.setOnClickListener {
+                it.performLightHaptic()
                 selectedQuantities[ingredientId] = qty + 1
                 renderOrderItems()
             }

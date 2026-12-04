@@ -201,19 +201,36 @@ Bar navigasi berlatar **putih murni (`#FFFFFF`)** dengan garis tepi atas tipis *
 
 ---
 
-## 5. Spesifikasi Animasi & Transisi Fragment (v8 — Ringan & 60fps)
+## 5. Spesifikasi Animasi, Material 3 Motion & Rendering (v8.1 — 60–120 FPS)
 
-Seluruh animasi hanya menggunakan properti GPU-friendly (`alpha`, `translationX`, `translationY`, `scaleX/Y`), tanpa mengubah layout/width/height maupun membebani *re-shadowing*. Berkas animasi ditempatkan di `res/anim/` dan dibantu utilitas `utils/MotionHelper.kt`.
+Untuk menjaga performa *frame pacing* 60–120 FPS tanpa *stutter* maupun *overdraw*, PUSATRACK v8.1 memisahkan lapisan background dari konten Fragment melalui **Background Hoisting** dan memakai **Material 3 Motion** native (`com.google.android.material.transition`) yang otomatis menghormati skala animasi sistem Android.
 
-| Jenis Transisi | Resource / Utilitas | Durasi & Kurva | Pola Gerak |
+### 5.1 Arsitektur Background Hoisting (`MainActivity` + `activity_main.xml`)
+
+* Dua lapisan `<ImageView>` statis (`ivBgWave` → `@drawable/bg_canvas_wave`, `ivBgBotanical` → `@drawable/bg_canvas_botanical`) diangkat (*hoisted*) tepat di belakang `NavHostFragment` di `MainActivity` dengan `android:background="@color/bg_canvas"` pada root agar tidak pernah terjadi kedipan putih.
+* Seluruh layout Fragment (`L02–L39`) menggunakan root transparan (`@android:color/transparent`) tanpa menduplikasi `<ImageView>` background, dan wajib memasang `android:transitionGroup="true"` agar Material Transition menggerakkan satu halaman secara utuh. (`L01 Login` tetap membawa background kopinya sendiri `@drawable/bg_login_coffee` sementara kedua layer hoisted disembunyikan.)
+* `MainActivity` memantau `addOnDestinationChangedListener`:
+  * **Perpindahan dalam kelompok tema yang sama** (mis. `Beranda → Kasir → Pembayaran` pada *Wave*, atau `Inventori → Detail Bahan → Tambah Stok` pada *Botanical*): background **tidak dianimasikan ulang** sehingga tetap diam mantap tanpa *overdraw*.
+  * **Perpindahan lintas kelompok** (*Wave ↔ Botanical* atau *Login ↔ Beranda*): *cross-fade* halus `220ms` memakai `FastOutSlowInInterpolator`.
+* `statusBarScrim` di `MainActivity` menyinkronkan warna status bar gelap (`#153D2C`) pada layar ber-header gelap (`L01 Login`, `L34 Detail Akun`) secara mulus hingga Android API 35+ (*edge-to-edge*).
+
+### 5.2 Pemetaan Material 3 Motion (`utils/MotionHelper.kt`)
+
+Atribut animasi XML lama di `nav_graph.xml` dan `NavOptions` perpindahan tab **sengaja dikosongkan** agar tidak terjadi *double-animation* dengan Material Transitions.
+
+| Jenis Transisi | Helper di `MotionHelper.kt` | Durasi & Pola Gerak | Layar Penerima |
 | :--- | :--- | :--- | :--- |
-| **Ganti Tab Bottom Nav** (`L02`, `L10`, `L03`, `L17`, `L07`) | `nav_tab_enter.xml` / `nav_tab_exit.xml` | `160ms` (`decelerate_cubic`) / `130ms` (`accelerate_cubic`) | *Cross-fade* murni tanpa geser horizontal; cegah *re-navigation* jika tab sudah aktif. |
-| **Push (Detail / Form)** | `nav_push_enter.xml` / `nav_push_exit.xml` | `220ms` / `180ms` (`fast_out_slow_in`) | Layar baru masuk geser pendek `6% → 0%` + fade `0 → 1`; layar lama bergeser halus `0% → -3%` + fade `1 → 0.88`. |
-| **Pop (Kembali)** | `nav_pop_enter.xml` / `nav_pop_exit.xml` | `200ms` / `180ms` (`fast_out_slow_in`) | Layar sebelumnya masuk `-3% → 0%` + fade `0.88 → 1`; layar teratas keluar `0% → 6%` + fade `1 → 0`. |
-| **Login ↔ Beranda** | `nav_tab_enter.xml` / `nav_tab_exit.xml` | `160ms` / `130ms` | *Cross-fade* halus membersihkan back stack. |
-| **Dialog Konfirmasi (`L05`, `L16`, `L20`, `L25`, `L38`, `L39`)** | `dialog_enter.xml` / `dialog_exit.xml` (`PusaDialogAnimation`) | `180ms` / `150ms` (`fast_out_slow_in`) | *Scale* halus `0.95 → 1.0` + *fade* `0 → 1` (dan kebalikannya saat tutup). |
-| **Bottom Nav Show/Hide** | `MainActivity.kt` | `160ms` | `translationY` + `alpha` tanpa flicker saat masuk/keluar layar detail atau form. |
-| **Micro Press Feedback** | `MotionHelper.attachPressScale` | `90ms` / `110ms` | Skala lembut `0.97f` saat ditekan (`ACTION_DOWN`) dan kembali ke `1.0f` saat dilepas, tetap menjaga `OnClickListener` & aksesibilitas. |
+| **Ganti Tab & Sesi** | `Fragment.setupTabTransition()` (`MaterialFadeThrough`) | Enter/Reenter `220ms`, Exit/Return `180ms` | `Login`, `Beranda`, `Inventori`, `Kasir`, `Pesanan`, `Riwayat` |
+| **Alur Bertahap & List → Detail** | `Fragment.setupAxisXTransition()` (`MaterialSharedAxis.X`) | Enter `260ms`, Return/Exit `220ms`, Reenter `240ms` | `Pembayaran`, `Transaksi Berhasil`, `Detail Transaksi`, `Notifikasi`, `Detail Bahan`, `Pesanan Dibuat`, `WhatsApp`, `Rekap Keuangan`, `Laporan`, `Produk`, `Detail Resep`, `Manajemen Akun`, `Detail Akun` |
+| **Form & Layar Input** | `Fragment.setupAxisYTransition()` (`MaterialSharedAxis.Y`) | Enter `260ms`, Return/Exit `210ms`, Reenter `240ms` | `Tambah/Edit Bahan`, `Tambah Stok`, `Pemeriksaan Fisik`, `Buat Pesanan`, `Terima Pesanan`, `Catat Pengeluaran`, `Tambah/Edit Produk & Resep`, `Tambah/Edit Akun`, `Reset Password` |
+| **Dialog Konfirmasi (`L05`, `L16`, `L20`, `L25`, `L38`, `L39`)** | `MotionHelper.applyDialogAnimation` (`PusaDialogAnimation`) | Enter `180ms`, Exit `150ms` (`scale 0.95 ↔ 1.0` + `alpha`) | Seluruh `DialogFragment` konfirmasi & keamanan |
+| **Bottom Navigation Show/Hide** | `MainActivity.kt` (`FastOutSlowInInterpolator`) | `200ms` (`translationY` + `alpha`, `animate().cancel()` anti-flicker) | Transisi masuk/keluar 5 tab root |
+
+### 5.3 Standar Subtle Haptics (`View.performLightHaptic()`)
+
+* Menggunakan `HapticFeedbackConstants.CLOCK_TICK` (dengan fallback aman `VIRTUAL_KEY`) tanpa memerlukan izin sistem tambahan.
+* Diterapkan secara terukur pada interaksi frekuensi tinggi dan keputusan penting: perpindahan tab Bottom Navigation, tombol stepper `+`/`−` dan kartu menu di Kasir/Opname/Pesanan, pilihan metode bayar & nominal cepat di Pembayaran, chip filter utama (Inventori, Riwayat, Keuangan, Laporan, Akun), serta tombol konfirmasi/simpan utama.
+* `RecyclerView` dengan tinggi tetap terhadap parent (`rvIngredients`, `rvHistory`, `rvNotifications`, `rvProducts`, `rvAccounts`) menggunakan `setHasFixedSize(true)` untuk mengurangi *re-layout pass* saat scroll.
 
 ---
 
@@ -299,7 +316,7 @@ Seluruh animasi hanya menggunakan properti GPU-friendly (`alpha`, `translationX`
   * `bg_login_coffee.jpg` — Latar khusus `L01 Login` (`ImageView` statis `centerCrop` + scrim gelap tipis di belakang kartu form melayang & sheet bawah melengkung).
   * `bg_canvas_wave.jpg` — Latar kanvas statis untuk kelompok **Dashboard, Kasir, Riwayat, Notifikasi & Keuangan** (`L02–L09`, `L23–L28`).
   * `bg_canvas_botanical.jpg` — Latar kanvas statis untuk kelompok **Inventori, Pesanan Stok, Produk & Resep, serta Manajemen Akun** (`L10–L22`, `L29–L39`).
-  * Seluruh background dipasang pada `<ImageView>` statis (`match_parent × match_parent`, `scaleType="centerCrop"`, `importantForAccessibility="no"`) di lapisan terbawah `FrameLayout`/`CoordinatorLayout` agar tidak melar saat scroll dan hemat memori.
+  * Seluruh background di-**hoist** ke dua `<ImageView>` statis (`ivBgWave` & `ivBgBotanical`) di `MainActivity` (`match_parent × match_parent`, `scaleType="centerCrop"`, `importantForAccessibility="no"`), sementara root semua layar Fragment (`L02–L39`) transparan dengan `android:transitionGroup="true"` agar transisi 60–120 FPS tanpa overdraw.
 * **Font Lokal & Ikon:** Gunakan 4 berkas `.ttf` *Plus Jakarta Sans* di `res/font/` dan *Vector Drawable* Material Rounded agar tajam dan ringan.
 * **Kartu v8:** `MaterialCardView` dengan `style="@style/Widget.PusaTrack.Card"` (`cardBackgroundColor="@color/surface_card"`, `strokeWidth="1dp"`, `strokeColor="@color/card_stroke"`, `cardElevation="2dp"`).
 * **Animasi & Utilitas:** Gunakan `MotionHelper` (`navigatePush`, `navigateFade`, `applyDialogAnimation`, `attachPressScale`) serta `<action>` di `res/navigation/nav_graph.xml` untuk konsistensi gerak di semua 39 layar.

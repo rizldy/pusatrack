@@ -24,6 +24,7 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientDetailBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -34,6 +35,11 @@ class IngredientDetailFragment : Fragment() {
 
     private var ingredientId: Int = -1
     private val movementAdapter = StockMovementAdapter()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

@@ -29,6 +29,8 @@ import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentFinanceSummaryBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -38,6 +40,11 @@ class FinanceSummaryFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var selectedPeriod: FinancePeriod = FinancePeriod.MONTHLY
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -56,9 +63,9 @@ class FinanceSummaryFragment : Fragment() {
             findNavController().navigatePush(R.id.expensesFragment)
         }
 
-        binding.btnPeriodDaily.setOnClickListener { selectPeriod(FinancePeriod.DAILY) }
-        binding.btnPeriodWeekly.setOnClickListener { selectPeriod(FinancePeriod.WEEKLY) }
-        binding.btnPeriodMonthly.setOnClickListener { selectPeriod(FinancePeriod.MONTHLY) }
+        binding.btnPeriodDaily.setOnClickListener { it.performLightHaptic(); selectPeriod(FinancePeriod.DAILY) }
+        binding.btnPeriodWeekly.setOnClickListener { it.performLightHaptic(); selectPeriod(FinancePeriod.WEEKLY) }
+        binding.btnPeriodMonthly.setOnClickListener { it.performLightHaptic(); selectPeriod(FinancePeriod.MONTHLY) }
         binding.btnSetOpeningCash.setOnClickListener { showOpeningCashDialog() }
 
         observeFinanceData()

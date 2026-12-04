@@ -16,6 +16,7 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentAddAccountBinding
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 
 class AddAccountFragment : Fragment() {
 
@@ -24,6 +25,11 @@ class AddAccountFragment : Fragment() {
 
     private var passwordVisible = false
     private var confirmVisible = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

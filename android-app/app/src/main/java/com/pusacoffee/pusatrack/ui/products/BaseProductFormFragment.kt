@@ -20,6 +20,7 @@ import com.pusacoffee.pusatrack.databinding.DialogAddRecipeIngredientBinding
 import com.pusacoffee.pusatrack.databinding.FragmentProductFormBinding
 import com.pusacoffee.pusatrack.databinding.ItemRecipeRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -39,6 +40,11 @@ abstract class BaseProductFormFragment : Fragment() {
         isActive: Boolean,
         recipes: List<RecipeItem>
     )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

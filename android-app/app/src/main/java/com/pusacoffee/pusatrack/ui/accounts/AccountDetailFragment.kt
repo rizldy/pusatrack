@@ -7,13 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import com.pusacoffee.pusatrack.MainActivity
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.User
@@ -21,6 +23,7 @@ import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentAccountDetailBinding
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.launch
 
 class AccountDetailFragment : Fragment() {
@@ -30,6 +33,11 @@ class AccountDetailFragment : Fragment() {
 
     private var targetUserId: Int = -1
     private var currentUser: User? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,6 +53,14 @@ class AccountDetailFragment : Fragment() {
 
         targetUserId = arguments?.getInt("userId", -1) ?: -1
         val actingUserId = SessionManager(requireContext()).getUserId()
+
+        val baseHeaderTop = binding.layoutAccountProfileHeader.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.layoutAccountProfileHeader.updatePadding(top = baseHeaderTop + systemBars.top)
+            insets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
 
@@ -190,16 +206,6 @@ class AccountDetailFragment : Fragment() {
             )
             binding.tvSelfProtectNote.isVisible = false
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        (activity as? MainActivity)?.setStatusBarSurfaceDark(true)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        (activity as? MainActivity)?.setStatusBarSurfaceDark(false)
     }
 
     override fun onDestroyView() {

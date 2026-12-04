@@ -22,6 +22,8 @@ import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -32,6 +34,11 @@ class CashierFragment : Fragment() {
 
     private val cashierViewModel: CashierViewModel by activityViewModels()
     private lateinit var menuAdapter: CashierProductAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -53,18 +60,21 @@ class CashierFragment : Fragment() {
         }
 
         menuAdapter = CashierProductAdapter { product ->
+            binding.rvMenuProducts.performLightHaptic()
             cashierViewModel.addItem(product.productId)
         }
         binding.rvMenuProducts.layoutManager = GridLayoutManager(requireContext(), 2)
         binding.rvMenuProducts.adapter = menuAdapter
 
         binding.btnClearCart.setOnClickListener {
+            it.performLightHaptic()
             cashierViewModel.clearCart()
         }
 
         MotionHelper.attachPressScale(binding.btnProceedPayment)
         binding.btnProceedPayment.setOnClickListener {
             if (cashierViewModel.getTotalItemCount() > 0) {
+                it.performLightHaptic()
                 findNavController().navigatePush(R.id.paymentFragment)
             }
         }
@@ -124,9 +134,11 @@ class CashierFragment : Fragment() {
             rowBinding.tvQty.text = line.quantity.toString()
 
             rowBinding.btnMinus.setOnClickListener {
+                it.performLightHaptic()
                 cashierViewModel.decrementItem(line.product.productId)
             }
             rowBinding.btnPlus.setOnClickListener {
+                it.performLightHaptic()
                 cashierViewModel.addItem(line.product.productId)
             }
             binding.containerCartItems.addView(rowBinding.root)

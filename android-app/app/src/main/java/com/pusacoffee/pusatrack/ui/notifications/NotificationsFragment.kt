@@ -18,6 +18,7 @@ import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentNotificationsBinding
 import com.pusacoffee.pusatrack.utils.navigateFade
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.launch
 
 class NotificationsFragment : Fragment() {
@@ -26,6 +27,11 @@ class NotificationsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var adapter: NotificationAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -49,6 +55,7 @@ class NotificationsFragment : Fragment() {
         adapter = NotificationAdapter { item ->
             handleNotificationClick(item)
         }
+        binding.rvNotifications.setHasFixedSize(true)
         binding.rvNotifications.layoutManager = LinearLayoutManager(requireContext())
         binding.rvNotifications.adapter = adapter
 

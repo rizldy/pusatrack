@@ -18,6 +18,7 @@ import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentResetPasswordBinding
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 
 class ResetPasswordFragment : Fragment() {
 
@@ -27,6 +28,11 @@ class ResetPasswordFragment : Fragment() {
     private var targetUserId: Int = -1
     private var newVisible = false
     private var confirmVisible = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

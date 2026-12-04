@@ -14,11 +14,17 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentWhatsappOrderBinding
 import com.pusacoffee.pusatrack.utils.IntentHelper
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
 class WhatsAppOrderFragment : Fragment() {
 
     private var _binding: FragmentWhatsappOrderBinding? = null
     private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

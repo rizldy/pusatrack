@@ -5,7 +5,7 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/loginFragment">
 
-    <!-- L01: Login -->
+    <!-- L01: Login (MaterialFadeThrough) -->
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.pusacoffee.pusatrack.ui.login.LoginFragment"
@@ -14,15 +14,11 @@
         <action
             android:id="@+id/action_login_to_home"
             app:destination="@id/homeFragment"
-            app:enterAnim="@anim/nav_tab_enter"
-            app:exitAnim="@anim/nav_tab_exit"
-            app:popEnterAnim="@anim/nav_tab_enter"
-            app:popExitAnim="@anim/nav_tab_exit"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
 
-    <!-- 5 Root Bottom Navigation Tabs -->
+    <!-- 5 Root Bottom Navigation Tabs (MaterialFadeThrough) -->
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.pusacoffee.pusatrack.ui.home.HomeFragment"
@@ -31,66 +27,32 @@
         <action
             android:id="@+id/action_home_to_login"
             app:destination="@id/loginFragment"
-            app:enterAnim="@anim/nav_tab_enter"
-            app:exitAnim="@anim/nav_tab_exit"
             app:popUpTo="@id/nav_graph"
             app:popUpToInclusive="true" />
         <action
             android:id="@+id/action_home_to_notifications"
-            app:destination="@id/notificationsFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/notificationsFragment" />
         <action
             android:id="@+id/action_home_to_finance"
-            app:destination="@id/financeFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/financeFragment" />
         <action
             android:id="@+id/action_home_to_reports"
-            app:destination="@id/reportsFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/reportsFragment" />
         <action
             android:id="@+id/action_home_to_expenses"
-            app:destination="@id/expensesFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/expensesFragment" />
         <action
             android:id="@+id/action_home_to_products"
-            app:destination="@id/productsFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/productsFragment" />
         <action
             android:id="@+id/action_home_to_stockCheck"
-            app:destination="@id/stockCheckFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/stockCheckFragment" />
         <action
             android:id="@+id/action_home_to_accounts"
-            app:destination="@id/accountsFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/accountsFragment" />
         <action
             android:id="@+id/action_home_to_transactionDetail"
-            app:destination="@id/transactionDetailFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/transactionDetailFragment" />
     </fragment>
 
     <!-- L10: Inventori -->
@@ -101,32 +63,16 @@
         tools:layout="@layout/fragment_inventory">
         <action
             android:id="@+id/action_inventory_to_detail"
-            app:destination="@id/ingredientDetailFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/ingredientDetailFragment" />
         <action
             android:id="@+id/action_inventory_to_add"
-            app:destination="@id/addIngredientFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/addIngredientFragment" />
         <action
             android:id="@+id/action_inventory_to_stockCheck"
-            app:destination="@id/stockCheckFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/stockCheckFragment" />
         <action
             android:id="@+id/action_inventory_to_notifications"
-            app:destination="@id/notificationsFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/notificationsFragment" />
     </fragment>
 
     <fragment
@@ -136,18 +82,10 @@
         tools:layout="@layout/fragment_cashier">
         <action
             android:id="@+id/action_cashier_to_payment"
-            app:destination="@id/paymentFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/paymentFragment" />
         <action
             android:id="@+id/action_cashier_to_notifications"
-            app:destination="@id/notificationsFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/notificationsFragment" />
     </fragment>
 
     <fragment
@@ -157,25 +95,13 @@
         tools:layout="@layout/fragment_orders">
         <action
             android:id="@+id/action_orders_to_create"
-            app:destination="@id/createOrderFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/createOrderFragment" />
         <action
             android:id="@+id/action_orders_to_receive"
-            app:destination="@id/receiveOrderFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/receiveOrderFragment" />
         <action
             android:id="@+id/action_orders_to_notifications"
-            app:destination="@id/notificationsFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/notificationsFragment" />
     </fragment>
 
     <!-- M7: Purchase Orders & Lead Time (L18-L22) -->
@@ -197,11 +123,7 @@
         tools:layout="@layout/fragment_create_order">
         <action
             android:id="@+id/action_createOrder_to_created"
-            app:destination="@id/orderCreatedFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/orderCreatedFragment" />
     </fragment>
 
     <fragment
@@ -215,11 +137,7 @@
             app:argType="integer" />
         <action
             android:id="@+id/action_orderCreated_to_whatsApp"
-            app:destination="@id/whatsAppOrderFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/whatsAppOrderFragment" />
     </fragment>
 
     <fragment
@@ -240,18 +158,10 @@
         tools:layout="@layout/fragment_history">
         <action
             android:id="@+id/action_history_to_transactionDetail"
-            app:destination="@id/transactionDetailFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/transactionDetailFragment" />
         <action
             android:id="@+id/action_history_to_notifications"
-            app:destination="@id/notificationsFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/notificationsFragment" />
     </fragment>
 
     <!-- M3: Cashier Payment & Success (L04, L06) -->
@@ -262,11 +172,7 @@
         tools:layout="@layout/fragment_payment">
         <action
             android:id="@+id/action_payment_to_success"
-            app:destination="@id/transactionSuccessFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/transactionSuccessFragment" />
     </fragment>
 
     <fragment
@@ -280,11 +186,7 @@
             app:argType="integer" />
         <action
             android:id="@+id/action_success_to_detail"
-            app:destination="@id/transactionDetailFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/transactionDetailFragment" />
     </fragment>
 
     <!-- M4: Transaction Detail (L08) -->
@@ -311,18 +213,10 @@
             app:argType="integer" />
         <action
             android:id="@+id/action_ingredientDetail_to_addStock"
-            app:destination="@id/addStockFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/addStockFragment" />
         <action
             android:id="@+id/action_ingredientDetail_to_edit"
-            app:destination="@id/editIngredientFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/editIngredientFragment" />
     </fragment>
 
     <fragment
@@ -361,18 +255,10 @@
         tools:layout="@layout/fragment_products">
         <action
             android:id="@+id/action_products_to_detail"
-            app:destination="@id/productDetailFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/productDetailFragment" />
         <action
             android:id="@+id/action_products_to_add"
-            app:destination="@id/addProductFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/addProductFragment" />
     </fragment>
 
     <fragment
@@ -386,11 +272,7 @@
             app:argType="integer" />
         <action
             android:id="@+id/action_productDetail_to_edit"
-            app:destination="@id/editRecipeFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/editRecipeFragment" />
     </fragment>
 
     <fragment
@@ -418,11 +300,7 @@
         tools:layout="@layout/fragment_notifications">
         <action
             android:id="@+id/action_notifications_to_ingredientDetail"
-            app:destination="@id/ingredientDetailFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/ingredientDetailFragment" />
     </fragment>
 
     <!-- M9: Rekap Keuangan (L23) -->
@@ -433,11 +311,7 @@
         tools:layout="@layout/fragment_finance_summary">
         <action
             android:id="@+id/action_finance_to_expenses"
-            app:destination="@id/expensesFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/expensesFragment" />
     </fragment>
 
     <!-- M10: Laporan & Ekspor .xlsx (L26) -->
@@ -469,18 +343,10 @@
         tools:layout="@layout/fragment_accounts">
         <action
             android:id="@+id/action_accounts_to_detail"
-            app:destination="@id/accountDetailFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/accountDetailFragment" />
         <action
             android:id="@+id/action_accounts_to_add"
-            app:destination="@id/addAccountFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/addAccountFragment" />
     </fragment>
 
     <fragment
@@ -494,18 +360,10 @@
             app:argType="integer" />
         <action
             android:id="@+id/action_accountDetail_to_edit"
-            app:destination="@id/editAccountFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/editAccountFragment" />
         <action
             android:id="@+id/action_accountDetail_to_resetPassword"
-            app:destination="@id/resetPasswordFragment"
-            app:enterAnim="@anim/nav_push_enter"
-            app:exitAnim="@anim/nav_push_exit"
-            app:popEnterAnim="@anim/nav_pop_enter"
-            app:popExitAnim="@anim/nav_pop_exit" />
+            app:destination="@id/resetPasswordFragment" />
     </fragment>
 
     <fragment

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Always Light Mode — identical to values/themes.xml (v8 Warm Boutique Coffee) -->
+    <!-- Always Light Mode — identical to values/themes.xml (v8 Edge-to-Edge) -->
     <style name="Base.Theme.PusaTrack" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary_forest</item>
         <item name="colorOnPrimary">@color/bg_white</item>
@@ -31,10 +31,13 @@
         <item name="colorOutline">@color/outline_muted</item>
         <item name="colorOutlineVariant">@color/outline_divider</item>
 
-        <item name="android:statusBarColor">@color/bg_canvas</item>
+        <!-- Edge-to-Edge Transparent System Bars (Light Mode) -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/bg_white</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
 
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="fontFamily">@font/plus_jakarta_sans</item>

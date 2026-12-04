@@ -20,6 +20,8 @@ import com.pusacoffee.pusatrack.data.model.PaymentMethod
 import com.pusacoffee.pusatrack.databinding.FragmentPaymentBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
 class PaymentFragment : Fragment() {
 
@@ -28,6 +30,11 @@ class PaymentFragment : Fragment() {
 
     private val cashierViewModel: CashierViewModel by activityViewModels()
     private var totalAmount: Long = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -72,6 +79,7 @@ class PaymentFragment : Fragment() {
         }
 
         binding.btnReviewAndConfirm.setOnClickListener {
+            it.performLightHaptic()
             if (cashierViewModel.selectedPaymentMethod == PaymentMethod.CASH) {
                 if (cashierViewModel.cashAmountReceived < totalAmount) {
                     binding.tvCashError.isVisible = true
@@ -132,11 +140,13 @@ class PaymentFragment : Fragment() {
 
     private fun setupPaymentMethodControls() {
         binding.btnMethodCash.setOnClickListener {
+            it.performLightHaptic()
             cashierViewModel.selectedPaymentMethod = PaymentMethod.CASH
             updateMethodUi()
             updateCashValidationAndChange()
         }
         binding.btnMethodQris.setOnClickListener {
+            it.performLightHaptic()
             cashierViewModel.selectedPaymentMethod = PaymentMethod.QRIS
             updateMethodUi()
         }
@@ -144,12 +154,15 @@ class PaymentFragment : Fragment() {
 
     private fun setupQuickAmountChips() {
         binding.chipExactAmount.setOnClickListener {
+            it.performLightHaptic()
             binding.etAmountReceived.setText(totalAmount.toString())
         }
         binding.chip50k.setOnClickListener {
+            it.performLightHaptic()
             binding.etAmountReceived.setText("50000")
         }
         binding.chip100k.setOnClickListener {
+            it.performLightHaptic()
             binding.etAmountReceived.setText("100000")
         }
     }

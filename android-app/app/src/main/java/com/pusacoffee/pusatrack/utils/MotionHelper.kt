@@ -3,17 +3,24 @@ package com.pusacoffee.pusatrack.utils
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.annotation.IdRes
+import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
+import com.google.android.material.transition.MaterialFadeThrough
+import com.google.android.material.transition.MaterialSharedAxis
 import com.pusacoffee.pusatrack.R
 
 /**
- * GPU-friendly motion & transition helpers for PUSATRACK Design System v8.
- * Uses only alpha, translation, and scale properties to keep frame pacing smooth.
+ * Material 3 Motion, Haptic Feedback & Dialog animation helpers for PUSATRACK v8.1.
+ *
+ * Fragment transitions are driven natively by MaterialFadeThrough and MaterialSharedAxis
+ * (respecting Android system animator duration scale), while NavOptions intentionally avoid
+ * legacy XML enter/exit anims to prevent double-animation clashes.
  */
 object MotionHelper {
 
@@ -28,10 +35,6 @@ object MotionHelper {
         inclusive: Boolean = false
     ): NavOptions {
         val builder = NavOptions.Builder()
-            .setEnterAnim(R.anim.nav_push_enter)
-            .setExitAnim(R.anim.nav_push_exit)
-            .setPopEnterAnim(R.anim.nav_pop_enter)
-            .setPopExitAnim(R.anim.nav_pop_exit)
         if (popUpToId != null) {
             builder.setPopUpTo(popUpToId, inclusive)
         }
@@ -46,10 +49,6 @@ object MotionHelper {
         saveState: Boolean = false
     ): NavOptions {
         val builder = NavOptions.Builder()
-            .setEnterAnim(R.anim.nav_tab_enter)
-            .setExitAnim(R.anim.nav_tab_exit)
-            .setPopEnterAnim(R.anim.nav_tab_enter)
-            .setPopExitAnim(R.anim.nav_tab_exit)
             .setLaunchSingleTop(launchSingleTop)
             .setRestoreState(restoreState)
         if (popUpToId != null) {
@@ -70,6 +69,7 @@ object MotionHelper {
                         .setInterpolator(pressInterpolator)
                         .start()
                 }
+
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.animate()
                         .scaleX(1f)
@@ -81,6 +81,38 @@ object MotionHelper {
             }
             false
         }
+    }
+}
+
+/** Top-level tab & session swap transition (MaterialFadeThrough). */
+fun Fragment.setupTabTransition() {
+    enterTransition = MaterialFadeThrough().apply { duration = 220L }
+    exitTransition = MaterialFadeThrough().apply { duration = 180L }
+    reenterTransition = MaterialFadeThrough().apply { duration = 220L }
+    returnTransition = MaterialFadeThrough().apply { duration = 180L }
+}
+
+/** Horizontal step-by-step & List -> Detail transition (MaterialSharedAxis.X). */
+fun Fragment.setupAxisXTransition() {
+    enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true).apply { duration = 260L }
+    returnTransition = MaterialSharedAxis(MaterialSharedAxis.X, false).apply { duration = 220L }
+    exitTransition = MaterialSharedAxis(MaterialSharedAxis.X, true).apply { duration = 220L }
+    reenterTransition = MaterialSharedAxis(MaterialSharedAxis.X, false).apply { duration = 240L }
+}
+
+/** Vertical modal/form entry transition (MaterialSharedAxis.Y). */
+fun Fragment.setupAxisYTransition() {
+    enterTransition = MaterialSharedAxis(MaterialSharedAxis.Y, true).apply { duration = 260L }
+    returnTransition = MaterialSharedAxis(MaterialSharedAxis.Y, false).apply { duration = 210L }
+    exitTransition = MaterialSharedAxis(MaterialSharedAxis.Y, true).apply { duration = 210L }
+    reenterTransition = MaterialSharedAxis(MaterialSharedAxis.Y, false).apply { duration = 240L }
+}
+
+/** Subtle permission-free tactile feedback on key interactive controls. */
+fun View.performLightHaptic() {
+    val performed = performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    if (!performed) {
+        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 }
 

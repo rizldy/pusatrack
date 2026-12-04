@@ -21,6 +21,8 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientFormBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.IntentHelper
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -58,6 +60,11 @@ class AddIngredientFragment : Fragment() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -92,10 +99,12 @@ class AddIngredientFragment : Fragment() {
         }
 
         binding.btnProcurementSupplied.setOnClickListener {
+            it.performLightHaptic()
             selectedProcurement = ProcurementType.SUPPLIED
             updateProcurementUi()
         }
         binding.btnProcurementDirect.setOnClickListener {
+            it.performLightHaptic()
             selectedProcurement = ProcurementType.DIRECT
             updateProcurementUi()
         }
@@ -110,7 +119,10 @@ class AddIngredientFragment : Fragment() {
         binding.etPackagePrice.doAfterTextChanged { watcher() }
         binding.etMinPackages.doAfterTextChanged { watcher() }
 
-        binding.btnSubmit.setOnClickListener { submitForm() }
+        binding.btnSubmit.setOnClickListener {
+            it.performLightHaptic()
+            submitForm()
+        }
 
         updatePhotoPreview()
         updateProcurementUi()

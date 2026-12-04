@@ -25,6 +25,7 @@ import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.DialogConfirmSaleBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.performLightHaptic
 
 class ConfirmSaleDialogFragment : DialogFragment() {
 
@@ -103,6 +104,7 @@ class ConfirmSaleDialogFragment : DialogFragment() {
         binding.btnBackToCheck.setOnClickListener { dismiss() }
 
         binding.btnConfirmSale.setOnClickListener {
+            it.performLightHaptic()
             confirmAtomicSale()
         }
     }

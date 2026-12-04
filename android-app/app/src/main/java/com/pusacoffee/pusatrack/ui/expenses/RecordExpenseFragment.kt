@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.databinding.FragmentRecordExpenseBinding
 import com.pusacoffee.pusatrack.databinding.ItemExpenseRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
 
 class RecordExpenseFragment : Fragment() {
@@ -38,6 +39,11 @@ class RecordExpenseFragment : Fragment() {
     )
 
     private val draftRows = mutableListOf(DraftRow())
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

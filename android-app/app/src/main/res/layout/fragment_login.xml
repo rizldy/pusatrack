@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/primary_forest_dark"
+    android:transitionGroup="true"
     tools:context=".ui.login.LoginFragment">
 
     <!-- Layer 0: Static Full-Screen Roasted Coffee & Steam Background -->
@@ -23,6 +24,7 @@
 
     <!-- Layer 1: Scrollable Brand Hero + Layered Curved Cream Sheet + Floating Login Card -->
     <ScrollView
+        android:id="@+id/scrollLogin"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@android:color/transparent"
@@ -37,13 +39,14 @@
 
             <!-- Top Brand Identity Area Framed by Coffee Beans & Steam -->
             <LinearLayout
+                android:id="@+id/layoutLoginBrandHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingHorizontal="24dp"
-                android:paddingTop="38dp"
-                android:paddingBottom="26dp">
+                android:paddingTop="32dp"
+                android:paddingBottom="24dp">
 
                 <!-- Circular PUSA Coffee Seal with Cream Stroke (clips outer cream margin cleanly) -->
                 <com.google.android.material.card.MaterialCardView

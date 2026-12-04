@@ -20,6 +20,8 @@ import com.pusacoffee.pusatrack.data.model.User
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.databinding.FragmentAccountsBinding
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.launch
 
 class AccountsFragment : Fragment() {
@@ -33,6 +35,11 @@ class AccountsFragment : Fragment() {
     private var selectedFilter: StatusFilter = StatusFilter.ALL
     private var searchQuery: String = ""
     private var allUsers: List<User> = emptyList()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,6 +59,7 @@ class AccountsFragment : Fragment() {
             findNavController().navigatePush(R.id.accountDetailFragment, args)
         }
 
+        binding.rvAccounts.setHasFixedSize(true)
         binding.rvAccounts.layoutManager = LinearLayoutManager(requireContext())
         binding.rvAccounts.adapter = adapter
 
@@ -68,9 +76,9 @@ class AccountsFragment : Fragment() {
             applyFilterAndRender()
         }
 
-        binding.chipAll.setOnClickListener { selectFilter(StatusFilter.ALL) }
-        binding.chipActive.setOnClickListener { selectFilter(StatusFilter.ACTIVE) }
-        binding.chipInactive.setOnClickListener { selectFilter(StatusFilter.INACTIVE) }
+        binding.chipAll.setOnClickListener { it.performLightHaptic(); selectFilter(StatusFilter.ALL) }
+        binding.chipActive.setOnClickListener { it.performLightHaptic(); selectFilter(StatusFilter.ACTIVE) }
+        binding.chipInactive.setOnClickListener { it.performLightHaptic(); selectFilter(StatusFilter.INACTIVE) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

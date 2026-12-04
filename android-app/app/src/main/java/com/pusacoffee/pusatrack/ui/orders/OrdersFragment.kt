@@ -20,12 +20,18 @@ import com.pusacoffee.pusatrack.databinding.FragmentOrdersBinding
 import com.pusacoffee.pusatrack.databinding.ItemActiveOrderBinding
 import com.pusacoffee.pusatrack.databinding.ItemReceivedOrderBinding
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.launch
 
 class OrdersFragment : Fragment() {
 
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

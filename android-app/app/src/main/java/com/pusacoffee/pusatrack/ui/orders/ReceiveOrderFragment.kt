@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentReceiveOrderBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
 
 class ReceiveOrderFragment : Fragment() {
@@ -30,6 +31,11 @@ class ReceiveOrderFragment : Fragment() {
 
     private var order: PurchaseOrder? = null
     private val receiveCalendar: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

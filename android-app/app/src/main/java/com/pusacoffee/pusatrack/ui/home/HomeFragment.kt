@@ -30,6 +30,8 @@ import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.navigateFade
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
@@ -40,6 +42,11 @@ class HomeFragment : Fragment() {
     private lateinit var sessionManager: SessionManager
     private lateinit var authRepository: AuthRepository
     private var latestSaleId: Int? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -169,6 +176,7 @@ class HomeFragment : Fragment() {
         }
 
         binding.btnOpenCashier.setOnClickListener {
+            it.performLightHaptic()
             mainActivity?.navigateToTab(R.id.cashierFragment)
         }
 

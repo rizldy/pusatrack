@@ -19,6 +19,8 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientFormBinding
 import com.pusacoffee.pusatrack.utils.IntentHelper
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -58,6 +60,11 @@ class EditIngredientFragment : Fragment() {
                 Toast.makeText(requireContext(), "Gagal memuat foto dari galeri.", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
     }
 
     override fun onCreateView(
@@ -115,10 +122,12 @@ class EditIngredientFragment : Fragment() {
         }
 
         binding.btnProcurementSupplied.setOnClickListener {
+            it.performLightHaptic()
             selectedProcurement = ProcurementType.SUPPLIED
             updateProcurementUi()
         }
         binding.btnProcurementDirect.setOnClickListener {
+            it.performLightHaptic()
             selectedProcurement = ProcurementType.DIRECT
             updateProcurementUi()
         }
@@ -132,7 +141,10 @@ class EditIngredientFragment : Fragment() {
         binding.etPackagePrice.doAfterTextChanged { watcher() }
         binding.etMinPackages.doAfterTextChanged { watcher() }
 
-        binding.btnSubmit.setOnClickListener { submitForm() }
+        binding.btnSubmit.setOnClickListener {
+            it.performLightHaptic()
+            submitForm()
+        }
 
         updatePhotoPreview()
         updateProcurementUi()
