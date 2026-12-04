@@ -20,7 +20,8 @@
     <color name="text_muted">#73716C</color>
     <color name="text_chip_inactive">#5A5853</color>
     <color name="text_hint">#A3A09A</color>
-    <color name="nav_inactive">#8A8882</color>
+    <color name="icon_secondary">#6E736D</color>
+    <color name="nav_inactive">#6E736D</color>
 
     <!-- Primary (Deep Forest Espresso Green) -->
     <color name="primary_forest">#153D2C</color>
@@ -34,6 +35,7 @@
     <!-- Secondary (Warm Caramel / Warning) -->
     <color name="secondary_caramel">#C98A2E</color>
     <color name="accent_warm_gold">#C89B54</color>
+    <color name="warning_amber_icon">#B85D19</color>
     <color name="secondary_text">#8A5A12</color>
     <color name="secondary_container">#FDF4E3</color>
     <color name="secondary_surface_soft">#FFFBF2</color>

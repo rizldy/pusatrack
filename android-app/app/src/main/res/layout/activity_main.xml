@@ -108,11 +108,12 @@
 
                     <ImageView
                         android:id="@+id/ivTabHome"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_nav_home" />
+                        android:src="@drawable/selector_nav_home"
+                        app:tint="@color/nav_inactive" />
                 </FrameLayout>
 
                 <TextView
@@ -152,11 +153,12 @@
 
                     <ImageView
                         android:id="@+id/ivTabInventory"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_nav_inventory" />
+                        android:src="@drawable/selector_nav_inventory"
+                        app:tint="@color/nav_inactive" />
                 </FrameLayout>
 
                 <TextView
@@ -218,11 +220,12 @@
 
                     <ImageView
                         android:id="@+id/ivTabOrders"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_nav_orders" />
+                        android:src="@drawable/selector_nav_orders"
+                        app:tint="@color/nav_inactive" />
                 </FrameLayout>
 
                 <TextView
@@ -262,11 +265,12 @@
 
                     <ImageView
                         android:id="@+id/ivTabHistory"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_nav_history" />
+                        android:src="@drawable/selector_nav_history"
+                        app:tint="@color/nav_inactive" />
                 </FrameLayout>
 
                 <TextView
@@ -306,11 +310,13 @@
             tools:targetApi="p">
 
             <ImageView
+                android:id="@+id/ivTabCashier"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_nav_cashier" />
+                android:src="@drawable/selector_nav_cashier"
+                app:tint="@color/bg_white" />
         </FrameLayout>
     </FrameLayout>
 

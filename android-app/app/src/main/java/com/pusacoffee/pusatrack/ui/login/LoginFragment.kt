@@ -91,13 +91,13 @@ class LoginFragment : Fragment() {
     private fun setupInputs() {
         binding.etUsername.setOnFocusChangeListener { _, hasFocus ->
             binding.containerUsername.isActivated = hasFocus
-            val tint = if (hasFocus) R.color.primary_forest else R.color.text_muted
+            val tint = if (hasFocus) R.color.primary_forest else R.color.icon_secondary
             binding.ivUsernameIcon.setColorFilter(ContextCompat.getColor(requireContext(), tint))
         }
 
         binding.etPassword.setOnFocusChangeListener { _, hasFocus ->
             binding.containerPassword.isActivated = hasFocus
-            val tint = if (hasFocus) R.color.primary_forest else R.color.text_muted
+            val tint = if (hasFocus) R.color.primary_forest else R.color.icon_secondary
             binding.ivPasswordIcon.setColorFilter(ContextCompat.getColor(requireContext(), tint))
         }
 

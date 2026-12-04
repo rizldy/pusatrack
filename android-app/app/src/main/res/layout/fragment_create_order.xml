@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -76,7 +77,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_error_outline" />
+                    android:src="@drawable/ic_error_outline"
+                    app:tint="@color/tertiary_berry" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
@@ -131,7 +133,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_calendar" />
+                    android:src="@drawable/ic_calendar"
+                    app:tint="@color/icon_secondary" />
 
                 <TextView
                     android:id="@+id/tvOrderDateTime"
@@ -221,7 +224,8 @@
                         android:fontFamily="@font/plus_jakarta_sans_medium"
                         android:textColor="@color/primary_on_container"
                         android:textSize="12sp"
-                        tools:text="3 bahan · 26 kemasan" />
+                        tools:text="3 bahan · 26 kemasan"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
 
                 <TextView
@@ -232,7 +236,8 @@
                     android:textColor="@color/primary_on_container"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    tools:text="Rp 1.960.000" />
+                    tools:text="Rp 1.960.000"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
 
             <TextView

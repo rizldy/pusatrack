@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -113,7 +114,8 @@
                             android:textColor="@color/primary_forest"
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            tools:text="Rp 30.000" />
+                            tools:text="Rp 30.000"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -223,7 +225,8 @@
                         android:paddingHorizontal="14dp"
                         android:text="Rp 50.000"
                         android:textColor="@color/primary_forest"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:fontFeatureSettings="tnum" />
 
                     <TextView
                         android:id="@+id/chip100k"
@@ -237,7 +240,8 @@
                         android:paddingHorizontal="14dp"
                         android:text="Rp 100.000"
                         android:textColor="@color/primary_forest"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
 
                 <!-- Cash Error Text -->
@@ -283,7 +287,8 @@
                         android:textColor="@color/primary_on_container"
                         android:textSize="20sp"
                         android:textStyle="bold"
-                        tools:text="Rp 20.000" />
+                        tools:text="Rp 20.000"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -304,7 +309,8 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_info_outline" />
+                    android:src="@drawable/ic_info_outline"
+                    app:tint="@color/primary_forest" />
 
                 <TextView
                     android:id="@+id/tvQrisInfo"

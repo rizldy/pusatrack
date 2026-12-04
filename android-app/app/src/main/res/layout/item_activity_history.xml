@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card"
     android:layout_width="match_parent"
@@ -64,7 +65,8 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                tools:text="TRX-0015 · Tunai · Kopi Susu ×2, Strawberry ×1" />
+                tools:text="TRX-0015 · Tunai · Kopi Susu ×2, Strawberry ×1"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
 
         <LinearLayout
@@ -81,7 +83,8 @@
                 android:textColor="@color/primary_forest"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                tools:text="Rp 30.000" />
+                tools:text="Rp 30.000"
+                android:fontFeatureSettings="tnum" />
 
             <ImageView
                 android:id="@+id/ivChevron"
@@ -91,7 +94,8 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_chevron_right"
                 android:visibility="gone"
-                tools:visibility="visible" />
+                tools:visibility="visible"
+                app:tint="@color/icon_secondary" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -29,7 +30,8 @@
                 android:layout_height="42dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_check_circle" />
+                android:src="@drawable/ic_check_circle"
+                app:tint="@color/primary_forest" />
         </FrameLayout>
 
         <TextView
@@ -47,7 +49,8 @@
             android:fontFamily="@font/plus_jakarta_sans_semibold"
             android:textColor="@color/primary_forest"
             android:textSize="14sp"
-            tools:text="PSN-015 · Rp 1.960.000" />
+            tools:text="PSN-015 · Rp 1.960.000"
+            android:fontFeatureSettings="tnum" />
 
         <!-- Order Items (No price per row) -->
         <com.google.android.material.card.MaterialCardView
@@ -92,7 +95,8 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_warning" />
+                android:src="@drawable/ic_warning"
+                app:tint="@color/warning_amber_icon" />
 
             <TextView
                 android:layout_width="0dp"

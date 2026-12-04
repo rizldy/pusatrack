@@ -25,6 +25,7 @@ import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.DialogConfirmSaleBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 
@@ -80,11 +81,13 @@ class ConfirmSaleDialogFragment : DialogFragment() {
                 text = "${line.product.productName} ×${line.quantity}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans, tabularNumbers = true)
             }
             val right = TextView(ctx).apply {
                 text = CurrencyFormatter.format(line.subtotal)
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(left)
             row.addView(right)

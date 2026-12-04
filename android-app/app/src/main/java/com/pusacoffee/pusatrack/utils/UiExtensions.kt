@@ -4,7 +4,11 @@ import android.content.Context
 import android.os.SystemClock
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import android.widget.TextView
+import androidx.annotation.FontRes
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
+import com.pusacoffee.pusatrack.R
 
 /**
  * Prevents accidental rapid double-taps / double-submits on critical action buttons.
@@ -33,4 +37,18 @@ fun Fragment.hideKeyboard() {
     val imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
     imm?.hideSoftInputFromWindow(targetView.windowToken, 0)
     targetView.clearFocus()
+}
+
+/**
+ * Applies the local Plus Jakarta Sans typeface to dynamically created TextViews,
+ * optionally enabling tabular figures (`tnum`) for aligned currency, stock, and code columns.
+ */
+fun TextView.applyPusaFont(
+    @FontRes fontRes: Int = R.font.plus_jakarta_sans,
+    tabularNumbers: Boolean = false
+) {
+    typeface = ResourcesCompat.getFont(context, fontRes)
+    if (tabularNumbers) {
+        fontFeatureSettings = "tnum"
+    }
 }

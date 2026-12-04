@@ -24,6 +24,7 @@ import com.pusacoffee.pusatrack.databinding.DialogConfirmExpenseBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import java.util.Date
 
@@ -107,11 +108,13 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
                 text = label
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans)
             }
             val right = TextView(ctx).apply {
                 text = CurrencyFormatter.format(item.amount)
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(left)
             row.addView(right)

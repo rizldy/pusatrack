@@ -79,11 +79,12 @@
                     tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_notifications" />
+                        android:src="@drawable/ic_notifications"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -100,7 +101,8 @@
                     android:text="2"
                     android:textColor="@color/bg_white"
                     android:textSize="10sp"
-                    tools:ignore="HardcodedText" />
+                    tools:ignore="HardcodedText"
+                    android:fontFeatureSettings="tnum" />
             </FrameLayout>
 
             <!-- Circular Initials Avatar Shortcut -> Manajemen Akun (L33) -->
@@ -223,7 +225,8 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_warning" />
+                android:src="@drawable/ic_warning"
+                app:tint="@color/warning_amber_icon" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -310,7 +313,8 @@
                                 android:layout_height="14dp"
                                 android:layout_gravity="center"
                                 android:importantForAccessibility="no"
-                                android:src="@drawable/ic_menu_expense" />
+                                android:src="@drawable/ic_menu_expense"
+                                app:tint="@color/primary_forest" />
                         </FrameLayout>
 
                         <TextView
@@ -346,7 +350,8 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                        tools:text="2 catatan · Tunai" />
+                        tools:text="2 catatan · Tunai"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -579,7 +584,8 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                        tools:text="2 hari · Perjalanan" />
+                        tools:text="2 hari · Perjalanan"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -620,7 +626,8 @@
                         android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_finance" />
+                        android:src="@drawable/ic_menu_finance"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -653,7 +660,8 @@
                         android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_report" />
+                        android:src="@drawable/ic_menu_report"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -686,7 +694,8 @@
                         android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_expense" />
+                        android:src="@drawable/ic_menu_expense"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -719,7 +728,8 @@
                         android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_products" />
+                        android:src="@drawable/ic_menu_products"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -761,7 +771,8 @@
                         android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_stock_check" />
+                        android:src="@drawable/ic_menu_stock_check"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -794,7 +805,8 @@
                         android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_account" />
+                        android:src="@drawable/ic_menu_account"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -827,7 +839,8 @@
                         android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_logout" />
+                        android:src="@drawable/ic_menu_logout"
+                        app:tint="@color/tertiary_berry" />
                 </FrameLayout>
 
                 <TextView

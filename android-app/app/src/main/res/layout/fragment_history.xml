@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -44,11 +45,12 @@
                 tools:targetApi="p">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_notifications" />
+                    android:src="@drawable/ic_notifications"
+                    app:tint="@color/primary_forest" />
             </FrameLayout>
 
             <TextView
@@ -66,7 +68,8 @@
                 android:textSize="10sp"
                 android:visibility="gone"
                 tools:text="2"
-                tools:visibility="visible" />
+                tools:visibility="visible"
+                android:fontFeatureSettings="tnum" />
         </FrameLayout>
     </LinearLayout>
 
@@ -100,7 +103,8 @@
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_calendar" />
+                    android:src="@drawable/ic_calendar"
+                    app:tint="@color/icon_secondary" />
 
                 <TextView
                     android:id="@+id/tvFilterDate"
@@ -129,7 +133,8 @@
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_person" />
+                    android:src="@drawable/ic_person"
+                    app:tint="@color/icon_secondary" />
 
                 <TextView
                     android:id="@+id/tvFilterUser"
@@ -157,7 +162,8 @@
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_sort" />
+                    android:src="@drawable/ic_sort"
+                    app:tint="@color/icon_secondary" />
 
                 <TextView
                     android:id="@+id/tvSortOrder"
@@ -326,6 +332,15 @@
             android:orientation="vertical"
             android:padding="32dp"
             android:visibility="gone">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="12dp"
+                android:alpha="0.45"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_nav_history"
+                app:tint="@color/icon_secondary" />
 
             <TextView
                 android:layout_width="wrap_content"

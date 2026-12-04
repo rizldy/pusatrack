@@ -45,7 +45,8 @@
                 android:padding="12dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_menu_stock_check"
-                tools:targetApi="p" />
+                tools:targetApi="p"
+                app:tint="@color/primary_forest" />
 
             <!-- Notification Button + Unread Badge -->
             <FrameLayout
@@ -67,11 +68,12 @@
                     tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_notifications" />
+                        android:src="@drawable/ic_notifications"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -89,7 +91,8 @@
                     android:textSize="10sp"
                     android:visibility="gone"
                     tools:text="2"
-                    tools:visibility="visible" />
+                    tools:visibility="visible"
+                    android:fontFeatureSettings="tnum" />
             </FrameLayout>
         </LinearLayout>
 
@@ -108,7 +111,8 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_search" />
+                android:src="@drawable/ic_search"
+                app:tint="@color/icon_secondary" />
 
             <EditText
                 android:id="@+id/etSearch"
@@ -223,7 +227,8 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_warning" />
+                android:src="@drawable/ic_warning"
+                app:tint="@color/warning_amber_icon" />
 
             <TextView
                 android:id="@+id/tvLowStockBanner"
@@ -270,6 +275,15 @@
                 android:orientation="vertical"
                 android:padding="32dp"
                 android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="12dp"
+                    android:alpha="0.45"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_nav_inventory"
+                    app:tint="@color/icon_secondary" />
 
                 <TextView
                     android:layout_width="wrap_content"

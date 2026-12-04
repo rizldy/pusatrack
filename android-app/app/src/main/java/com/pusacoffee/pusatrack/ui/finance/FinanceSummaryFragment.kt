@@ -28,6 +28,7 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentFinanceSummaryBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
@@ -205,6 +206,7 @@ class FinanceSummaryFragment : Fragment() {
                 text = bar.dayLabel
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
                 textSize = 11f
+                applyPusaFont(R.font.plus_jakarta_sans_medium, tabularNumbers = true)
             }
 
             col.addView(barView)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -58,11 +59,12 @@
                 tools:targetApi="p">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_notifications" />
+                    android:src="@drawable/ic_notifications"
+                    app:tint="@color/primary_forest" />
             </FrameLayout>
 
             <TextView
@@ -80,7 +82,8 @@
                 android:textSize="10sp"
                 android:visibility="gone"
                 tools:text="2"
-                tools:visibility="visible" />
+                tools:visibility="visible"
+                android:fontFeatureSettings="tnum" />
         </FrameLayout>
     </LinearLayout>
 
@@ -207,7 +210,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_semibold"
                             android:text="Total · 0 item"
                             android:textColor="@color/text_muted"
-                            android:textSize="14sp" />
+                            android:textSize="14sp"
+                            android:fontFeatureSettings="tnum" />
 
                         <TextView
                             android:id="@+id/tvCartTotalAmount"

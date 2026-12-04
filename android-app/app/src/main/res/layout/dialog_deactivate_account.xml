@@ -19,7 +19,8 @@
             android:layout_height="28dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_error_outline" />
+            android:src="@drawable/ic_error_outline"
+            app:tint="@color/tertiary_berry" />
     </FrameLayout>
 
     <TextView
@@ -54,7 +55,8 @@
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_warning" />
+            android:src="@drawable/ic_warning"
+            app:tint="@color/warning_amber_icon" />
 
         <TextView
             android:layout_width="0dp"

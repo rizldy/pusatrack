@@ -207,7 +207,8 @@
                                     android:layout_width="20dp"
                                     android:layout_height="20dp"
                                     android:importantForAccessibility="no"
-                                    android:src="@drawable/ic_error_outline" />
+                                    android:src="@drawable/ic_error_outline"
+                                    app:tint="@color/tertiary_berry" />
 
                                 <TextView
                                     android:id="@+id/tvErrorMessage"
@@ -245,7 +246,8 @@
                                     android:layout_width="20dp"
                                     android:layout_height="20dp"
                                     android:importantForAccessibility="no"
-                                    android:src="@drawable/ic_person" />
+                                    android:src="@drawable/ic_person"
+                                    app:tint="@color/icon_secondary" />
 
                                 <EditText
                                     android:id="@+id/etUsername"
@@ -290,7 +292,8 @@
                                     android:layout_width="20dp"
                                     android:layout_height="20dp"
                                     android:importantForAccessibility="no"
-                                    android:src="@drawable/ic_lock" />
+                                    android:src="@drawable/ic_lock"
+                                    app:tint="@color/icon_secondary" />
 
                                 <EditText
                                     android:id="@+id/etPassword"
@@ -317,7 +320,8 @@
                                     android:background="?attr/selectableItemBackgroundBorderless"
                                     android:contentDescription="@string/cd_toggle_password"
                                     android:scaleType="centerInside"
-                                    android:src="@drawable/ic_visibility_off" />
+                                    android:src="@drawable/ic_visibility_off"
+                                    app:tint="@color/icon_secondary" />
                             </LinearLayout>
 
                             <!-- Login Full-Pill Button + Loading State -->

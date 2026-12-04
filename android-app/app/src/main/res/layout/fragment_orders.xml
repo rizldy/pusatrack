@@ -50,11 +50,12 @@
                     tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_notifications" />
+                        android:src="@drawable/ic_notifications"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -72,7 +73,8 @@
                     android:textSize="10sp"
                     android:visibility="gone"
                     tools:text="2"
-                    tools:visibility="visible" />
+                    tools:visibility="visible"
+                    android:fontFeatureSettings="tnum" />
             </FrameLayout>
         </LinearLayout>
 
@@ -134,7 +136,8 @@
                             android:textColor="@color/bg_white"
                             android:textSize="22sp"
                             android:textStyle="bold"
-                            tools:text="2 hari 4 jam" />
+                            tools:text="2 hari 4 jam"
+                            android:fontFeatureSettings="tnum" />
 
                         <TextView
                             android:id="@+id/tvCompletedCount"
@@ -144,7 +147,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_medium"
                             android:textColor="@color/primary_forest_soft_text"
                             android:textSize="11sp"
-                            tools:text="dari 6 pesanan diterima" />
+                            tools:text="dari 6 pesanan diterima"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
 
                     <View
@@ -174,7 +178,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_bold"
                             android:textColor="@color/bg_white"
                             android:textSize="14sp"
-                            tools:text="1 hr 6 jam" />
+                            tools:text="1 hr 6 jam"
+                            android:fontFeatureSettings="tnum" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -192,7 +197,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_bold"
                             android:textColor="@color/bg_white"
                             android:textSize="14sp"
-                            tools:text="3 hr 4 jam" />
+                            tools:text="3 hr 4 jam"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -221,6 +227,15 @@
                     android:orientation="vertical"
                     android:padding="20dp"
                     android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginBottom="10dp"
+                        android:alpha="0.45"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_nav_orders"
+                        app:tint="@color/icon_secondary" />
 
                     <TextView
                         android:layout_width="wrap_content"

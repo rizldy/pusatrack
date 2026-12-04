@@ -76,24 +76,43 @@ Dokumen panduan desain dan implementasi antarmuka **PUSATRACK (Pusa Coffee Inven
 </resources>
 ```
 
-### 2.2 Tipografi (`res/font/` — Plus Jakarta Sans Lokal)
+### 2.2 Tipografi (`res/font/` — Plus Jakarta Sans Lokal & Angka Presisi `tnum`)
 
-Font dikemas lokal dalam 4 berkas `.ttf` (`plus_jakarta_sans.ttf`, `plus_jakarta_sans_medium.ttf`, `plus_jakarta_sans_semibold.ttf`, `plus_jakarta_sans_bold.ttf`) sehingga 100% stabil secara offline tanpa risiko crash parser sertifikat.
+Seluruh aplikasi dikunci menggunakan 4 berkas font lokal `.ttf` (*Plus Jakarta Sans*: `plus_jakarta_sans.ttf`, `plus_jakarta_sans_medium.ttf`, `plus_jakarta_sans_semibold.ttf`, `plus_jakarta_sans_bold.ttf`) melalui `Base.Theme.PusaTrack` (termasuk pemetaan atribut `textAppearance*` Material 3 untuk dialog/chip/tombol) serta helper `TextView.applyPusaFont(...)` di `UiExtensions.kt` untuk baris dinamis Kotlin — sehingga tidak ada teks yang jatuh ke font sistem (Roboto).
 
-| Peran Tipografi | Ukuran | Weight | Pemakaian |
-| :--- | :--- | :--- | :--- |
-| `Display / Hero Nominal` | `28sp–30sp` | Bold (`plus_jakarta_sans_bold`) | Total Penjualan Hari Ini, Estimasi Laba Bersih, Rata-rata Lead Time |
-| `Headline` | `22sp` | Bold (`plus_jakarta_sans_bold`) | Judul halaman, sapaan `full_name` di Beranda |
-| `TitleMedium` | `16sp` | SemiBold / Bold | Judul kartu, nama menu Kasir, judul dialog |
-| `TitleSmall` | `14sp` | SemiBold | Sub-judul seksi, judul baris daftar, nominal ringkasan |
-| `BodyMedium` | `14sp` | Regular | Teks utama, deskripsi aktivitas, isi form |
-| `BodySmall` | `12sp` | Regular | Keterangan, tanggal/jam WITA, konversi satuan |
-| `LabelLarge` | `14sp` | SemiBold | Teks tombol pill utama & sekunder |
-| `LabelMedium` | `12sp` | SemiBold / Medium | Status chip, filter chip kapsul, sub-label |
-| `LabelSmall` | `11sp` | Medium / SemiBold | Badge notifikasi, label tab navigasi bawah |
-| `Code / Tabular` | `13sp–17sp` | SemiBold / Bold (`tnum`) | Kode `TRX-xxxx`, `PSN-xxx`, harga & nominal berkolom |
+| Peran Tipografi (`styles.xml`) | Ukuran / Line-Height | Tracking | Weight & Fitur | Pemakaian |
+| :--- | :--- | :--- | :--- | :--- |
+| `TextAppearance.PusaTrack.Display` | `28sp` / `34sp` | `-0.02` | Bold + `tnum` | Total Penjualan Hari Ini, Estimasi Laba Bersih, Rata-rata Lead Time |
+| `TextAppearance.PusaTrack.Headline` | `22sp` / `28sp` | `-0.015` | Bold | Judul halaman, sapaan `full_name` di Beranda, wordmark brand |
+| `TextAppearance.PusaTrack.TitleMedium` | `16sp` / `22sp` | `-0.01` | SemiBold + `tnum` | Judul kartu, nama menu Kasir, judul dialog |
+| `TextAppearance.PusaTrack.TitleSmall` | `14sp` / `20sp` | `0` | SemiBold + `tnum` | Sub-judul seksi, judul baris daftar, nominal ringkasan |
+| `TextAppearance.PusaTrack.BodyMedium` | `14sp` / `21sp` | `+0.005` | Regular | Teks utama, deskripsi aktivitas, isi form |
+| `TextAppearance.PusaTrack.BodySmall` | `12sp` / `18sp` | `+0.01` | Regular | Keterangan, tanggal/jam WITA, konversi satuan |
+| `TextAppearance.PusaTrack.LabelLarge` | `14sp` / `18sp` | `+0.01` | SemiBold | Teks tombol pill utama & sekunder |
+| `TextAppearance.PusaTrack.LabelMedium` | `12sp` / `16sp` | `+0.01` | Medium | Status chip, filter chip kapsul, sub-label |
+| `TextAppearance.PusaTrack.LabelSmall` | `11sp` / `14sp` | `+0.015` | Medium | Badge notifikasi, label tab navigasi bawah |
+| `TextAppearance.Pusa.Currency` | Dinamis | `-0.015` | Bold + `tnum` | Seluruh nominal Rupiah (`Rp ...`), HPP, laba, kembalian |
+| `TextAppearance.Pusa.Metric` | Dinamis | `-0.01` | Bold + `tnum` | Jumlah & takaran stok, stepper Kasir/Opname, lead time, statistik |
+| `TextAppearance.Pusa.Code` | Dinamis | `+0.02` | SemiBold + `tnum` | Kode transaksi (`TRX-xxxx`) & kode pesanan (`PSN-xxx`) |
 
-### 2.3 Spasi, Radius & Elevasi (`res/values/dimens.xml`)
+> **Standar Tabular Numbers (`android:fontFeatureSettings="tnum"`):** Diterapkan menyeluruh pada seluruh `TextView` nominal Rupiah, jumlah/takaran stok, angka stepper Kasir/Opname, ringkasan statistik Beranda/Keuangan/Pesanan, badge notifikasi, serta kode `TRX-` / `PSN-` (baik di XML maupun baris dinamis Kotlin) agar kolom angka sejajar vertikal dan tidak bergoyang saat nilai berubah.
+
+### 2.3 Standar Ikonografi (*Rounded Monoline* & Tint Dinamis)
+
+Seluruh 33 ikon standar di `res/drawable/ic_*.xml` (di luar ilustrasi dekoratif `ic_deco_coffee_branch.xml` dan logo resmi PUSA Coffee) diseragamkan ke gaya **Rounded Monoline** ala Lucide / Material Symbols Rounded:
+
+* **Grid & Geometri:** Kanvas `24dp × 24dp` (`viewportWidth="24"`, `viewportHeight="24"`), ketebalan garis seragam `strokeWidth="1.85dp–2.0dp"` (`1.85dp` untuk outline tab navigasi, `1.9dp–2.0dp` untuk ikon aksi/UI) dengan `strokeLineCap="round"` dan `strokeLineJoin="round"`.
+* **Warna Dasar Netral & Tint Dinamis (`app:tint`):** Seluruh vector standar memakai warna dasar netral `#FF000000` (tanpa warna hardcoded di dalam vector) lalu diwarnai semantik di layout/style melalui `app:tint`:
+  * `#153D2C` (`@color/primary_forest`) — ikon utama, aktif, menu operasional, info & sukses.
+  * `#6E736D` (`@color/icon_secondary` / `@color/nav_inactive`) — ikon sekunder, input tidak fokus, metadata & tab tidak aktif.
+  * `#B85D19` (`@color/warning_amber_icon`) / `#C89B54` — ikon peringatan stok menipis & perisai konfirmasi.
+  * `#A9475A` (`@color/tertiary_berry`) — ikon error, hapus baris, & keluar.
+  * `#FFFFFF` / `#F9F8F4` (`@color/bg_white` / `@color/bg_canvas`) — ikon di atas permukaan hijau forest gelap.
+* **Selector Aktif vs Non-Aktif Bottom Navigation (`selector_nav_*.xml`):**
+  * 5 tab utama (`Beranda`, `Inventori`, `Kasir`, `Pesanan`, `Riwayat`) memakai drawable selector `selector_nav_{tab}.xml` yang otomatis berganti ke varian **Filled / Solid** (`ic_nav_*_filled.xml`) saat `state_selected="true"` dan **Outline Rounded (`1.85dp`)** (`ic_nav_*.xml`) saat tidak aktif.
+* **Skala Ukuran & Target Sentuh:** `24dp` untuk navigasi bawah & header (lonceng notifikasi, panah kembali), `20dp` untuk input field/tombol/chip, `18dp` untuk metadata kecil/chevron, dan `48dp` (`alpha="0.45"`) untuk *empty state* — dengan area sentuh tombol ikon tetap dijaga minimum **`48dp × 48dp`**.
+
+### 2.4 Spasi, Radius & Elevasi (`res/values/dimens.xml`)
 
 ```xml
 <resources>
@@ -121,7 +140,7 @@ Font dikemas lokal dalam 4 berkas `.ttf` (`plus_jakarta_sans.ttf`, `plus_jakarta
 
     <!-- Interactive Targets -->
     <dimen name="touch_target_min">48dp</dimen>
-    <dimen name="back_button_size">44dp</dimen>
+    <dimen name="back_button_size">48dp</dimen>
     <dimen name="bottom_nav_height">72dp</dimen>
     <dimen name="kasir_fab_size">60dp</dimen>
 </resources>
@@ -312,10 +331,10 @@ Atribut animasi XML lama di `nav_graph.xml` dan `NavOptions` perpindahan tab **s
 ## 7. Panduan Implementasi Android, Aset Branding & Integrasi Intent
 
 * **Aset Branding Resmi (`res/drawable-nodpi/`):**
-  * `logo_pusa_coffee.jpg` — Logo bundar resmi PUSA Coffee pada layar `L01 Login` (dibingkai lingkaran `ShapeableImageView` + `MaterialCardView` ber-stroke cream `#F9F8F4`).
-  * `bg_login_coffee.jpg` — Latar khusus `L01 Login` (`ImageView` statis `centerCrop` + scrim gelap tipis di belakang kartu form melayang & sheet bawah melengkung).
-  * `bg_canvas_wave.jpg` — Latar kanvas statis untuk kelompok **Dashboard, Kasir, Riwayat, Notifikasi & Keuangan** (`L02–L09`, `L23–L28`).
-  * `bg_canvas_botanical.jpg` — Latar kanvas statis untuk kelompok **Inventori, Pesanan Stok, Produk & Resep, serta Manajemen Akun** (`L10–L22`, `L29–L39`).
+  * `logo_pusa_coffee.webp` — Logo bundar resmi PUSA Coffee pada layar `Splash` & `L01 Login` (dibingkai lingkaran `ShapeableImageView` + `MaterialCardView` ber-stroke cream `#F9F8F4`).
+  * `bg_login_coffee.webp` — Latar khusus `L01 Login` (`ImageView` statis `centerCrop` + scrim gelap tipis di belakang kartu form melayang & sheet bawah melengkung).
+  * `bg_canvas_wave.webp` — Latar kanvas statis untuk kelompok **Dashboard, Kasir, Riwayat, Notifikasi & Keuangan** (`L02–L09`, `L23–L28`).
+  * `bg_canvas_botanical.webp` — Latar kanvas statis untuk kelompok **Inventori, Pesanan Stok, Produk & Resep, serta Manajemen Akun** (`L10–L22`, `L29–L39`).
   * Seluruh background di-**hoist** ke dua `<ImageView>` statis (`ivBgWave` & `ivBgBotanical`) di `MainActivity` (`match_parent × match_parent`, `scaleType="centerCrop"`, `importantForAccessibility="no"`), sementara root semua layar Fragment (`L02–L39`) transparan dengan `android:transitionGroup="true"` agar transisi 60–120 FPS tanpa overdraw.
 * **Font Lokal & Ikon:** Gunakan 4 berkas `.ttf` *Plus Jakarta Sans* di `res/font/` dan *Vector Drawable* Material Rounded agar tajam dan ringan.
 * **Kartu v8:** `MaterialCardView` dengan `style="@style/Widget.PusaTrack.Card"` (`cardBackgroundColor="@color/surface_card"`, `strokeWidth="1dp"`, `strokeColor="@color/card_stroke"`, `cardElevation="2dp"`).

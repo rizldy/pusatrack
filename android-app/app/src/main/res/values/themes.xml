@@ -43,9 +43,18 @@
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
-        <!-- Default Typography (Local Plus Jakarta Sans) -->
+        <!-- Default Typography (Local Plus Jakarta Sans across all M3 widgets & dialogs) -->
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.PusaTrack.Display</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.PusaTrack.Headline</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.PusaTrack.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.PusaTrack.TitleSmall</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.PusaTrack.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.PusaTrack.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.PusaTrack.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.PusaTrack.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.PusaTrack.LabelSmall</item>
         <item name="android:textColor">@color/text_ink</item>
         <item name="android:textColorHint">@color/text_hint</item>
     </style>

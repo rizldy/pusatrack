@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentReceiveOrderBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
@@ -87,11 +88,13 @@ class ReceiveOrderFragment : Fragment() {
                 text = "${detail.ingredientName} (${detail.quantity} ${detail.purchaseUnit})"
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans, tabularNumbers = true)
             }
             val addTv = TextView(ctx).apply {
                 text = "+${Ingredient.formatNumber(detail.totalUsageQuantity)} ${detail.usageUnit}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.primary_forest))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(nameTv)
             row.addView(addTv)

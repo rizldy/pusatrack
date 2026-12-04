@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card"
     android:layout_width="match_parent"
@@ -25,7 +26,8 @@
                 android:layout_height="22dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_menu_products" />
+                android:src="@drawable/ic_menu_products"
+                app:tint="@color/primary_forest" />
         </FrameLayout>
 
         <LinearLayout
@@ -70,7 +72,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                tools:text="HPP Rp 5.676 · Margin 43,2%" />
+                tools:text="HPP Rp 5.676 · Margin 43,2%"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
 
         <TextView
@@ -89,6 +92,7 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_chevron_right" />
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/icon_secondary" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -74,7 +74,8 @@
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:textColor="@color/text_ink"
                     android:textSize="13sp"
-                    tools:text="2.140 ml (2 kotak + 300 ml)" />
+                    tools:text="2.140 ml (2 kotak + 300 ml)"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
 
             <!-- Status Chip -->
@@ -130,7 +131,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                tools:text="Beli langsung · Rp 18.500/kotak" />
+                tools:text="Beli langsung · Rp 18.500/kotak"
+                android:fontFeatureSettings="tnum" />
 
             <TextView
                 android:id="@+id/tvMinStockLabel"
@@ -139,7 +141,8 @@
                 android:fontFamily="@font/plus_jakarta_sans_semibold"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp"
-                tools:text="min. 3 kotak" />
+                tools:text="min. 3 kotak"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

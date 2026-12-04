@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card.Large"
     android:layout_width="match_parent"
@@ -46,7 +47,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-            tools:text="Stok sistem: 2 kotak + 300 ml (2.140 ml)" />
+            tools:text="Stok sistem: 2 kotak + 300 ml (2.140 ml)"
+            android:fontFeatureSettings="tnum" />
 
         <!-- Stepper Row -->
         <LinearLayout
@@ -72,7 +74,8 @@
                 android:contentDescription="Kurangi kemasan"
                 android:padding="13dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_remove" />
+                android:src="@drawable/ic_remove"
+                app:tint="@color/primary_forest" />
 
             <TextView
                 android:id="@+id/tvCountedPackages"
@@ -93,7 +96,8 @@
                 android:contentDescription="Tambah kemasan"
                 android:padding="13dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_add" />
+                android:src="@drawable/ic_add"
+                app:tint="@color/bg_white" />
         </LinearLayout>
 
         <!-- Open Package Switch -->

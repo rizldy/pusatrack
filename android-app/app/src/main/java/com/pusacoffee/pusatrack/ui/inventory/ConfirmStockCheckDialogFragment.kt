@@ -23,6 +23,7 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.DialogConfirmStockCheckBinding
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 
@@ -86,11 +87,13 @@ class ConfirmStockCheckDialogFragment : DialogFragment() {
                 text = ing.ingredientName
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans_medium)
             }
             val deltaTv = TextView(ctx).apply {
                 text = "$sign${Ingredient.formatNumber(absDelta)} ${ing.usageUnit}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.tertiary_text))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             topRow.addView(nameTv)
             topRow.addView(deltaTv)
@@ -99,6 +102,7 @@ class ConfirmStockCheckDialogFragment : DialogFragment() {
                 text = "dari ${Ingredient.formatNumber(ing.currentStock)} ${ing.usageUnit} menjadi ${Ingredient.formatNumber(entry.physicalStock)} ${ing.usageUnit}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
                 textSize = 11f
+                applyPusaFont(R.font.plus_jakarta_sans, tabularNumbers = true)
             }
 
             itemBlock.addView(topRow)

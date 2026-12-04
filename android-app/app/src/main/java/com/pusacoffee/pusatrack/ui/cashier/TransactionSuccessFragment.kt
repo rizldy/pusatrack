@@ -17,6 +17,7 @@ import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentTransactionSuccessBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
@@ -72,11 +73,13 @@ class TransactionSuccessFragment : Fragment() {
                     text = effect.ingredientName
                     setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                     textSize = 14f
+                    applyPusaFont(R.font.plus_jakarta_sans_medium)
                 }
                 val deltaTv = TextView(ctx).apply {
                     text = "-${Ingredient.formatNumber(effect.usedQuantity)} ${effect.usageUnit} · sisa ${Ingredient.formatNumber(effect.stockAfter)} ${effect.usageUnit}"
                     setTextColor(ContextCompat.getColor(ctx, R.color.tertiary_text))
                     textSize = 12f
+                    applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
                 }
                 row.addView(nameTv)
                 row.addView(deltaTv)

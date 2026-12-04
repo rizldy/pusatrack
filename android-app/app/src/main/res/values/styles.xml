@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Typography Styles (Plus Jakarta Sans Local + Tabular Figures) -->
+    <!-- Typography Styles (Plus Jakarta Sans Local + Harmonized Line-Height & Letter-Spacing) -->
     <style name="TextAppearance.PusaTrack.Display" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textSize">28sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">34sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_ink</item>
         <item name="android:letterSpacing">-0.02</item>
@@ -16,6 +17,7 @@
         <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:textSize">22sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">28sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_ink</item>
         <item name="android:letterSpacing">-0.015</item>
@@ -26,6 +28,8 @@
         <item name="fontFamily">@font/plus_jakarta_sans_semibold</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textSize">16sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">22sp</item>
+        <item name="android:letterSpacing">-0.01</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_ink</item>
     </style>
@@ -35,6 +39,8 @@
         <item name="fontFamily">@font/plus_jakarta_sans_semibold</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textSize">14sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">20sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_ink</item>
     </style>
@@ -43,6 +49,8 @@
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textSize">14sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">21sp</item>
+        <item name="android:letterSpacing">0.005</item>
         <item name="android:textColor">@color/text_ink</item>
     </style>
 
@@ -50,6 +58,8 @@
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textSize">12sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">18sp</item>
+        <item name="android:letterSpacing">0.01</item>
         <item name="android:textColor">@color/text_muted</item>
     </style>
 
@@ -57,6 +67,8 @@
         <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
         <item name="fontFamily">@font/plus_jakarta_sans_semibold</item>
         <item name="android:textSize">14sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">18sp</item>
+        <item name="android:letterSpacing">0.01</item>
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -64,12 +76,40 @@
         <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="android:textSize">12sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">16sp</item>
+        <item name="android:letterSpacing">0.01</item>
     </style>
 
     <style name="TextAppearance.PusaTrack.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="android:textSize">11sp</item>
+        <item name="android:lineHeight" tools:targetApi="p">14sp</item>
+        <item name="android:letterSpacing">0.015</item>
+    </style>
+
+    <!-- Tabular Number Styles (tnum) for Currency, Operational Metrics & Transaction/Order Codes -->
+    <style name="TextAppearance.Pusa.Currency" parent="TextAppearance.PusaTrack.TitleMedium">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">-0.015</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Pusa.Metric" parent="TextAppearance.PusaTrack.TitleSmall">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Pusa.Code" parent="TextAppearance.PusaTrack.TitleSmall">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_semibold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">0.02</item>
     </style>
 
     <!-- v8 Warm Boutique Card: Pure White + 1dp Warm Stone Stroke + Subtle Soft Lift -->

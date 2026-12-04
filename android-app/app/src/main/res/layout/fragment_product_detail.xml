@@ -121,7 +121,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:textAppearance="@style/TextAppearance.PusaTrack.Display"
-                            tools:text="Rp 10.000" />
+                            tools:text="Rp 10.000"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
 
                     <TextView
@@ -171,7 +172,8 @@
                         android:textColor="@color/primary_on_container"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        tools:text="Rp 5.676" />
+                        tools:text="Rp 5.676"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -197,7 +199,8 @@
                         android:textColor="@color/primary_on_container"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        tools:text="Rp 4.324 (43,2%)" />
+                        tools:text="Rp 4.324 (43,2%)"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
             </LinearLayout>
 

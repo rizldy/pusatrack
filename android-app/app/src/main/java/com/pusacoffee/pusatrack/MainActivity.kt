@@ -424,24 +424,29 @@ class MainActivity : AppCompatActivity() {
         val inactiveColor = ContextCompat.getColor(this, R.color.nav_inactive)
 
         val homeActive = activeId == R.id.homeFragment
+        binding.ivTabHome.isSelected = homeActive
         binding.ivTabHome.setColorFilter(if (homeActive) activeColor else inactiveColor)
         binding.tvTabHome.setTextColor(if (homeActive) activeColor else inactiveColor)
         animateTabIndicator(binding.indicatorTabHome, homeActive)
 
         val inventoryActive = activeId == R.id.inventoryFragment
+        binding.ivTabInventory.isSelected = inventoryActive
         binding.ivTabInventory.setColorFilter(if (inventoryActive) activeColor else inactiveColor)
         binding.tvTabInventory.setTextColor(if (inventoryActive) activeColor else inactiveColor)
         animateTabIndicator(binding.indicatorTabInventory, inventoryActive)
 
         val cashierActive = activeId == R.id.cashierFragment
+        binding.ivTabCashier.isSelected = cashierActive
         binding.tvTabCashier.setTextColor(if (cashierActive) activeColor else inactiveColor)
 
         val ordersActive = activeId == R.id.ordersFragment
+        binding.ivTabOrders.isSelected = ordersActive
         binding.ivTabOrders.setColorFilter(if (ordersActive) activeColor else inactiveColor)
         binding.tvTabOrders.setTextColor(if (ordersActive) activeColor else inactiveColor)
         animateTabIndicator(binding.indicatorTabOrders, ordersActive)
 
         val historyActive = activeId == R.id.historyFragment
+        binding.ivTabHistory.isSelected = historyActive
         binding.ivTabHistory.setColorFilter(if (historyActive) activeColor else inactiveColor)
         binding.tvTabHistory.setTextColor(if (historyActive) activeColor else inactiveColor)
         animateTabIndicator(binding.indicatorTabHistory, historyActive)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -63,7 +64,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_error_outline" />
+                    android:src="@drawable/ic_error_outline"
+                    app:tint="@color/tertiary_berry" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
@@ -105,7 +107,8 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_lock" />
+                        android:src="@drawable/ic_lock"
+                        app:tint="@color/icon_secondary" />
 
                     <TextView
                         android:id="@+id/tvLockedStockValue"
@@ -116,7 +119,8 @@
                         android:fontFamily="@font/plus_jakarta_sans_semibold"
                         android:textColor="@color/text_muted"
                         android:textSize="14sp"
-                        tools:text="2.140 ml (2 kotak + 300 ml)" />
+                        tools:text="2.140 ml (2 kotak + 300 ml)"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -133,7 +137,8 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_info_outline" />
+                        android:src="@drawable/ic_info_outline"
+                        app:tint="@color/primary_forest" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -181,7 +186,8 @@
                         android:layout_height="28dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_nav_inventory" />
+                        android:src="@drawable/ic_nav_inventory"
+                        app:tint="@color/icon_secondary" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -404,7 +410,8 @@
                 android:fontFamily="@font/plus_jakarta_sans_semibold"
                 android:textColor="@color/primary_forest"
                 android:textSize="12sp"
-                tools:text="= 2.760 ml" />
+                tools:text="= 2.760 ml"
+                android:fontFeatureSettings="tnum" />
 
             <!-- Cara pengadaan Segmented Control -->
             <TextView
@@ -487,7 +494,8 @@
                     android:fontFamily="@font/plus_jakarta_sans_medium"
                     android:textColor="@color/primary_on_container"
                     android:textSize="12sp"
-                    tools:text="Harga satuan pakai: Rp 20,11 per ml" />
+                    tools:text="Harga satuan pakai: Rp 20,11 per ml"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
 
             <!-- Opening Stock Info Banner (L13 only) -->
@@ -506,7 +514,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_info_outline" />
+                    android:src="@drawable/ic_info_outline"
+                    app:tint="@color/primary_forest" />
 
                 <TextView
                     android:layout_width="0dp"

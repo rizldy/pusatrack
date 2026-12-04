@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card"
     android:layout_width="match_parent"
@@ -33,7 +34,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                tools:text="Biaya bahan: Rp 2.160" />
+                tools:text="Biaya bahan: Rp 2.160"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
 
         <TextView
@@ -56,6 +58,7 @@
             android:scaleType="centerInside"
             android:src="@drawable/ic_delete"
             android:visibility="gone"
-            tools:visibility="visible" />
+            tools:visibility="visible"
+            app:tint="@color/tertiary_berry" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

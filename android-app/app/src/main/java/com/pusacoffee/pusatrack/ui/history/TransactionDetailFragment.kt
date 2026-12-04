@@ -17,6 +17,7 @@ import com.pusacoffee.pusatrack.data.model.PaymentMethod
 import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentTransactionDetailBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
 class TransactionDetailFragment : Fragment() {
@@ -73,11 +74,13 @@ class TransactionDetailFragment : Fragment() {
                 text = detail.productName
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 14f
+                applyPusaFont(R.font.plus_jakarta_sans_medium)
             }
             val qtyPriceTv = TextView(ctx).apply {
                 text = "${detail.quantity} × ${CurrencyFormatter.format(detail.sellingPriceSnapshot)}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
                 textSize = 12f
+                applyPusaFont(R.font.plus_jakarta_sans, tabularNumbers = true)
             }
             leftCol.addView(nameTv)
             leftCol.addView(qtyPriceTv)
@@ -86,6 +89,7 @@ class TransactionDetailFragment : Fragment() {
                 text = CurrencyFormatter.format(detail.subtotal)
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 14f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(leftCol)
             row.addView(subtotalTv)
@@ -122,11 +126,13 @@ class TransactionDetailFragment : Fragment() {
                     text = effect.ingredientName
                     setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                     textSize = 14f
+                    applyPusaFont(R.font.plus_jakarta_sans_medium)
                 }
                 val usedTv = TextView(ctx).apply {
                     text = "-${Ingredient.formatNumber(effect.usedQuantity)} ${effect.usageUnit}"
                     setTextColor(ContextCompat.getColor(ctx, R.color.tertiary_text))
                     textSize = 14f
+                    applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
                 }
                 row.addView(nameTv)
                 row.addView(usedTv)

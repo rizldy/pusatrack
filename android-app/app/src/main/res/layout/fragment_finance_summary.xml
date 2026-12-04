@@ -159,7 +159,8 @@
                             android:paddingVertical="4dp"
                             android:textColor="@color/bg_white"
                             android:textSize="11sp"
-                            tools:text="22,2% dari penjualan" />
+                            tools:text="22,2% dari penjualan"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
 
                     <TextView
@@ -171,7 +172,8 @@
                         android:textColor="@color/bg_white"
                         android:textSize="28sp"
                         android:textStyle="bold"
-                        tools:text="Rp 1.600.000" />
+                        tools:text="Rp 1.600.000"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
 
                 <!-- Card: Penjualan per Hari (Lightweight Bar Chart) -->
@@ -218,7 +220,8 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                                tools:text="Rata-rata: Rp 400.000" />
+                                tools:text="Rata-rata: Rp 400.000"
+                                android:fontFeatureSettings="tnum" />
 
                             <TextView
                                 android:id="@+id/tvHighestSales"
@@ -227,7 +230,8 @@
                                 android:fontFamily="@font/plus_jakarta_sans_semibold"
                                 android:textColor="@color/primary_forest"
                                 android:textSize="12sp"
-                                tools:text="Tertinggi: M3 (Rp 2.050.000)" />
+                                tools:text="Tertinggi: M3 (Rp 2.050.000)"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -270,7 +274,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="@style/TextAppearance.PusaTrack.TitleSmall"
-                                tools:text="Rp 7.200.000" />
+                                tools:text="Rp 7.200.000"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
 
                         <ProgressBar
@@ -306,7 +311,8 @@
                                 android:fontFamily="@font/plus_jakarta_sans_semibold"
                                 android:textColor="@color/secondary_text"
                                 android:textSize="14sp"
-                                tools:text="-Rp 4.250.000" />
+                                tools:text="-Rp 4.250.000"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
 
                         <ProgressBar
@@ -342,7 +348,8 @@
                                 android:fontFamily="@font/plus_jakarta_sans_bold"
                                 android:textColor="@color/primary_forest"
                                 android:textSize="14sp"
-                                tools:text="Rp 2.950.000" />
+                                tools:text="Rp 2.950.000"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
 
                         <!-- Pengeluaran Operasional -->
@@ -366,7 +373,8 @@
                                 android:fontFamily="@font/plus_jakarta_sans_semibold"
                                 android:textColor="@color/tertiary_text"
                                 android:textSize="14sp"
-                                tools:text="-Rp 1.350.000" />
+                                tools:text="-Rp 1.350.000"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
 
                         <ProgressBar
@@ -460,7 +468,8 @@
                                     android:fontFamily="@font/plus_jakarta_sans_bold"
                                     android:textColor="@color/primary_forest"
                                     android:textSize="14sp"
-                                    tools:text="Rp 4.300.000" />
+                                    tools:text="Rp 4.300.000"
+                                    android:fontFeatureSettings="tnum" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -484,7 +493,8 @@
                                     android:fontFamily="@font/plus_jakarta_sans_bold"
                                     android:textColor="@color/secondary_text"
                                     android:textSize="14sp"
-                                    tools:text="Rp 2.900.000" />
+                                    tools:text="Rp 2.900.000"
+                                    android:fontFeatureSettings="tnum" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
@@ -548,7 +558,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="@style/TextAppearance.PusaTrack.TitleSmall"
-                                tools:text="Rp 200.000" />
+                                tools:text="Rp 200.000"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -571,7 +582,8 @@
                                 android:fontFamily="@font/plus_jakarta_sans_bold"
                                 android:textColor="@color/primary_forest"
                                 android:textSize="14sp"
-                                tools:text="+Rp 3.320.000" />
+                                tools:text="+Rp 3.320.000"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

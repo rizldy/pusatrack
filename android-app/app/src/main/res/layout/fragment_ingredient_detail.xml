@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -138,7 +139,8 @@
                         android:fontFamily="@font/plus_jakarta_sans_semibold"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp"
-                        tools:text="Setara 2 kotak + 300 ml" />
+                        tools:text="Setara 2 kotak + 300 ml"
+                        android:fontFeatureSettings="tnum" />
 
                     <FrameLayout
                         android:layout_width="match_parent"
@@ -194,7 +196,8 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:textAppearance="@style/TextAppearance.PusaTrack.TitleSmall"
-                                tools:text="Rp 18.500 / kotak" />
+                                tools:text="Rp 18.500 / kotak"
+                                android:fontFeatureSettings="tnum" />
 
                             <TextView
                                 android:id="@+id/tvUnitCost"
@@ -202,7 +205,8 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                                tools:text="Rp 20,11 per ml" />
+                                tools:text="Rp 20,11 per ml"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -252,7 +256,8 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_info_outline" />
+                    android:src="@drawable/ic_info_outline"
+                    app:tint="@color/primary_forest" />
 
                 <TextView
                     android:layout_width="0dp"

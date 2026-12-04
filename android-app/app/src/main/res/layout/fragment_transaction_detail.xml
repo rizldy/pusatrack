@@ -34,7 +34,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.PusaTrack.Headline"
-                tools:text="TRX-0015" />
+                tools:text="TRX-0015"
+                android:fontFeatureSettings="tnum" />
 
             <TextView
                 android:id="@+id/tvSaleMeta"
@@ -114,7 +115,8 @@
                             android:textColor="@color/primary_forest"
                             android:textSize="18sp"
                             android:textStyle="bold"
-                            tools:text="Rp 30.000" />
+                            tools:text="Rp 30.000"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -202,7 +204,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_bold"
                             android:textColor="@color/primary_forest"
                             android:textSize="14sp"
-                            tools:text="Rp 20.000" />
+                            tools:text="Rp 20.000"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

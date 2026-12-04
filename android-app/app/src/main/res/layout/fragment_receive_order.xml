@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -41,7 +42,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                tools:text="PSN-014 · Dipesan Sen, 16 Nov 2026 09:15" />
+                tools:text="PSN-014 · Dipesan Sen, 16 Nov 2026 09:15"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
     </LinearLayout>
 
@@ -77,7 +79,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_error_outline" />
+                    android:src="@drawable/ic_error_outline"
+                    app:tint="@color/tertiary_berry" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
@@ -126,7 +129,8 @@
                             android:layout_width="18dp"
                             android:layout_height="18dp"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/ic_calendar" />
+                            android:src="@drawable/ic_calendar"
+                            app:tint="@color/icon_secondary" />
 
                         <TextView
                             android:id="@+id/tvReceiveDate"
@@ -203,7 +207,8 @@
                     android:textColor="@color/primary_on_container"
                     android:textSize="20sp"
                     android:textStyle="bold"
-                    tools:text="2 hari 26 menit" />
+                    tools:text="2 hari 26 menit"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
 
             <!-- Received Items Card -->
@@ -260,7 +265,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_info_outline" />
+                    android:src="@drawable/ic_info_outline"
+                    app:tint="@color/primary_forest" />
 
                 <TextView
                     android:layout_width="0dp"

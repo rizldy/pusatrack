@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.data.model.PaymentMethod
 import com.pusacoffee.pusatrack.databinding.FragmentPaymentBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
@@ -139,11 +140,13 @@ class PaymentFragment : Fragment() {
                 text = "${line.product.productName} ×${line.quantity}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 14f
+                applyPusaFont(R.font.plus_jakarta_sans, tabularNumbers = true)
             }
             val right = TextView(ctx).apply {
                 text = CurrencyFormatter.format(line.subtotal)
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 14f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(left)
             row.addView(right)

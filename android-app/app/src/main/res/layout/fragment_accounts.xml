@@ -47,7 +47,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                    tools:text="3 akun aktif · 1 nonaktif" />
+                    tools:text="3 akun aktif · 1 nonaktif"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
         </LinearLayout>
 
@@ -66,7 +67,8 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_search" />
+                android:src="@drawable/ic_search"
+                app:tint="@color/icon_secondary" />
 
             <EditText
                 android:id="@+id/etSearch"
