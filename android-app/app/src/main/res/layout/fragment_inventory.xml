@@ -34,15 +34,15 @@
             <!-- Pemeriksaan Fisik Button -->
             <ImageButton
                 android:id="@+id/btnStockCheck"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginEnd="10dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_circle_white"
                 android:contentDescription="@string/menu_stock_check"
                 android:elevation="2dp"
                 android:outlineAmbientShadowColor="@color/shadow_card"
                 android:outlineSpotShadowColor="@color/shadow_card"
-                android:padding="10dp"
+                android:padding="12dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_menu_stock_check"
                 tools:targetApi="p" />

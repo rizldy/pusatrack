@@ -23,6 +23,7 @@ import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentAccountDetailBinding
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.launch
 
@@ -74,9 +75,9 @@ class AccountDetailFragment : Fragment() {
             findNavController().navigatePush(R.id.resetPasswordFragment, args)
         }
 
-        binding.btnToggleActive.setOnClickListener {
-            val user = currentUser ?: return@setOnClickListener
-            if (user.userId == actingUserId) return@setOnClickListener
+        binding.btnToggleActive.setOnSafeClickListener {
+            val user = currentUser ?: return@setOnSafeClickListener
+            if (user.userId == actingUserId) return@setOnSafeClickListener
 
             if (user.isActive) {
                 DeactivateAccountDialogFragment.newInstance(user.fullName, user.username)

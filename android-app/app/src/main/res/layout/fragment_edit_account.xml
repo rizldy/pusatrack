@@ -87,6 +87,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Masukkan nama lengkap"
+                android:imeOptions="actionNext"
                 android:inputType="textPersonName|textCapWords"
                 android:maxLines="1" />
 
@@ -104,6 +105,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Huruf kecil, angka, atau _"
+                android:imeOptions="actionDone"
                 android:inputType="textNoSuggestions|textVisiblePassword"
                 android:maxLines="1" />
 

@@ -2,8 +2,13 @@ package com.pusacoffee.pusatrack
 
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
@@ -114,8 +119,11 @@ class MainActivity : AppCompatActivity() {
     private var lastBottomNavState: Boolean? = null
     private var isRootTabVisible = false
     private var isRedirectingToLogin = false
+    private var lastBackPressedAt: Long = 0L
+    private var exitToast: Toast? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         installSplashScreen()
         super.onCreate(savedInstanceState)
 
@@ -134,6 +142,7 @@ class MainActivity : AppCompatActivity() {
         setupWindowInsets()
         setupNavigation()
         setupBottomNavigation()
+        setupBackNavigation()
     }
 
     override fun onResume() {
@@ -186,6 +195,7 @@ class MainActivity : AppCompatActivity() {
         navController = navHostFragment.navController
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
+            hideCurrentKeyboard()
             if (!ensureAuthenticatedOrRedirect(destination.id)) {
                 return@addOnDestinationChangedListener
             }
@@ -464,5 +474,56 @@ class MainActivity : AppCompatActivity() {
                 indicator.visibility = View.INVISIBLE
             }
         }
+    }
+
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when (navController.currentDestination?.id) {
+                    R.id.homeFragment -> {
+                        val now = SystemClock.elapsedRealtime()
+                        if (now - lastBackPressedAt <= DOUBLE_BACK_EXIT_WINDOW_MS) {
+                            exitToast?.cancel()
+                            finish()
+                        } else {
+                            lastBackPressedAt = now
+                            exitToast?.cancel()
+                            exitToast = Toast.makeText(
+                                this@MainActivity,
+                                R.string.back_press_exit_prompt,
+                                Toast.LENGTH_SHORT
+                            ).also { it.show() }
+                        }
+                    }
+
+                    R.id.loginFragment, R.id.splashFragment -> {
+                        finish()
+                    }
+
+                    else -> {
+                        if (!navController.navigateUp()) {
+                            finish()
+                        }
+                    }
+                }
+            }
+        })
+    }
+
+    private fun hideCurrentKeyboard() {
+        val focused = currentFocus ?: window.decorView
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(focused.windowToken, 0)
+        currentFocus?.clearFocus()
+    }
+
+    override fun onDestroy() {
+        exitToast?.cancel()
+        exitToast = null
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val DOUBLE_BACK_EXIT_WINDOW_MS = 2000L
     }
 }

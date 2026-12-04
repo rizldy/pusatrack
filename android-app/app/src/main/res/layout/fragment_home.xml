@@ -106,24 +106,30 @@
             <!-- Circular Initials Avatar Shortcut -> Manajemen Akun (L33) -->
             <FrameLayout
                 android:id="@+id/btnProfileAvatar"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_circle_avatar_tonal"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
                 android:clickable="true"
                 android:contentDescription="@string/menu_accounts"
-                android:elevation="1dp"
                 android:focusable="true">
 
-                <TextView
-                    android:id="@+id/tvProfileInitials"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                <FrameLayout
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:layout_gravity="center"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
-                    android:textColor="@color/primary_forest"
-                    android:textSize="14sp"
-                    tools:text="NR" />
+                    android:background="@drawable/bg_circle_avatar_tonal"
+                    android:elevation="1dp">
+
+                    <TextView
+                        android:id="@+id/tvProfileInitials"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:textColor="@color/primary_forest"
+                        android:textSize="14sp"
+                        tools:text="NR" />
+                </FrameLayout>
             </FrameLayout>
         </LinearLayout>
 

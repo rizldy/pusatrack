@@ -24,6 +24,7 @@ import com.pusacoffee.pusatrack.databinding.DialogConfirmExpenseBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import java.util.Date
 
 class ConfirmExpenseDialogFragment : DialogFragment() {
@@ -120,7 +121,7 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
         binding.tvConfirmTotal.text = CurrencyFormatter.format(items.sumOf { it.amount })
 
         binding.btnBackCheck.setOnClickListener { dismiss() }
-        binding.btnConfirmSaveExpense.setOnClickListener { saveExpenses() }
+        binding.btnConfirmSaveExpense.setOnSafeClickListener { saveExpenses() }
     }
 
     private fun saveExpenses() {

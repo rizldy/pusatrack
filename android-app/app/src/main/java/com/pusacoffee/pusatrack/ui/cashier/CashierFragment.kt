@@ -23,6 +23,7 @@ import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -72,7 +73,7 @@ class CashierFragment : Fragment() {
         }
 
         MotionHelper.attachPressScale(binding.btnProceedPayment)
-        binding.btnProceedPayment.setOnClickListener {
+        binding.btnProceedPayment.setOnSafeClickListener {
             if (cashierViewModel.getTotalItemCount() > 0) {
                 it.performLightHaptic()
                 findNavController().navigatePush(R.id.paymentFragment)

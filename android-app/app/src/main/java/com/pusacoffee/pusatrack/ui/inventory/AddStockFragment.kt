@@ -16,6 +16,8 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentAddStockBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -75,7 +77,10 @@ class AddStockFragment : Fragment() {
             updateLivePreview()
         }
 
-        binding.btnSaveStock.setOnClickListener { saveStock() }
+        binding.btnSaveStock.setOnSafeClickListener {
+            hideKeyboard()
+            saveStock()
+        }
     }
 
     private fun openDateTimePicker() {

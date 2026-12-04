@@ -21,7 +21,9 @@ import com.pusacoffee.pusatrack.databinding.ItemCartRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
 
@@ -66,7 +68,10 @@ class CreateOrderFragment : Fragment() {
         binding.btnPickOrderDateTime.setOnClickListener { pickOrderDateTime() }
         binding.btnAddOrderItem.setOnClickListener { showAddSuppliedIngredientDialog() }
 
-        binding.btnReviewOrder.setOnClickListener { openConfirmDialog() }
+        binding.btnReviewOrder.setOnSafeClickListener {
+            hideKeyboard()
+            openConfirmDialog()
+        }
 
         childFragmentManager.setFragmentResultListener(
             ConfirmOrderDialogFragment.RESULT_KEY,

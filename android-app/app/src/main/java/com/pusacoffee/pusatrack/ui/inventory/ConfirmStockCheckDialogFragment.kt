@@ -23,6 +23,8 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.DialogConfirmStockCheckBinding
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 
 class ConfirmStockCheckDialogFragment : DialogFragment() {
 
@@ -105,7 +107,8 @@ class ConfirmStockCheckDialogFragment : DialogFragment() {
         }
 
         binding.btnBackCheck.setOnClickListener { dismiss() }
-        binding.btnConfirmAdjust.setOnClickListener {
+        binding.btnConfirmAdjust.setOnSafeClickListener {
+            hideKeyboard()
             val session = SessionManager(requireContext())
             val userId = session.getUserId().takeIf { it > 0 } ?: 1
             val userName = session.getFullName().orEmpty().ifBlank { "Karyawan" }

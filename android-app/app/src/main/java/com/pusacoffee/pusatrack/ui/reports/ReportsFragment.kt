@@ -20,6 +20,7 @@ import com.pusacoffee.pusatrack.utils.ReportSheetOption
 import com.pusacoffee.pusatrack.utils.XlsxReportGenerator
 import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -69,7 +70,7 @@ class ReportsFragment : Fragment() {
         buildSheetCheckboxes()
         applyPreset(PeriodPreset.THIS_MONTH)
 
-        binding.btnExportXlsx.setOnClickListener {
+        binding.btnExportXlsx.setOnSafeClickListener {
             it.performLightHaptic()
             exportReport()
         }

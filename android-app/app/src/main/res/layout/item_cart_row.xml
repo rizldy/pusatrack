@@ -38,11 +38,11 @@
 
         <ImageButton
             android:id="@+id/btnMinus"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_menu_icon_circle"
             android:contentDescription="Kurangi jumlah"
-            android:padding="10dp"
+            android:padding="14dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_remove" />
 
@@ -59,11 +59,11 @@
 
         <ImageButton
             android:id="@+id/btnPlus"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_circle_forest"
             android:contentDescription="Tambah jumlah"
-            android:padding="10dp"
+            android:padding="14dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_add" />
     </LinearLayout>

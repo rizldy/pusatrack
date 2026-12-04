@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -20,7 +21,9 @@ import com.pusacoffee.pusatrack.data.model.PaymentMethod
 import com.pusacoffee.pusatrack.databinding.FragmentPaymentBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
 class PaymentFragment : Fragment() {
@@ -78,12 +81,22 @@ class PaymentFragment : Fragment() {
             updateCashValidationAndChange()
         }
 
-        binding.btnReviewAndConfirm.setOnClickListener {
+        binding.etAmountReceived.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.btnReviewAndConfirm.setOnSafeClickListener {
             it.performLightHaptic()
+            hideKeyboard()
             if (cashierViewModel.selectedPaymentMethod == PaymentMethod.CASH) {
                 if (cashierViewModel.cashAmountReceived < totalAmount) {
                     binding.tvCashError.isVisible = true
-                    return@setOnClickListener
+                    return@setOnSafeClickListener
                 }
             }
             ConfirmSaleDialogFragment().show(childFragmentManager, ConfirmSaleDialogFragment.TAG)

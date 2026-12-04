@@ -24,7 +24,7 @@
 
     <!-- Interactive Targets -->
     <dimen name="touch_target_min">48dp</dimen>
-    <dimen name="back_button_size">44dp</dimen>
+    <dimen name="back_button_size">48dp</dimen>
     <dimen name="bottom_nav_height">72dp</dimen>
     <dimen name="kasir_fab_size">60dp</dimen>
 </resources>

@@ -69,6 +69,7 @@
             android:layout_height="48dp"
             android:layout_marginTop="6dp"
             android:hint="Selisih pemeriksaan fisik"
+            android:imeOptions="actionNext"
             android:inputType="textCapSentences"
             android:maxLines="1" />
 
@@ -79,6 +80,7 @@
             android:layout_height="48dp"
             android:layout_marginTop="8dp"
             android:hint="Deskripsi (opsional)"
+            android:imeOptions="actionDone"
             android:inputType="textCapSentences"
             android:maxLines="2" />
 

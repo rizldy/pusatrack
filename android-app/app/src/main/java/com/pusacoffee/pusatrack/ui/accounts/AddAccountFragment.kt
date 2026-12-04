@@ -6,6 +6,7 @@ import android.text.method.PasswordTransformationMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageButton
 import androidx.core.view.isVisible
@@ -16,6 +17,8 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentAddAccountBinding
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 
 class AddAccountFragment : Fragment() {
@@ -67,7 +70,18 @@ class AddAccountFragment : Fragment() {
             applyVisibility(binding.etConfirmPassword, binding.btnToggleConfirmPassword, confirmVisible)
         }
 
-        binding.btnSaveAccount.setOnClickListener {
+        binding.etConfirmPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard()
+                binding.btnSaveAccount.performClick()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.btnSaveAccount.setOnSafeClickListener {
+            hideKeyboard()
             val fullName = binding.etFullName.text?.toString().orEmpty()
             val username = binding.etUsername.text?.toString().orEmpty()
             val password = binding.etPassword.text?.toString().orEmpty()

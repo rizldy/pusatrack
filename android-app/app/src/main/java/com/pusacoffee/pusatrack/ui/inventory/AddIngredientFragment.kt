@@ -21,7 +21,9 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientFormBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.IntentHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.io.File
 import java.math.BigDecimal
@@ -119,8 +121,9 @@ class AddIngredientFragment : Fragment() {
         binding.etPackagePrice.doAfterTextChanged { watcher() }
         binding.etMinPackages.doAfterTextChanged { watcher() }
 
-        binding.btnSubmit.setOnClickListener {
+        binding.btnSubmit.setOnSafeClickListener {
             it.performLightHaptic()
+            hideKeyboard()
             submitForm()
         }
 

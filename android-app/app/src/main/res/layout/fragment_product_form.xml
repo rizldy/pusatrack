@@ -91,6 +91,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: Kopi Susu Gula Aren"
+                android:imeOptions="actionNext"
                 android:inputType="textCapWords"
                 android:maxLines="1" />
 
@@ -109,6 +110,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: 10000"
+                android:imeOptions="actionDone"
                 android:inputType="number"
                 android:maxLines="1" />
 

@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -136,16 +138,26 @@ class OrdersFragment : Fragment() {
         }
 
         binding.containerReceivedOrders.removeAllViews()
-        for (order in receivedOrders) {
-            val recBinding = ItemReceivedOrderBinding.inflate(
-                layoutInflater,
-                binding.containerReceivedOrders,
-                false
-            )
-            recBinding.tvOrderNumber.text = "${order.orderNumber} · ${order.supplierName}"
-            recBinding.tvReceivedDate.text = "Diterima ${order.receivedDateLabel ?: "-"}"
-            recBinding.tvLeadTimeChip.text = LeadTimeFormatter.formatShort(order.leadTimeSeconds ?: 0L)
-            binding.containerReceivedOrders.addView(recBinding.root)
+        if (receivedOrders.isEmpty()) {
+            val emptyTv = TextView(requireContext()).apply {
+                text = "Belum ada riwayat pesanan yang diterima."
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.text_muted))
+                textSize = 13f
+                setPadding(4, 8, 4, 12)
+            }
+            binding.containerReceivedOrders.addView(emptyTv)
+        } else {
+            for (order in receivedOrders) {
+                val recBinding = ItemReceivedOrderBinding.inflate(
+                    layoutInflater,
+                    binding.containerReceivedOrders,
+                    false
+                )
+                recBinding.tvOrderNumber.text = "${order.orderNumber} · ${order.supplierName}"
+                recBinding.tvReceivedDate.text = "Diterima ${order.receivedDateLabel ?: "-"}"
+                recBinding.tvLeadTimeChip.text = LeadTimeFormatter.formatShort(order.leadTimeSeconds ?: 0L)
+                binding.containerReceivedOrders.addView(recBinding.root)
+            }
         }
     }
 

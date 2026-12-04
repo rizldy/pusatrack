@@ -20,6 +20,8 @@ import com.pusacoffee.pusatrack.databinding.DialogAddRecipeIngredientBinding
 import com.pusacoffee.pusatrack.databinding.FragmentProductFormBinding
 import com.pusacoffee.pusatrack.databinding.ItemRecipeRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -72,7 +74,8 @@ abstract class BaseProductFormFragment : Fragment() {
 
         binding.btnAddIngredientRow.setOnClickListener { showAddIngredientDialog() }
 
-        binding.btnSubmit.setOnClickListener {
+        binding.btnSubmit.setOnSafeClickListener {
+            hideKeyboard()
             val name = binding.etProductName.text?.toString().orEmpty()
             val price = binding.etSellingPrice.text?.toString()?.trim()?.toLongOrNull() ?: 0L
             val isActive = binding.switchActive.isChecked

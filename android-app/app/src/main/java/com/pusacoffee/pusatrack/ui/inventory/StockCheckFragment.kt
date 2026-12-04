@@ -19,6 +19,7 @@ import com.pusacoffee.pusatrack.databinding.ItemStockCheckBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 
 class StockCheckFragment : Fragment() {
@@ -77,7 +78,7 @@ class StockCheckFragment : Fragment() {
 
         renderCards()
 
-        binding.btnAdjustStock.setOnClickListener {
+        binding.btnAdjustStock.setOnSafeClickListener {
             val entries = drafts.map { it.toEntry() }
             val diffCount = entries.count { it.isDiscrepancy }
             if (diffCount == 0) {
@@ -86,7 +87,7 @@ class StockCheckFragment : Fragment() {
                     "Semua bahan sudah sesuai stok sistem. Tidak ada selisih yang perlu disesuaikan.",
                     Toast.LENGTH_SHORT
                 ).show()
-                return@setOnClickListener
+                return@setOnSafeClickListener
             }
             ConfirmStockCheckDialogFragment.pendingEntries = entries
             ConfirmStockCheckDialogFragment().show(

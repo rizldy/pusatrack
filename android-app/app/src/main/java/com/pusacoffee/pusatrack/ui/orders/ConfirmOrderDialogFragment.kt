@@ -22,6 +22,7 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.DialogConfirmOrderBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 
 class ConfirmOrderDialogFragment : DialogFragment() {
 
@@ -107,7 +108,7 @@ class ConfirmOrderDialogFragment : DialogFragment() {
         binding.tvConfirmTotal.text = CurrencyFormatter.format(totalAmount)
 
         binding.btnBackCheck.setOnClickListener { dismiss() }
-        binding.btnConfirmSaveOrder.setOnClickListener { saveOrder() }
+        binding.btnConfirmSaveOrder.setOnSafeClickListener { saveOrder() }
     }
 
     private fun saveOrder() {

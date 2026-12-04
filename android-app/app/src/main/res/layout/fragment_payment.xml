@@ -184,6 +184,7 @@
                     android:layout_height="54dp"
                     android:layout_marginTop="8dp"
                     android:hint="Masukkan nominal uang diterima"
+                    android:imeOptions="actionDone"
                     android:inputType="number"
                     android:maxLines="1" />
 

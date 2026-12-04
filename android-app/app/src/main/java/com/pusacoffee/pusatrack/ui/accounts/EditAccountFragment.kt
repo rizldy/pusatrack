@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -12,6 +13,8 @@ import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentEditAccountBinding
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 
 class EditAccountFragment : Fragment() {
@@ -52,7 +55,18 @@ class EditAccountFragment : Fragment() {
         binding.etFullName.doAfterTextChanged { binding.layoutErrorBanner.isVisible = false }
         binding.etUsername.doAfterTextChanged { binding.layoutErrorBanner.isVisible = false }
 
-        binding.btnSaveAccount.setOnClickListener {
+        binding.etUsername.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard()
+                binding.btnSaveAccount.performClick()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.btnSaveAccount.setOnSafeClickListener {
+            hideKeyboard()
             val fullName = binding.etFullName.text?.toString().orEmpty()
             val username = binding.etUsername.text?.toString().orEmpty()
 

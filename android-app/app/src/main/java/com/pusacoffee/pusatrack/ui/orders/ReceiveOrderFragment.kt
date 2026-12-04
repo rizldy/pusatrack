@@ -21,6 +21,7 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentReceiveOrderBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
 
@@ -70,7 +71,7 @@ class ReceiveOrderFragment : Fragment() {
             binding.layoutErrorBanner.isVisible = false
         }
 
-        binding.btnSubmitReceive.setOnClickListener { submitReceipt() }
+        binding.btnSubmitReceive.setOnSafeClickListener { submitReceipt() }
     }
 
     private fun renderReceivedItems(item: PurchaseOrder) {

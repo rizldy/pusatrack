@@ -22,9 +22,11 @@ import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.databinding.FragmentLoginBinding
 import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.navigateFade
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.launch
 
@@ -106,8 +108,18 @@ class LoginFragment : Fragment() {
             togglePasswordVisibility()
         }
 
+        binding.etUsername.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_NEXT) {
+                binding.etPassword.requestFocus()
+                true
+            } else {
+                false
+            }
+        }
+
         binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard()
                 attemptLogin()
                 true
             } else {
@@ -134,8 +146,9 @@ class LoginFragment : Fragment() {
 
     private fun setupActions() {
         MotionHelper.attachPressScale(binding.btnLogin)
-        binding.btnLogin.setOnClickListener {
+        binding.btnLogin.setOnSafeClickListener {
             it.performLightHaptic()
+            hideKeyboard()
             attemptLogin()
         }
     }

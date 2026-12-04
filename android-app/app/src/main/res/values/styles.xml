@@ -138,7 +138,7 @@
         <item name="android:layout_height">@dimen/back_button_size</item>
         <item name="android:background">@drawable/bg_circle_white</item>
         <item name="android:elevation">2dp</item>
-        <item name="android:padding">10dp</item>
+        <item name="android:padding">12dp</item>
         <item name="android:scaleType">centerInside</item>
         <item name="android:src">@drawable/ic_arrow_back</item>
         <item name="android:tint">@color/text_ink</item>
