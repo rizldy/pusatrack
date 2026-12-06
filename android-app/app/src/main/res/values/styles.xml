@@ -112,17 +112,19 @@
         <item name="android:letterSpacing">0.02</item>
     </style>
 
-    <!-- v8 Warm Boutique Card: Pure White + 1dp Warm Stone Stroke + Subtle Soft Lift -->
+    <!-- v8.2 Warm Boutique Card: 100% Solid White + 1dp Warm Oat Stroke + 2.5dp Warm Shadow -->
     <style name="Widget.PusaTrack.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/surface_card</item>
         <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="cardElevation">@dimen/card_elevation</item>
         <item name="strokeWidth">@dimen/card_stroke_width</item>
-        <item name="strokeColor">@color/card_stroke</item>
-        <item name="rippleColor">@color/primary_surface_soft</item>
-        <item name="android:outlineAmbientShadowColor" tools:targetApi="p">@color/shadow_card</item>
-        <item name="android:outlineSpotShadowColor" tools:targetApi="p">@color/shadow_card</item>
+        <item name="strokeColor">@color/stroke_card</item>
+        <item name="rippleColor">@color/surface_sage_tint</item>
+        <item name="android:outlineAmbientShadowColor" tools:targetApi="p">@color/shadow_card_tint</item>
+        <item name="android:outlineSpotShadowColor" tools:targetApi="p">@color/shadow_card_tint</item>
     </style>
+
+    <style name="Widget.Pusa.Card" parent="Widget.PusaTrack.Card" />
 
     <style name="Widget.PusaTrack.Card.Large" parent="Widget.PusaTrack.Card">
         <item name="cardCornerRadius">@dimen/radius_card_lg</item>
@@ -205,6 +207,12 @@
     <style name="ShapeAppearance.PusaTrack.Circle" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Rounded 14dp Shape Appearance for Product & Ingredient Photos -->
+    <style name="ShapeAppearance.PusaTrack.Rounded14" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
     </style>
 
     <!-- Smooth Lightweight Dialog Window Animation (180ms scale + fade) -->

@@ -170,15 +170,7 @@
                 <FrameLayout
                     android:layout_width="68dp"
                     android:layout_height="68dp"
-                    android:background="@drawable/bg_menu_icon_tile">
-
-                    <ImageView
-                        android:id="@+id/ivPhotoPreview"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="Pratinjau foto bahan"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone" />
+                    android:background="@drawable/bg_photo_picker">
 
                     <ImageView
                         android:id="@+id/ivPhotoPlaceholder"
@@ -188,6 +180,18 @@
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_nav_inventory"
                         app:tint="@color/icon_secondary" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivPhotoPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="Pratinjau foto bahan"
+                        android:padding="1.5dp"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Rounded14"
+                        app:strokeColor="@color/accent_latte_stroke"
+                        app:strokeWidth="1.5dp" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -527,14 +531,23 @@
                     android:textColor="@color/primary_on_container"
                     android:textSize="12sp" />
             </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSubmit"
-                style="@style/Widget.PusaTrack.Button.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="24dp"
-                android:text="Simpan" />
         </LinearLayout>
     </ScrollView>
+
+    <!-- Sticky Solid White Bottom Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_bottom_bar"
+        android:elevation="6dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubmit"
+            style="@style/Widget.PusaTrack.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Simpan" />
+    </LinearLayout>
 </LinearLayout>

@@ -70,7 +70,7 @@
                 android:id="@+id/btnMinus"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:background="@drawable/bg_menu_icon_circle"
+                android:background="@drawable/bg_stepper_minus"
                 android:contentDescription="Kurangi kemasan"
                 android:padding="13dp"
                 android:scaleType="centerInside"

@@ -481,7 +481,8 @@ object InventoryRepository {
             currentStock = 2985,
             minimumStockPackages = 2,
             packagePrice = 85_000L,
-            procurementType = ProcurementType.SUPPLIED
+            procurementType = ProcurementType.SUPPLIED,
+            imagePath = "img_ing_bubuk_strawberry"
         ),
         Ingredient(
             ingredientId = 2,
@@ -492,7 +493,8 @@ object InventoryRepository {
             currentStock = 17964,
             minimumStockPackages = 3,
             packagePrice = 120_000L,
-            procurementType = ProcurementType.SUPPLIED
+            procurementType = ProcurementType.SUPPLIED,
+            imagePath = "img_ing_bubuk_kopi"
         ),
         Ingredient(
             ingredientId = 3,
@@ -503,7 +505,8 @@ object InventoryRepository {
             currentStock = 2140,
             minimumStockPackages = 3,
             packagePrice = 18_500L,
-            procurementType = ProcurementType.DIRECT
+            procurementType = ProcurementType.DIRECT,
+            imagePath = "img_ing_susu_uht"
         ),
         Ingredient(
             ingredientId = 4,
@@ -514,7 +517,8 @@ object InventoryRepository {
             currentStock = 57,
             minimumStockPackages = 2,
             packagePrice = 25_000L,
-            procurementType = ProcurementType.SUPPLIED
+            procurementType = ProcurementType.SUPPLIED,
+            imagePath = "img_ing_cup_plastik"
         )
     )
 

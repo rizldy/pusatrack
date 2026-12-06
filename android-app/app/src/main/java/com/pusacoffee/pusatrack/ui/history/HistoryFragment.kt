@@ -222,7 +222,7 @@ class HistoryFragment : Fragment() {
             chip.setTextColor(ContextCompat.getColor(ctx, R.color.bg_white))
         } else {
             chip.setBackgroundResource(R.drawable.bg_chip_unselected)
-            chip.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
+            chip.setTextColor(ContextCompat.getColor(ctx, R.color.text_chip_inactive))
         }
     }
 

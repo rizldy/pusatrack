@@ -1,5 +1,6 @@
 package com.pusacoffee.pusatrack.ui.inventory
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,13 +12,14 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import coil.load
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.ProcurementType
+import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientFormBinding
+import com.pusacoffee.pusatrack.utils.ImageLoader
 import com.pusacoffee.pusatrack.utils.IntentHelper
 import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.performLightHaptic
@@ -155,13 +157,21 @@ class EditIngredientFragment : Fragment() {
     }
 
     private fun updatePhotoPreview() {
-        val file = selectedPhotoPath?.let { File(it) }?.takeIf { it.exists() }
-        binding.ivPhotoPreview.isVisible = file != null
-        binding.ivPhotoPlaceholder.isVisible = file == null
-        binding.btnRemovePhoto.isVisible = file != null
-        if (file != null) {
-            binding.ivPhotoPreview.load(file) { crossfade(true) }
+        val statusStrokeRes = when (ingredient?.stockStatus) {
+            StockStatus.LOW -> R.color.accent_honey_stroke
+            StockStatus.OUT -> R.color.accent_rose_stroke
+            else -> R.color.accent_latte_stroke
         }
+        binding.ivPhotoPreview.strokeColor = ColorStateList.valueOf(
+            ContextCompat.getColor(requireContext(), statusStrokeRes)
+        )
+        val hasPhoto = ImageLoader.loadPhoto(
+            imageView = binding.ivPhotoPreview,
+            rawPath = selectedPhotoPath,
+            fallbackView = binding.ivPhotoPlaceholder,
+            enableCrossfade = true
+        )
+        binding.btnRemovePhoto.isVisible = hasPhoto
     }
 
     private fun updateProcurementUi() {

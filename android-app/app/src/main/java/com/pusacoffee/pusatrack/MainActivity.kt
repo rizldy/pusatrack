@@ -10,6 +10,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -422,33 +423,40 @@ class MainActivity : AppCompatActivity() {
     private fun updateSelectedTabUi(activeId: Int) {
         val activeColor = ContextCompat.getColor(this, R.color.primary_forest)
         val inactiveColor = ContextCompat.getColor(this, R.color.nav_inactive)
+        val activeFont = ResourcesCompat.getFont(this, R.font.plus_jakarta_sans_bold)
+        val inactiveFont = ResourcesCompat.getFont(this, R.font.plus_jakarta_sans_semibold)
 
         val homeActive = activeId == R.id.homeFragment
         binding.ivTabHome.isSelected = homeActive
         binding.ivTabHome.setColorFilter(if (homeActive) activeColor else inactiveColor)
         binding.tvTabHome.setTextColor(if (homeActive) activeColor else inactiveColor)
+        binding.tvTabHome.typeface = if (homeActive) activeFont else inactiveFont
         animateTabIndicator(binding.indicatorTabHome, homeActive)
 
         val inventoryActive = activeId == R.id.inventoryFragment
         binding.ivTabInventory.isSelected = inventoryActive
         binding.ivTabInventory.setColorFilter(if (inventoryActive) activeColor else inactiveColor)
         binding.tvTabInventory.setTextColor(if (inventoryActive) activeColor else inactiveColor)
+        binding.tvTabInventory.typeface = if (inventoryActive) activeFont else inactiveFont
         animateTabIndicator(binding.indicatorTabInventory, inventoryActive)
 
         val cashierActive = activeId == R.id.cashierFragment
         binding.ivTabCashier.isSelected = cashierActive
         binding.tvTabCashier.setTextColor(if (cashierActive) activeColor else inactiveColor)
+        binding.tvTabCashier.typeface = activeFont
 
         val ordersActive = activeId == R.id.ordersFragment
         binding.ivTabOrders.isSelected = ordersActive
         binding.ivTabOrders.setColorFilter(if (ordersActive) activeColor else inactiveColor)
         binding.tvTabOrders.setTextColor(if (ordersActive) activeColor else inactiveColor)
+        binding.tvTabOrders.typeface = if (ordersActive) activeFont else inactiveFont
         animateTabIndicator(binding.indicatorTabOrders, ordersActive)
 
         val historyActive = activeId == R.id.historyFragment
         binding.ivTabHistory.isSelected = historyActive
         binding.ivTabHistory.setColorFilter(if (historyActive) activeColor else inactiveColor)
         binding.tvTabHistory.setTextColor(if (historyActive) activeColor else inactiveColor)
+        binding.tvTabHistory.typeface = if (historyActive) activeFont else inactiveFont
         animateTabIndicator(binding.indicatorTabHistory, historyActive)
     }
 

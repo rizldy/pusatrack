@@ -11,8 +11,8 @@ Dokumen panduan desain dan implementasi antarmuka **PUSATRACK (Pusa Coffee Inven
 * **Gaya Visual v8 ("Warm Boutique Coffee"):**
   * **Kanvas hangat Alabaster (`#F9F8F4`):** Latar semua layar menggunakan putih hangat lembut (bukan putih steril `#FFFFFF`), sehingga kartu putih bersih (`#FFFFFF`) otomatis memiliki pemisahan visual yang rapi, tenang, dan nyaman dibaca di kedai kopi.
   * **Deep Forest Espresso Green (`#153D2C`):** Warna brand utama untuk tombol primer, chip aktif, tombol Kasir tengah, serta *hero card* bergradien halus (`#153D2C` → `#1E4E3A`) dan header Login/Profil (`#153D2C` → `#0F2C20`).
-  * **Kartu Bersih Berbingkai Halus (`1dp` `#ECE9E2` + elevasi lembut `1.5dp–2dp`):** Menggantikan shadow tebal yang berat; memberi kesan modern, editorial, dan tetap ringan di GPU Android.
-  * **Permukaan Tonal Hangat (`#F2F0EB`):** Untuk kolom isian, search bar berbentuk kapsul (*full-pill*), ikon menu cepat bundar (`56dp`), dan kontrol segmen (*segmented control*).
+  * **Kartu Bersih Berbingkai Tegas (`1.2dp` `#D5CCB9` + elevasi `3dp`):** Kartu putih 100% solid (`#FFFFFF`) dengan border Warm Sand `#D5CCB9` dan bayangan lembut bernuansa forest (`#26153D2C`), tampil tegas di atas kanvas *Wave* & *Botanical* sambil tetap ringan di GPU Android.
+  * **Aksen Semantik Solid 6 Keluarga (*Rich Boutique Solid Accents*):** Pintasan menu, ikon metrik, kartu produk/kasir, inisial inventori, dan lencana status memakai 6 keluarga warna 100% solid (*Sage, Latte, Honey, Terracotta, Pine-Teal, Rose*) yang harmonis dengan nuansa kedai kopi tanpa terasa pucat atau mencolok berlebihan.
   * **Tipografi Modern Lokal (`Plus Jakarta Sans`):** Menggunakan 4 file `.ttf` lokal di `res/font/` (`Regular`, `Medium`, `SemiBold`, `Bold`) tanpa ketergantungan sertifikat downloadable font. Angka rupiah, stok, dan kode (`TRX-xxxx`, `PSN-xxx`) tampil tegas dan rata baca (*tabular/tnum* bila didukung).
   * **Disiplin Operasional:** Bebas elemen e-commerce konsumen (tidak ada wishlist, diskon promo, poin loyalty, atau ongkir). 100% fokus pada kecepatan kerja barista/kasir dan kejelasan angka.
 * **Bahasa & Format Lokalisasi:**
@@ -29,50 +29,100 @@ Dokumen panduan desain dan implementasi antarmuka **PUSATRACK (Pusa Coffee Inven
 
 ## 2. Design Tokens v8 (`android-app/app/src/main/res/values/`)
 
-### 2.1 Palet Warna v8 (`res/values/colors.xml`)
+### 2.1 Palet Warna, 3-Layer Surface System & 6-Family Solid Accents (`res/values/colors.xml`)
+
+Untuk menjaga keterbacaan optimal dan diferensiasi visual yang tegas di atas background hoisted *Wave* & *Botanical*, PUSATRACK v8.3 menerapkan **3-Layer Surface System** dan **6-Family Semantic Boutique Solid Accents** berbasis warna 100% solid (*opaque*):
+
+| Lapisan Permukaan | Token Warna | Nilai Hex | Pemakaian |
+| :--- | :--- | :--- | :--- |
+| **Layer 0 — Canvas** | `bg_canvas` | `#F9F8F4` | Kanvas hangat Alabaster + background statis *Wave* / *Botanical* di `MainActivity` |
+| **Layer 1 — Elevated Solid Surface** | `surface_card` / `bg_surface` | `#FFFFFF` (100% solid) | Seluruh kartu utama (`Widget.PusaTrack.Card` / `Widget.Pusa.Card`), border `1.2dp` `stroke_card` (`#D5CCB9` Warm Sand), elevasi `3dp`, tint bayangan hangat `shadow_card_tint` (`#26153D2C`), chip tidak aktif (`#3A423D`), dan sticky bottom bar (`surface_bottom_bar` + garis atas `1dp` `#D5CCB9`) |
+| **Layer 1b — Solid Input & Search** | `surface_input` + `stroke_input` | `#FFFFFF` + `#CCC2AE` (`1dp`) | Seluruh *search bar* kapsul, kolom input form, picker tanggal, kotak foto opsional, dan tombol stepper `−` (fokus: border `1.5dp` `#153D2C`) |
+| **Layer 2 — Nested Sub-Surface** | `surface_nested` / `surface_sage_tint` | `#F4F1EA` / `#EBF2EE` | Kotak bersarang di dalam kartu putih `#FFFFFF`: kotak rincian item pesanan, sub-area tonal, serta input kapsul di dalam kartu putih Login (`#F4F1EA` + `#D5CCB9`) |
+| **Semantic Solid Banners** | `surface_warning` / `surface_info` | `#FFF8EB` (`#E6C27A`) / `#EEF5F0` (`#C5DACD`) | Banner peringatan stok menipis & banner info ("Hanya baca", stok otomatis) 100% solid berbingkai `1dp` |
+
+> **Aturan Opasitas Kartu & Tombol:** Kartu aktif maupun non-aktif **tidak pernah** menggunakan `alpha < 1.0` pada root `MaterialCardView` agar motif kanvas di belakang tidak tembus (kartu Kasir terpilih tetap `#FFFFFF` dengan border `#153D2C` `1.5dp`); tombol CTA non-aktif (mis. *Lanjut Bayar* saat keranjang kosong) memakai warna solid netral `btn_disabled_bg` (`#C5CDC8`, `alpha = 1.0`).
+
+#### 2.1b Palet 6 Keluarga Aksen Semantik Solid (*Rich Boutique Solid Accents* — v8.3)
+
+Seluruh tombol pintasan, badge ikon, kotak inisial bahan, pill harga, dan lencana status memakai pasangan **Latar Solid (`_bg`) + Stroke (`_stroke`, `1dp–1.2dp`) + Tinta/Ikon (`_ink`)** berikut:
+
+| Keluarga Aksen | Latar Solid (`_bg`) | Border (`_stroke`) | Ikon & Teks (`_ink`) | Pemakaian Utama di PUSATRACK |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Sage** *(Keuangan / Penjualan / Aman)* | `#E3F0E8` | `#BDD6C7` | `#153D2C` | Menu **Keuangan**, metrik **Transaksi Terakhir**, pill harga Kasir (`bg_price_pill_sage`), status **Aman / Selesai / Aktif / Penjualan**, pill aktif Bottom Nav (`#DCECE3`) |
+| **1b. Forest-Sage** *(Akun & Karyawan)* | `#E6EFEA` | `#C0D7C9` | `#1F543D` | Menu **Akun** (`L33`), avatar profil karyawan |
+| **2. Latte / Espresso** *(Produk & Menu Kopi)* | `#F5ECE0` | `#DECBB1` | `#6B4226` / `#5C3A21` | Menu **Produk**, tile ikon menu **Kasir (`L03`)** & **Produk (`L29`)**, kotak inisial **Inventori status Aman (`L10`)** |
+| **3. Honey / Amber** *(Cek Fisik / Menipis)* | `#FDF2DA` | `#E6C98E` | `#9A6210` | Menu **Cek Fisik**, metrik **Perlu Distok** (ikon + angka `#9A6210`), kotak inisial & status **Menipis (`L10`)**, riwayat **Stok (`L07`)** |
+| **4. Terracotta** *(Pengeluaran / Biaya)* | `#FCECE6` | `#E8C2B5` | `#A6442A` | Menu **Pengeluaran**, metrik **Pengeluaran Hari Ini**, riwayat **Biaya / Pengeluaran (`L07`)** |
+| **5. Pine-Teal** *(Laporan / Pesanan)* | `#E4F0F2` | `#BCD5DA` | `#1E5460` | Menu **Laporan**, metrik **Pesanan Berjalan**, ikon pengiriman kartu **Pesanan Aktif (`L17`)**, riwayat **Pesanan (`L07`)** |
+| **6. Rose** *(Keluar / Habis / Nonaktif)* | `#FCEBEB` | `#EBC2C2` | `#B33838` | Menu **Keluar**, kotak inisial & status **Habis (`L10`)**, lencana **Nonaktif** (`L29`, `L33`), status **Selisih** (`L15`) |
 
 ```xml
 <resources>
-    <!-- Canvas & Surface — v8 Warm Boutique Coffee -->
-    <color name="bg_canvas">#F9F8F4</color>               <!-- Latar kanvas utama (Warm Alabaster) -->
-    <color name="bg_white">#FFFFFF</color>                <!-- Putih murni (teks di atas hijau, permukaan tombol/bar) -->
-    <color name="surface_card">#FFFFFF</color>            <!-- Permukaan kartu putih bersih -->
-    <color name="card_stroke">#ECE9E2</color>             <!-- Garis tepi kartu 1dp hangat -->
-    <color name="surface_tonal">#F2F0EB</color>           <!-- Input tonal, search pill, tile ikon menu cepat -->
-    <color name="outline_divider">#EBE8E1</color>         <!-- Hairline divider & track progress -->
-    <color name="outline_muted">#D9D5CC</color>           <!-- Garis sekunder / dot timeline belum selesai -->
-    <color name="scrim_dark">#8C0F1A14</color>            <!-- Backdrop modal -->
+    <!-- 3-Layer Surface System — v8.3 Rich Boutique Solid Accents -->
+    <color name="bg_canvas">#F9F8F4</color>               <!-- Layer 0: Warm Alabaster -->
+    <color name="surface_card">#FFFFFF</color>            <!-- Layer 1: Kartu 100% solid -->
+    <color name="surface_bottom_bar">#FFFFFF</color>      <!-- Bottom bar solid + garis atas #D5CCB9 -->
+    <color name="stroke_card">#D5CCB9</color>             <!-- Border kartu Warm Sand 1.2dp (card_stroke / border_subtle / outline_divider) -->
+    <color name="surface_input">#FFFFFF</color>           <!-- Layer 1b: Input & search bar solid -->
+    <color name="stroke_input">#CCC2AE</color>            <!-- Border input & search bar 1dp -->
+    <color name="surface_nested">#F4F1EA</color>          <!-- Layer 2: Warm Linen sub-surface -->
+    <color name="stroke_nested">#EAE5DC</color>
+    <color name="surface_sage_tint">#EBF2EE</color>
 
-    <!-- Soft Shadow Tints -->
-    <color name="shadow_card">#161A1F1C</color>           <!-- Elevasi kartu lembut (~8% alpha) -->
-    <color name="shadow_primary">#33153D2C</color>        <!-- Bayangan lembut tombol utama & hero -->
+    <!-- 6-Family Semantic Boutique Solid Accents (100% Opaque) -->
+    <color name="accent_sage_bg">#E3F0E8</color>          <!-- Keuangan / Penjualan / Aman -->
+    <color name="accent_sage_stroke">#BDD6C7</color>
+    <color name="accent_sage_ink">#153D2C</color>
 
-    <!-- Typography / Neutral -->
-    <color name="text_ink">#1A1F1C</color>                <!-- Teks utama (Warm Charcoal Ink) -->
-    <color name="text_muted">#73716C</color>              <!-- Teks sekunder / sub-label -->
-    <color name="text_chip_inactive">#5A5853</color>      <!-- Teks chip tidak terpilih -->
-    <color name="text_hint">#A3A09A</color>               <!-- Placeholder input -->
-    <color name="nav_inactive">#8A8882</color>            <!-- Ikon & label tab bottom nav tidak aktif -->
+    <color name="accent_account_bg">#E6EFEA</color>       <!-- Manajemen Akun -->
+    <color name="accent_account_stroke">#C0D7C9</color>
+    <color name="accent_account_ink">#1F543D</color>
+
+    <color name="accent_latte_bg">#F5ECE0</color>         <!-- Produk / Menu Kopi / Inventori Aman -->
+    <color name="accent_latte_stroke">#DECBB1</color>
+    <color name="accent_latte_ink">#6B4226</color>
+    <color name="accent_latte_ink_deep">#5C3A21</color>
+
+    <color name="accent_honey_bg">#FDF2DA</color>         <!-- Cek Fisik / Stok Menipis / Stok -->
+    <color name="accent_honey_stroke">#E6C98E</color>
+    <color name="accent_honey_ink">#9A6210</color>
+
+    <color name="accent_terracotta_bg">#FCECE6</color>    <!-- Pengeluaran / Biaya -->
+    <color name="accent_terracotta_stroke">#E8C2B5</color>
+    <color name="accent_terracotta_ink">#A6442A</color>
+
+    <color name="accent_teal_bg">#E4F0F2</color>          <!-- Laporan / Pesanan / Pengiriman -->
+    <color name="accent_teal_stroke">#BCD5DA</color>
+    <color name="accent_teal_ink">#1E5460</color>
+
+    <color name="accent_rose_bg">#FCEBEB</color>          <!-- Keluar / Habis / Nonaktif -->
+    <color name="accent_rose_stroke">#EBC2C2</color>
+    <color name="accent_rose_ink">#B33838</color>
+
+    <!-- Banners, Typography, Bottom Nav & CTA States -->
+    <color name="surface_warning">#FFF8EB</color>
+    <color name="stroke_warning">#E6C27A</color>
+    <color name="surface_info">#EEF5F0</color>
+    <color name="stroke_info">#C5DACD</color>
+    <color name="shadow_card_tint">#26153D2C</color>
+    <color name="shadow_primary">#33153D2C</color>
+
+    <color name="text_ink">#1A1F1C</color>                <!-- Warm Charcoal Ink -->
+    <color name="menu_label_ink">#1E2420</color>          <!-- Label menu pintasan Beranda -->
+    <color name="text_muted">#73716C</color>
+    <color name="text_chip_inactive">#3A423D</color>      <!-- Teks chip filter tidak aktif -->
+    <color name="icon_secondary">#616B65</color>          <!-- Ikon sekunder & tab non-aktif -->
+    <color name="nav_inactive">#616B65</color>
+    <color name="nav_indicator_sage">#DCECE3</color>      <!-- Pill aktif Bottom Navigation -->
+    <color name="btn_disabled_bg">#C5CDC8</color>         <!-- Tombol utama solid non-aktif -->
 
     <!-- Brand & Primary (Deep Forest Espresso Green) -->
-    <color name="primary_forest">#153D2C</color>          <!-- Hijau forest utama -->
-    <color name="primary_forest_light">#1E4E3A</color>    <!-- Highlight gradien hero card -->
-    <color name="primary_forest_dark">#0F2C20</color>     <!-- Aksen gelap gradien Login & header profil -->
-    <color name="primary_on_container">#0E2B20</color>
-    <color name="primary_container">#E5EFE8</color>       <!-- Tombol sekunder / tonal hijau -->
-    <color name="primary_surface_soft">#EDF4EF</color>    <!-- Banner info & badge Aman/Aktif -->
-    <color name="primary_forest_soft_text">#CFE2D5</color><!-- Sub-teks lembut di atas kartu hijau -->
-
-    <!-- Secondary (Warm Caramel — Menipis / Peringatan / Dalam Perjalanan) -->
-    <color name="secondary_caramel">#C98A2E</color>
-    <color name="secondary_text">#8A5A12</color>
-    <color name="secondary_container">#FDF4E3</color>
-    <color name="secondary_surface_soft">#FFFBF2</color>
-
-    <!-- Tertiary (Muted Berry — Habis / Selisih / Nonaktif / Aksi Destruktif) -->
-    <color name="tertiary_berry">#A9475A</color>
-    <color name="tertiary_text">#8B2F40</color>
-    <color name="tertiary_container">#FAE6E9</color>
+    <color name="primary_forest">#153D2C</color>
+    <color name="primary_forest_light">#1E4E3A</color>
+    <color name="primary_forest_dark">#0F2C20</color>
+    <color name="primary_container">#E3F0E8</color>
+    <color name="primary_forest_soft_text">#CFE2D5</color>
 </resources>
 ```
 
@@ -104,9 +154,8 @@ Seluruh 33 ikon standar di `res/drawable/ic_*.xml` (di luar ilustrasi dekoratif 
 * **Grid & Geometri:** Kanvas `24dp × 24dp` (`viewportWidth="24"`, `viewportHeight="24"`), ketebalan garis seragam `strokeWidth="1.85dp–2.0dp"` (`1.85dp` untuk outline tab navigasi, `1.9dp–2.0dp` untuk ikon aksi/UI) dengan `strokeLineCap="round"` dan `strokeLineJoin="round"`.
 * **Warna Dasar Netral & Tint Dinamis (`app:tint`):** Seluruh vector standar memakai warna dasar netral `#FF000000` (tanpa warna hardcoded di dalam vector) lalu diwarnai semantik di layout/style melalui `app:tint`:
   * `#153D2C` (`@color/primary_forest`) — ikon utama, aktif, menu operasional, info & sukses.
-  * `#6E736D` (`@color/icon_secondary` / `@color/nav_inactive`) — ikon sekunder, input tidak fokus, metadata & tab tidak aktif.
-  * `#B85D19` (`@color/warning_amber_icon`) / `#C89B54` — ikon peringatan stok menipis & perisai konfirmasi.
-  * `#A9475A` (`@color/tertiary_berry`) — ikon error, hapus baris, & keluar.
+  * `#616B65` (`@color/icon_secondary` / `@color/nav_inactive`) — ikon sekunder, input tidak fokus, metadata & tab tidak aktif.
+  * Warna semantik 6 keluarga (`#153D2C` Sage, `#6B4226` Latte, `#9A6210` Honey, `#A6442A` Terracotta, `#1E5460` Pine-Teal, `#B33838` Rose) — ikon menu pintasan Beranda, metrik, kartu Kasir/Produk, dan lencana status.
   * `#FFFFFF` / `#F9F8F4` (`@color/bg_white` / `@color/bg_canvas`) — ikon di atas permukaan hijau forest gelap.
 * **Selector Aktif vs Non-Aktif Bottom Navigation (`selector_nav_*.xml`):**
   * 5 tab utama (`Beranda`, `Inventori`, `Kasir`, `Pesanan`, `Riwayat`) memakai drawable selector `selector_nav_{tab}.xml` yang otomatis berganti ke varian **Filled / Solid** (`ic_nav_*_filled.xml`) saat `state_selected="true"` dan **Outline Rounded (`1.85dp`)** (`ic_nav_*.xml`) saat tidak aktif.
@@ -133,10 +182,10 @@ Seluruh 33 ikon standar di `res/drawable/ic_*.xml` (di luar ilustrasi dekoratif 
     <dimen name="radius_pill">999dp</dimen>
     <dimen name="radius_sheet_top">32dp</dimen>
 
-    <!-- Elevation & Stroke (v8 Refined Warm Stone Border + Soft Lift) -->
-    <dimen name="card_elevation">2dp</dimen>
-    <dimen name="card_stroke_width">1dp</dimen>
-    <dimen name="input_focus_stroke_width">1.6dp</dimen>
+    <!-- Elevation & Stroke (v8.3 Solid Card + Warm Sand Border + Soft Forest Lift) -->
+    <dimen name="card_elevation">3dp</dimen>
+    <dimen name="card_stroke_width">1.2dp</dimen>
+    <dimen name="input_focus_stroke_width">1.5dp</dimen>
 
     <!-- Interactive Targets -->
     <dimen name="touch_target_min">48dp</dimen>
@@ -155,56 +204,57 @@ Seluruh 33 ikon standar di `res/drawable/ic_*.xml` (di luar ilustrasi dekoratif 
 * **Belum Login → `L01` Login** (tanpa Bottom Navigation; status bar hijau forest gelap).
 * **Sudah Login → `MainActivity`** memuat `NavHostFragment` di atas kanvas `#F9F8F4` dan **Bottom Navigation 5 Tab**.
 
-### 3.2 Bottom Navigation (5 Tab Utama — v8)
+### 3.2 Bottom Navigation (5 Tab Utama — v8.3)
 
-Bar navigasi berlatar **putih murni (`#FFFFFF`)** dengan garis tepi atas tipis *hairline* `1dp` (`#EBE8E1`) dan *bottom window inset* aman untuk gesture bar Android modern. Tab aktif ditandai warna `#153D2C` disertai indikator pill halus di atas/belakang ikon.
+Bar navigasi berlatar **putih murni (`#FFFFFF`, elevasi `4dp`)** dengan garis tepi atas *hairline* `1dp` (`#D5CCB9` Warm Sand, elevasi `4.5dp`) dan *bottom window inset* aman untuk gesture bar Android modern. Tab aktif ditandai **pill solid Sage (`#DCECE3`)** dengan ikon Filled + label **Bold `#153D2C`**, sedangkan tab tidak aktif memakai ikon Outline + label **`#616B65`**.
 
-| Posisi | Label Tab | Layar Root | Catatan Visual (v8) |
+| Posisi | Label Tab | Layar Root | Catatan Visual (v8.3) |
 | :--- | :--- | :--- | :--- |
 | 1 | **Beranda** | `L02` | Tab default setelah login |
 | 2 | **Inventori** | `L10` | Daftar, pencarian kapsul & filter bahan baku |
-| 3 (Tengah) | **Kasir** | `L03` | **Tombol bundar hijau forest (`#153D2C`) `60dp`**, cincin putih `4dp`, shadow hijau lembut & efek tekan mikro |
+| 3 (Tengah) | **Kasir** | `L03` | **Tombol bundar solid hijau forest (`#153D2C`) `60dp`**, cincin putih `3dp`, elevasi `6dp` (melayang bersih di atas garis bar), & efek tekan mikro |
 | 4 | **Pesanan** | `L17` | Lacak pesanan stok dengan timeline vertikal |
 | 5 | **Riwayat** | `L07` | Activity History hanya-baca |
 
 ### 3.3 Akses Fitur Sekunder (dari Beranda `L02`)
 
-* **Top Bar Beranda (v8):** Sapaan + `full_name` di kiri; di kanan terdapat tombol **Lonceng Notifikasi** bundar ber-badge (`L09`) dan **Avatar Inisial** bundar tonal (`#E5EFE8`, teks `#153D2C`) sebagai pintasan cepat ke `L33` Manajemen Akun.
-* **Grid "Menu Lainnya" di Beranda (7 Menu, ikon bundar tonal `56dp`):**
-  1. **Keuangan** → `L23` Rekap Keuangan
-  2. **Laporan** → `L26` Laporan dan Ekspor
-  3. **Pengeluaran** → `L24` Catat Pengeluaran
-  4. **Produk** → `L29` Produk dan Resep
-  5. **Cek Fisik** → `L15` Pemeriksaan Fisik (Stok Opname)
-  6. **Akun** → `L33` Manajemen Akun
-  7. **Keluar** → Dialog konfirmasi keluar, hapus sesi lokal, kembali ke `L01`
+* **Top Bar Beranda (v8.3):** Sapaan + `full_name` di kiri; di kanan terdapat tombol **Lonceng Notifikasi** bundar ber-badge (`L09`) dan **Avatar Inisial** bundar tonal (`#E3F0E8`, teks `#153D2C`) sebagai pintasan cepat ke `L33` Manajemen Akun.
+* **Grid "Menu Lainnya" di Beranda (7 Menu, lingkaran solid berbingkai `1.2dp`, ukuran `56dp`, elevasi `2dp`, label gelap `#1E2420`):**
+  1. **Keuangan** *(Sage `#E3F0E8` / `#BDD6C7` / `#153D2C`)* → `L23` Rekap Keuangan
+  2. **Laporan** *(Pine-Teal `#E4F0F2` / `#BCD5DA` / `#1E5460`)* → `L26` Laporan dan Ekspor
+  3. **Pengeluaran** *(Terracotta `#FCECE6` / `#E8C2B5` / `#A6442A`)* → `L24` Catat Pengeluaran
+  4. **Produk** *(Latte `#F5ECE0` / `#DECBB1` / `#6B4226`)* → `L29` Produk dan Resep
+  5. **Cek Fisik** *(Honey `#FDF2DA` / `#E6C98E` / `#9A6210`)* → `L15` Pemeriksaan Fisik (Stok Opname)
+  6. **Akun** *(Forest-Sage `#E6EFEA` / `#C0D7C9` / `#1F543D`)* → `L33` Manajemen Akun
+  7. **Keluar** *(Rose `#FCEBEB` / `#EBC2C2` / `#B33838`, label `#B33838`)* → Dialog konfirmasi keluar, hapus sesi lokal, kembali ke `L01`
 
-> **Aturan Visibilitas Bottom Nav:** Bottom Navigation hanya tampil pada 5 layar root (`L02`, `L03`, `L07`, `L10`, `L17`) dan keluar/masuk secara halus (`160ms` `translationY` + `alpha`). Pada semua layar detail, form, pembayaran, manajemen akun, dan ekspor, Bottom Navigation disembunyikan dan ditampilkan **tombol kembali bundar putih berbingkai tipis `#ECE9E2`**.
+> **Aturan Visibilitas Bottom Nav:** Bottom Navigation hanya tampil pada 5 layar root (`L02`, `L03`, `L07`, `L10`, `L17`) dan keluar/masuk secara halus (`200ms` `translationY` + `alpha`). Pada semua layar detail, form, pembayaran, manajemen akun, dan ekspor, Bottom Navigation disembunyikan dan ditampilkan **tombol kembali bundar putih berbingkai tegas `#D5CCB9`**.
 
 ---
 
 ## 4. Pustaka Komponen Reusable (Views/XML — Gaya v8)
 
-1. **Kartu Putih v8 (`Widget.PusaTrack.Card` & `.Large`)**
-   * `cardBackgroundColor="@color/surface_card"` (`#FFFFFF`), `strokeWidth="1dp"`, `strokeColor="@color/card_stroke"` (`#ECE9E2`), `cardCornerRadius="20dp"` (atau `24dp` untuk `.Large`), `cardElevation="2dp"`, tint shadow lembut `#161A1F1C`.
+1. **Kartu Putih v8.3 (`Widget.PusaTrack.Card` & `.Large`)**
+   * `cardBackgroundColor="@color/surface_card"` (`#FFFFFF`), `strokeWidth="1.2dp"`, `strokeColor="@color/stroke_card"` (`#D5CCB9`), `cardCornerRadius="20dp"` (atau `24dp` untuk `.Large`), `cardElevation="3dp"`, tint shadow hangat `#26153D2C`.
 2. **Hero Card Gradien Forest (`bg_hero_card.xml`)**
    * Sudut `24dp`, gradien diagonal halus `#153D2C` → `#1E4E3A`, bayangan lembut `#33153D2C`. Dipakai pada Ringkasan Penjualan (`L02`), Rata-rata Lead Time (`L17`), dan Estimasi Laba Bersih (`L23`).
-3. **Kolom Isian Tonal & Search Bar Kapsul (`bg_input_tonal.xml`, `bg_search_pill.xml`)**
-   * Keadaan normal: latar hangat `#F2F0EB` tanpa border keras (`16dp` untuk input form, `999dp` untuk search bar).
-   * Keadaan fokus/aktif: latar `#FFFFFF` dengan cincin tipis `1.6dp` hijau forest `#153D2C`.
+3. **Kolom Isian Solid & Search Bar Kapsul (`bg_input_tonal.xml`, `bg_search_pill.xml`)**
+   * Keadaan normal: latar **putih solid `#FFFFFF`** dengan border `1dp` `#CCC2AE` (`16dp` untuk input form, `999dp` untuk search bar).
+   * Keadaan fokus/aktif: latar `#FFFFFF` dengan cincin `1.5dp` hijau forest `#153D2C`.
 4. **Tombol Aksi (Pill & Bundar)**
-   * **Tombol Utama (`Widget.PusaTrack.Button.Primary`):** Pill (`999dp`), tinggi `52dp–54dp`, latar `#153D2C`, teks `#FFFFFF`, ripple halus.
-   * **Tombol Sekunder (`Widget.PusaTrack.Button.Secondary`):** Pill, latar tonal `#E5EFE8`, teks `#153D2C`, tanpa elevasi.
+   * **Tombol Utama (`Widget.PusaTrack.Button.Primary`):** Pill (`999dp`), tinggi `52dp–54dp`, latar `#153D2C`, teks `#FFFFFF`, ripple halus; keadaan non-aktif memakai latar solid bersih `#C5CDC8` (`btn_disabled_bg`, `alpha = 1.0`).
+   * **Tombol Sekunder (`Widget.PusaTrack.Button.Secondary`):** Pill, latar tonal Sage `#E3F0E8`, teks `#153D2C`, tanpa elevasi.
    * **Tombol Destruktif / Koreksi:** Pill, latar `#A9475A`, teks `#FFFFFF` (untuk *Sesuaikan Stok* `L16` dan *Nonaktifkan Akun* `L39`).
-   * **Tombol Kembali (`Widget.PusaTrack.Button.Back`):** Bundar `44dp` putih `#FFFFFF` dengan stroke `1dp` `#ECE9E2`, elevasi lembut `2dp`, dan ripple hijau lembut.
+   * **Tombol Kembali (`Widget.PusaTrack.Button.Back`):** Bundar `48dp` putih `#FFFFFF` dengan stroke `1.2dp` `#D5CCB9`, elevasi lembut `2dp`, dan ripple hijau lembut.
 5. **Chip Filter Kapsul & Segmented Control**
    * State **terpilih:** kapsul (`999dp`) hijau forest `#153D2C`, teks putih.
-   * State **tidak terpilih:** kapsul putih/tonal hangat (`#FFFFFF` + stroke `#ECE9E2` atau `#F2F0EB`), teks `#5A5853`.
-6. **Ikon Menu Cepat Bundar (`bg_menu_icon_circle.xml`)**
-   * Lingkaran `56dp` berlatar hangat `#F2F0EB` (atau `#FAE6E9` untuk aksi Keluar) dengan efek ripple untuk grid "Menu lainnya" di Beranda.
-7. **Quantity Stepper & Status Chip**
+   * State **tidak terpilih:** kapsul putih solid (`#FFFFFF` + stroke `1dp` `#D5CCB9`), teks tegas `#3A423D` (`text_chip_inactive`).
+6. **Ikon Menu Cepat Bundar Semantik (`bg_menu_circle_*.xml`)**
+   * Lingkaran `56dp` 100% solid dengan border `1.2dp` serasi dan elevasi `2dp` pada grid "Menu lainnya" di Beranda (6 keluarga warna: Sage, Pine-Teal, Terracotta, Latte, Honey, Forest-Sage, dan Rose untuk Keluar).
+7. **Quantity Stepper, Kartu Menu & Status Chip Berbingkai**
    * Tombol `−` / `+` dengan area sentuh ≥ `48dp` pada Kasir (`L03`), Pemeriksaan Fisik (`L15`), dan Buat Pesanan (`L19`).
-   * Status Chip kapsul: **Aman / Sesuai / Selesai / Aktif** (`#EDF4EF` / `#153D2C`), **Menipis / Dalam Perjalanan** (`#FDF4E3` / `#8A5A12`), **Habis / Selisih / Nonaktif** (`#FAE6E9` / `#8B2F40`).
+   * Kartu menu Kasir (`L03`) & Produk (`L29`) memakai kotak ikon **Warm Latte** (`bg_menu_tile_latte`: `#F5ECE0` + stroke `1dp` `#DECBB1` + ikon `#6B4226`); harga Kasir dibingkai **Sage Pill** (`bg_price_pill_sage`: `#E3F0E8` + `#BDD6C7`, teks `#153D2C` bold `tnum`), dan kartu Kasir terpilih menebalkan border ke `#153D2C` (`1.5dp`) di atas permukaan putih solid.
+   * Status Chip kapsul (semua 100% solid berbingkai `1dp`): **Aman / Sesuai / Selesai / Aktif / Penjualan** (`#E3F0E8` / `#BDD6C7` / `#153D2C`), **Menipis / Stok** (`#FDF2DA` / `#E6C98E` / `#9A6210`), **Pesanan / Pengiriman** (`#E4F0F2` / `#BCD5DA` / `#1E5460`), **Biaya / Pengeluaran** (`#FCECE6` / `#E8C2B5` / `#A6442A`), dan **Habis / Selisih / Nonaktif** (`#FCEBEB` / `#EBC2C2` / `#B33838`).
 8. **Dialog Konfirmasi ("Periksa Kembali" & Keamanan)**
    * Sudut `28dp` (`bg_dialog_rounded.xml`), animasi skala+fade ringan (`180ms`) melalui `MotionHelper.applyDialogAnimation(dialog)`:
      * `L05` Konfirmasi Transaksi (shield kuning/amber, terkunci permanen).
@@ -262,7 +312,7 @@ Atribut animasi XML lama di `nav_graph.xml` dan `NavOptions` perpindahan tab **s
 
 ### Modul M3 — Kasir / Penjualan (`L03–L06`)
 
-* **`L03` Kasir:** Kartu menu modern (contoh: **Kopi Susu** & **Strawberry**, `Rp 10.000`) dengan wadah ikon hangat membulat, harga hijau tegas, dan lencana jumlah bundar hijau. Tap kartu menambah qty + stepper `+/−` pada kartu keranjang **Pesanan saat ini** dengan total item, total Rp, dan tombol pill **Lanjut Bayar**.
+* **`L03` Kasir:** Kartu menu putih solid (contoh: **Kopi Susu** & **Strawberry**, `Rp 10.000`) dengan foto produk `ShapeableImageView` sudut `14dp` tinggi `120dp` (`centerCrop`, stroke `1dp` `#E3D3BC`, fallback wadah **Warm Latte** `#F5ECE0` + ikon cangkir `#6B4226`), **Sage Price Pill** (`#E3F0E8`, teks `#153D2C` bold `tnum`), border hijau `#153D2C` `1.5dp` saat terpilih, dan lencana jumlah bundar hijau di sudut kanan atas foto. Tap kartu menambah qty + stepper `+/−` pada kartu keranjang **Pesanan saat ini** dengan total item, total Rp, dan tombol pill **Lanjut Bayar** (`#153D2C` aktif / `#C5CDC8` solid non-aktif).
 * **`L04` Pembayaran:** Segmented control **Tunai / QRIS** (terpilih = hijau penuh). Untuk Tunai: input uang diterima, chip nominal cepat, pratinjau kembalian otomatis. Untuk QRIS: catat manual sesuai nominal. Tombol **Periksa & Konfirmasi**.
 * **`L05` Dialog Konfirmasi Transaksi:** Ikon perisai amber, ringkasan item, total, metode, uang diterima, kembalian, peringatan transaksi terkunci permanen, tombol **Ya, Konfirmasi Transaksi** dan **Kembali dan periksa lagi**.
 * **`L06` Transaksi Berhasil:** Ikon sukses, kode `TRX-xxxx`, total & metode, daftar **Stok bahan berkurang otomatis** (terpakai & sisa), keterangan transaksi terkunci, tombol **Transaksi Baru** dan **Lihat Detail Transaksi**.
@@ -275,8 +325,8 @@ Atribut animasi XML lama di `nav_graph.xml` dan `NavOptions` perpindahan tab **s
 
 ### Modul M6 — Inventori & Pemeriksaan Fisik (`L10–L16`)
 
-* **`L10` Inventori:** Search bar kapsul penuh + chip filter kapsul **Semua / Aman / Menipis / Habis** dengan jumlah; kartu bahan menampilkan foto/thumbnail membulat `16dp`, nama, stok fisik, status chip, bilah progres tipis membulat (`6dp`) + penanda batas minimum; FAB **Tambah Bahan** → `L13`.
-* **`L11` Detail Bahan:** Foto bahan membulat, stok saat ini, harga kemasan & per satuan, batas minimum, jenis pengadaan, riwayat pergerakan stok, tombol **Edit** (`L14`) dan **Tambah Stok** (`L12`, untuk bahan *Beli langsung*). **Tidak ada tombol Kurangi Stok di layar ini.**
+* **`L10` Inventori:** Search bar kapsul penuh + chip filter kapsul **Semua / Aman / Menipis / Habis** dengan jumlah; kartu bahan menampilkan foto bahan baku (`ShapeableImageView` `52dp × 52dp`, sudut `14dp`, `centerCrop`) berbingkai status semantik `1.5dp` (**Aman** `#DECBB1`, **Menipis** `#E6C98E`, **Habis** `#EBC2C2`) dengan fallback otomatis ke **kotak inisial dinamis 2 huruf berwarna semantik**, nama, stok fisik, status chip berbingkai, bilah progres tipis membulat (`6dp`) + penanda batas minimum; FAB **Tambah Bahan** → `L13`.
+* **`L11` Detail Bahan:** Header kartu stok memuat thumbnail foto bahan (`56dp × 56dp`, sudut `14dp`, `centerCrop`, border status semantik `1.5dp` + fallback inisial), stok saat ini, harga kemasan & per satuan, batas minimum, jenis pengadaan, riwayat pergerakan stok, tombol **Edit** (`L14`) dan **Tambah Stok** (`L12`, untuk bahan *Beli langsung*). **Tidak ada tombol Kurangi Stok di layar ini.**
 * **`L12` Tambah Stok (Beli Langsung):** Tempat beli (opsional), tanggal & jam, jumlah kemasan, harga per kemasan, pratinjau pertambahan stok & stok jadi, catatan tidak dihitung sebagai pengeluaran (memperbarui harga bahan/HPP).
 * **`L13` Tambah Bahan:** Picker foto (kamera/galeri), nama, satuan pembelian, satuan penggunaan, isi per kemasan, harga kemasan, **batas minimum dalam satuan pembelian** (dengan konversi `ml`/`g` di bawahnya), cara pengadaan (*Dipasok pusat* / *Beli langsung*), stok awal + pratinjau konversi.
 * **`L14` Edit Bahan:** Mengubah atribut bahan tanpa mengubah stok (keterangan: gunakan *Tambah Stok* atau *Pemeriksaan Fisik*).
@@ -308,11 +358,11 @@ Atribut animasi XML lama di `nav_graph.xml` dan `NavOptions` perpindahan tab **s
 
 ### Modul M11 — Produk & Resep (`L29–L32`)
 
-* **`L29` Produk dan Resep:** Daftar kartu produk (nama, harga jual, perkiraan HPP, margin Rp & %, status aktif); FAB **Tambah Produk** (`L32`). Ketuk baris → `L30`.
+* **`L29` Produk dan Resep:** Daftar kartu produk dengan thumbnail foto `52dp × 52dp` (`ShapeableImageView` `14dp`, stroke `1dp` `#DECBB1`, fallback Warm Latte), nama, harga jual, perkiraan HPP, margin Rp & %, status aktif; FAB **Tambah Produk** (`L32`). Ketuk baris → `L30`.
   * *Data uji acuan:* **Kopi Susu** (`18 g` bubuk kopi + `150 ml` susu + `1` cup → HPP `Rp 5.676`); **Strawberry** (`15 g` bubuk strawberry + `150 ml` susu + `1` cup → HPP `Rp 6.066`).
-* **`L30` Detail Resep (Hanya Baca):** Harga jual, perkiraan HPP, margin, status aktif, komposisi bahan per 1 porsi (read-only), tombol **Edit Resep** (`L31`).
-* **`L31` Edit Resep:** Ubah nama, harga jual, switch **Aktif**, tambah/ubah/hapus komposisi bahan; pratinjau HPP & margin berubah real-time; tombol **Simpan Perubahan**.
-* **`L32` Tambah Produk:** Form produk baru + komposisi resep (tanpa bahan = HPP `Rp 0`), tombol **Simpan Produk**.
+* **`L30` Detail Resep (Hanya Baca):** Foto produk `76dp × 76dp` (`14dp`, stroke `#E3D3BC`, fallback Warm Latte) di header kartu harga jual, perkiraan HPP, margin, status aktif, komposisi bahan per 1 porsi (read-only), tombol **Edit Resep** (`L31`).
+* **`L31` Edit Resep:** Picker foto produk (Kamera/Galeri/Hapus foto dengan pratinjau `72dp × 72dp`), ubah nama, harga jual, switch **Aktif**, tambah/ubah/hapus komposisi bahan; pratinjau HPP & margin berubah real-time; tombol **Simpan Perubahan**.
+* **`L32` Tambah Produk:** Picker foto produk opsional + form produk baru + komposisi resep (tanpa bahan = HPP `Rp 0`), tombol **Simpan Produk**.
 
 ### Modul M12 — Manajemen Akun (`L33–L39`)
 
@@ -337,8 +387,12 @@ Atribut animasi XML lama di `nav_graph.xml` dan `NavOptions` perpindahan tab **s
   * `bg_canvas_botanical.webp` — Latar kanvas statis untuk kelompok **Inventori, Pesanan Stok, Produk & Resep, serta Manajemen Akun** (`L10–L22`, `L29–L39`).
   * Seluruh background di-**hoist** ke dua `<ImageView>` statis (`ivBgWave` & `ivBgBotanical`) di `MainActivity` (`match_parent × match_parent`, `scaleType="centerCrop"`, `importantForAccessibility="no"`), sementara root semua layar Fragment (`L02–L39`) transparan dengan `android:transitionGroup="true"` agar transisi 60–120 FPS tanpa overdraw.
 * **Font Lokal & Ikon:** Gunakan 4 berkas `.ttf` *Plus Jakarta Sans* di `res/font/` dan *Vector Drawable* Material Rounded agar tajam dan ringan.
-* **Kartu v8:** `MaterialCardView` dengan `style="@style/Widget.PusaTrack.Card"` (`cardBackgroundColor="@color/surface_card"`, `strokeWidth="1dp"`, `strokeColor="@color/card_stroke"`, `cardElevation="2dp"`).
+* **Kartu v8.3:** `MaterialCardView` dengan `style="@style/Widget.PusaTrack.Card"` (`cardBackgroundColor="@color/surface_card"`, `strokeWidth="1.2dp"`, `strokeColor="@color/stroke_card"` `#D5CCB9`, `cardElevation="3dp"`).
 * **Animasi & Utilitas:** Gunakan `MotionHelper` (`navigatePush`, `navigateFade`, `applyDialogAnimation`, `attachPressScale`) serta `<action>` di `res/navigation/nav_graph.xml` untuk konsistensi gerak di semua 39 layar.
-* **Foto Bahan (`L10–L14`):** `ActivityResultContracts.TakePicture` (dengan `FileProvider`) dan `ActivityResultContracts.PickVisualMedia`; muat gambar menggunakan **Coil**.
+* **Foto Produk & Bahan Baku Bawaan (`res/drawable-nodpi/`, `.webp` `600×600 px` kualitas 85%):**
+  * Produk: `img_menu_kopi_susu.webp`, `img_menu_strawberry.webp`.
+  * Bahan baku: `img_ing_bubuk_strawberry.webp`, `img_ing_bubuk_kopi.webp`, `img_ing_susu_uht.webp`, `img_ing_cup_plastik.webp`.
+  * Dimuat aman terhadap *view recycling* melalui `utils/ImageLoader.kt` (berbasis **Coil 2.7.0**) dengan prioritas: **(1)** foto Kamera/Galeri (`content://`, `file://`, file lokal) atau URL server (`http/https`) → **(2)** drawable lokal bawaan (`img_menu_*` / `img_ing_*`) → **(3)** fallback bersih (wadah Warm Latte + ikon cangkir untuk produk; kotak inisial 2 huruf berwarna semantik untuk bahan).
+* **Foto Unggahan Kamera & Galeri (`L10–L14`, `L29–L32`):** `ActivityResultContracts.TakePicture` (dengan `FileProvider` `ingredient_photos/` & `product_photos/`) dan `ActivityResultContracts.GetContent`; pratinjau memakai `ShapeableImageView` bersudut `14dp` (`ShapeAppearance.PusaTrack.Rounded14`).
 * **WhatsApp Intent (`L22`):** `Intent.ACTION_SEND` bertarget `com.whatsapp` dengan fallback `Intent.createChooser` bila WhatsApp tidak terpasang.
 * **Ekspor & Sharesheet (`L27–L28`):** Hasilkan `.xlsx` melalui `XlsxReportGenerator` ke cache aplikasi, lalu bagikan melalui `FileProvider` (`res/xml/file_paths.xml`) ke Android Sharesheet.

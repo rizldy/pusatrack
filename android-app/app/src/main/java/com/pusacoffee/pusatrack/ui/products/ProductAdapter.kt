@@ -10,6 +10,7 @@ import com.pusacoffee.pusatrack.data.model.Product
 import com.pusacoffee.pusatrack.data.model.ProductCostSummary
 import com.pusacoffee.pusatrack.databinding.ItemProductBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.ImageLoader
 
 data class ProductListItem(
     val product: Product,
@@ -46,7 +47,21 @@ class ProductAdapter(
             binding.tvSellingPrice.text = CurrencyFormatter.format(product.sellingPrice)
             binding.tvHppAndMargin.text =
                 "HPP ${CurrencyFormatter.format(cost.estimatedHpp)} · Margin ${cost.formatMarginPercent()}"
-            binding.root.alpha = if (product.isActive) 1.0f else 0.72f
+
+            ImageLoader.loadPhoto(
+                imageView = binding.ivProductPhoto,
+                rawPath = product.imagePath,
+                fallbackView = binding.layoutPhotoFallback
+            )
+
+            // Keep card surface 100% opaque white; dim inner photo & text subtly when product is inactive
+            val contentAlpha = if (product.isActive) 1.0f else 0.56f
+            binding.root.alpha = 1.0f
+            binding.ivProductPhoto.alpha = if (product.isActive) 1.0f else 0.58f
+            binding.layoutPhotoFallback.alpha = if (product.isActive) 1.0f else 0.62f
+            binding.tvProductName.alpha = contentAlpha
+            binding.tvSellingPrice.alpha = contentAlpha
+            binding.tvHppAndMargin.alpha = contentAlpha
 
             binding.root.setOnClickListener { onItemClick(product) }
         }

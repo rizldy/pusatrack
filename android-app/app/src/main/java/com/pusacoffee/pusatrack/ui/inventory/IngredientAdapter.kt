@@ -4,17 +4,15 @@ import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import coil.load
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.databinding.ItemIngredientBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
-import java.io.File
+import com.pusacoffee.pusatrack.utils.ImageLoader
 
 class IngredientAdapter(
     private val onItemClick: (Ingredient) -> Unit
@@ -40,16 +38,11 @@ class IngredientAdapter(
         fun bind(item: Ingredient) {
             val ctx = binding.root.context
             binding.tvInitial.text = buildInitials(item.ingredientName)
-
-            val photoFile = item.imagePath?.let { File(it) }?.takeIf { it.exists() }
-            if (photoFile != null) {
-                binding.ivIngredientPhoto.isVisible = true
-                binding.tvInitial.isVisible = false
-                binding.ivIngredientPhoto.load(photoFile) { crossfade(true) }
-            } else {
-                binding.ivIngredientPhoto.isVisible = false
-                binding.tvInitial.isVisible = true
-            }
+            ImageLoader.loadPhoto(
+                imageView = binding.ivIngredientPhoto,
+                rawPath = item.imagePath,
+                fallbackView = binding.cardInitialBadge
+            )
 
             binding.tvIngredientName.text = item.ingredientName
             binding.tvStockPrimary.text =
@@ -61,10 +54,19 @@ class IngredientAdapter(
 
             when (item.stockStatus) {
                 StockStatus.SAFE -> {
+                    val strokeColor = ContextCompat.getColor(ctx, R.color.accent_latte_stroke)
+                    binding.cardInitialBadge.setCardBackgroundColor(
+                        ContextCompat.getColor(ctx, R.color.accent_latte_bg)
+                    )
+                    binding.cardInitialBadge.strokeColor = strokeColor
+                    binding.ivIngredientPhoto.strokeColor = ColorStateList.valueOf(strokeColor)
+                    binding.tvInitial.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.accent_latte_ink_deep)
+                    )
                     binding.tvStatusChip.text = StockStatus.SAFE.label
                     binding.tvStatusChip.setBackgroundResource(R.drawable.bg_status_safe)
                     binding.tvStatusChip.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.primary_forest)
+                        ContextCompat.getColor(ctx, R.color.accent_sage_ink)
                     )
                     binding.progressStock.progressTintList = ColorStateList.valueOf(
                         ContextCompat.getColor(ctx, R.color.primary_forest)
@@ -72,10 +74,19 @@ class IngredientAdapter(
                 }
 
                 StockStatus.LOW -> {
+                    val strokeColor = ContextCompat.getColor(ctx, R.color.accent_honey_stroke)
+                    binding.cardInitialBadge.setCardBackgroundColor(
+                        ContextCompat.getColor(ctx, R.color.accent_honey_bg)
+                    )
+                    binding.cardInitialBadge.strokeColor = strokeColor
+                    binding.ivIngredientPhoto.strokeColor = ColorStateList.valueOf(strokeColor)
+                    binding.tvInitial.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.accent_honey_ink)
+                    )
                     binding.tvStatusChip.text = StockStatus.LOW.label
                     binding.tvStatusChip.setBackgroundResource(R.drawable.bg_status_low)
                     binding.tvStatusChip.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.secondary_text)
+                        ContextCompat.getColor(ctx, R.color.accent_honey_ink)
                     )
                     binding.progressStock.progressTintList = ColorStateList.valueOf(
                         ContextCompat.getColor(ctx, R.color.secondary_caramel)
@@ -83,13 +94,22 @@ class IngredientAdapter(
                 }
 
                 StockStatus.OUT -> {
+                    val strokeColor = ContextCompat.getColor(ctx, R.color.accent_rose_stroke)
+                    binding.cardInitialBadge.setCardBackgroundColor(
+                        ContextCompat.getColor(ctx, R.color.accent_rose_bg)
+                    )
+                    binding.cardInitialBadge.strokeColor = strokeColor
+                    binding.ivIngredientPhoto.strokeColor = ColorStateList.valueOf(strokeColor)
+                    binding.tvInitial.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.accent_rose_ink)
+                    )
                     binding.tvStatusChip.text = StockStatus.OUT.label
                     binding.tvStatusChip.setBackgroundResource(R.drawable.bg_status_out)
                     binding.tvStatusChip.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.tertiary_text)
+                        ContextCompat.getColor(ctx, R.color.accent_rose_ink)
                     )
                     binding.progressStock.progressTintList = ColorStateList.valueOf(
-                        ContextCompat.getColor(ctx, R.color.tertiary_berry)
+                        ContextCompat.getColor(ctx, R.color.accent_rose_ink)
                     )
                 }
             }

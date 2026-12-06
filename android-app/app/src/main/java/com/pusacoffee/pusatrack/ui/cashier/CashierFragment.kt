@@ -1,9 +1,11 @@
 package com.pusacoffee.pusatrack.ui.cashier
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -117,10 +119,17 @@ class CashierFragment : Fragment() {
         val lines = cashierViewModel.getCartLines()
         val hasItems = lines.isNotEmpty()
 
+        val ctx = requireContext()
         binding.btnClearCart.isVisible = hasItems
         binding.tvEmptyCart.isVisible = !hasItems
         binding.btnProceedPayment.isEnabled = hasItems
-        binding.btnProceedPayment.alpha = if (hasItems) 1.0f else 0.5f
+        binding.btnProceedPayment.alpha = 1.0f
+        binding.btnProceedPayment.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(
+                ctx,
+                if (hasItems) R.color.primary_forest else R.color.btn_disabled_bg
+            )
+        )
 
         binding.containerCartItems.removeAllViews()
         for (line in lines) {

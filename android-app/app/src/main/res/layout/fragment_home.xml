@@ -21,6 +21,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
         android:paddingTop="18dp">
@@ -306,7 +308,7 @@
                         <FrameLayout
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="@drawable/bg_menu_icon_circle">
+                            android:background="@drawable/bg_badge_circle_terracotta">
 
                             <ImageView
                                 android:layout_width="14dp"
@@ -314,7 +316,7 @@
                                 android:layout_gravity="center"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_menu_expense"
-                                app:tint="@color/primary_forest" />
+                                app:tint="@color/accent_terracotta_ink" />
                         </FrameLayout>
 
                         <TextView
@@ -381,7 +383,7 @@
                         <FrameLayout
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="@drawable/bg_success_circle">
+                            android:background="@drawable/bg_badge_circle_sage">
 
                             <ImageView
                                 android:layout_width="14dp"
@@ -389,7 +391,7 @@
                                 android:layout_gravity="center"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_nav_history"
-                                app:tint="@color/primary_forest" />
+                                app:tint="@color/accent_sage_ink" />
                         </FrameLayout>
 
                         <TextView
@@ -466,7 +468,7 @@
                         <FrameLayout
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="@drawable/bg_status_low">
+                            android:background="@drawable/bg_badge_circle_honey">
 
                             <ImageView
                                 android:layout_width="14dp"
@@ -474,7 +476,7 @@
                                 android:layout_gravity="center"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_nav_inventory"
-                                app:tint="@color/secondary_text" />
+                                app:tint="@color/accent_honey_ink" />
                         </FrameLayout>
 
                         <TextView
@@ -497,7 +499,7 @@
                         android:layout_marginTop="10dp"
                         android:fontFamily="@font/plus_jakarta_sans_bold"
                         android:fontFeatureSettings="tnum"
-                        android:textColor="@color/secondary_text"
+                        android:textColor="@color/accent_honey_ink"
                         android:textSize="17sp"
                         android:textStyle="bold"
                         tools:text="2 bahan" />
@@ -540,7 +542,7 @@
                         <FrameLayout
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="@drawable/bg_menu_icon_circle">
+                            android:background="@drawable/bg_badge_circle_teal">
 
                             <ImageView
                                 android:layout_width="14dp"
@@ -548,7 +550,7 @@
                                 android:layout_gravity="center"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_nav_orders"
-                                app:tint="@color/primary_forest" />
+                                app:tint="@color/accent_teal_ink" />
                         </FrameLayout>
 
                         <TextView
@@ -604,6 +606,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:baselineAligned="false"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -612,6 +616,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
@@ -619,7 +625,11 @@
                 <FrameLayout
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_menu_icon_circle">
+                    android:background="@drawable/bg_menu_circle_sage"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="23dp"
@@ -627,7 +637,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_menu_finance"
-                        app:tint="@color/primary_forest" />
+                        app:tint="@color/accent_sage_ink" />
                 </FrameLayout>
 
                 <TextView
@@ -636,7 +646,7 @@
                     android:layout_marginTop="7dp"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_finance"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -646,6 +656,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
@@ -653,7 +665,11 @@
                 <FrameLayout
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_menu_icon_circle">
+                    android:background="@drawable/bg_menu_circle_teal"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="23dp"
@@ -661,7 +677,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_menu_report"
-                        app:tint="@color/primary_forest" />
+                        app:tint="@color/accent_teal_ink" />
                 </FrameLayout>
 
                 <TextView
@@ -670,7 +686,7 @@
                     android:layout_marginTop="7dp"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_reports"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -680,6 +696,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
@@ -687,7 +705,11 @@
                 <FrameLayout
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_menu_icon_circle">
+                    android:background="@drawable/bg_menu_circle_terracotta"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="23dp"
@@ -695,7 +717,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_menu_expense"
-                        app:tint="@color/primary_forest" />
+                        app:tint="@color/accent_terracotta_ink" />
                 </FrameLayout>
 
                 <TextView
@@ -704,7 +726,7 @@
                     android:layout_marginTop="7dp"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_expenses"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -714,6 +736,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
@@ -721,7 +745,11 @@
                 <FrameLayout
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_menu_icon_circle">
+                    android:background="@drawable/bg_menu_circle_latte"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="23dp"
@@ -729,7 +757,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_menu_products"
-                        app:tint="@color/primary_forest" />
+                        app:tint="@color/accent_latte_ink" />
                 </FrameLayout>
 
                 <TextView
@@ -738,7 +766,7 @@
                     android:layout_marginTop="7dp"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_products"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -749,6 +777,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:baselineAligned="false"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -757,6 +787,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
@@ -764,7 +796,11 @@
                 <FrameLayout
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_menu_icon_circle">
+                    android:background="@drawable/bg_menu_circle_honey"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="23dp"
@@ -772,7 +808,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_menu_stock_check"
-                        app:tint="@color/primary_forest" />
+                        app:tint="@color/accent_honey_ink" />
                 </FrameLayout>
 
                 <TextView
@@ -781,7 +817,7 @@
                     android:layout_marginTop="7dp"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_stock_check"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -791,6 +827,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
@@ -798,7 +836,11 @@
                 <FrameLayout
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_menu_icon_circle">
+                    android:background="@drawable/bg_menu_circle_account"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="23dp"
@@ -806,7 +848,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_menu_account"
-                        app:tint="@color/primary_forest" />
+                        app:tint="@color/accent_account_ink" />
                 </FrameLayout>
 
                 <TextView
@@ -815,7 +857,7 @@
                     android:layout_marginTop="7dp"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_accounts"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -825,6 +867,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
@@ -832,7 +876,11 @@
                 <FrameLayout
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_menu_icon_circle_danger">
+                    android:background="@drawable/bg_menu_icon_circle_danger"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="23dp"
@@ -840,7 +888,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_menu_logout"
-                        app:tint="@color/tertiary_berry" />
+                        app:tint="@color/accent_rose_ink" />
                 </FrameLayout>
 
                 <TextView
@@ -849,7 +897,7 @@
                     android:layout_marginTop="7dp"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_logout"
-                    android:textColor="@color/tertiary_text"
+                    android:textColor="@color/accent_rose_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 

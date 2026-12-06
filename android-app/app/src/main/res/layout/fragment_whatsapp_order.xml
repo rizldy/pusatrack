@@ -173,7 +173,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_white"
+        android:background="@drawable/bg_bottom_bar"
         android:elevation="6dp"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"

@@ -66,7 +66,8 @@ object ProductRepository {
         name: String,
         sellingPrice: Long,
         isActive: Boolean,
-        recipes: List<RecipeItem>
+        recipes: List<RecipeItem>,
+        imagePath: String? = null
     ): RepoResult<Product> {
         val error = validateProductInput(name, sellingPrice, recipes)
         if (error != null) return RepoResult.Error(error)
@@ -76,7 +77,8 @@ object ProductRepository {
             productName = name.trim(),
             sellingPrice = sellingPrice,
             isActive = isActive,
-            recipes = recipes.toList()
+            recipes = recipes.toList(),
+            imagePath = imagePath
         )
         _products.value = _products.value + newProduct
         return RepoResult.Success(newProduct)
@@ -87,7 +89,9 @@ object ProductRepository {
         name: String,
         sellingPrice: Long,
         isActive: Boolean,
-        recipes: List<RecipeItem>
+        recipes: List<RecipeItem>,
+        imagePath: String? = null,
+        updateImage: Boolean = false
     ): RepoResult<Product> {
         val existing = getProductById(productId)
             ?: return RepoResult.Error("Produk tidak ditemukan.")
@@ -99,7 +103,8 @@ object ProductRepository {
             productName = name.trim(),
             sellingPrice = sellingPrice,
             isActive = isActive,
-            recipes = recipes.toList()
+            recipes = recipes.toList(),
+            imagePath = if (updateImage) imagePath else existing.imagePath
         )
         _products.value = _products.value.map {
             if (it.productId == productId) updated else it
@@ -122,7 +127,8 @@ object ProductRepository {
                 RecipeItem(ingredientId = 2, quantityRequired = 18),  // 18 g Bubuk Kopi
                 RecipeItem(ingredientId = 3, quantityRequired = 150), // 150 ml Susu UHT
                 RecipeItem(ingredientId = 4, quantityRequired = 1)    // 1 pcs Cup Plastik 12 oz
-            )
+            ),
+            imagePath = "img_menu_kopi_susu"
         ),
         Product(
             productId = 2,
@@ -133,7 +139,8 @@ object ProductRepository {
                 RecipeItem(ingredientId = 1, quantityRequired = 15),  // 15 g Bubuk Strawberry
                 RecipeItem(ingredientId = 3, quantityRequired = 150), // 150 ml Susu UHT
                 RecipeItem(ingredientId = 4, quantityRequired = 1)    // 1 pcs Cup Plastik 12 oz
-            )
+            ),
+            imagePath = "img_menu_strawberry"
         )
     )
 }

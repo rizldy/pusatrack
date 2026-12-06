@@ -23,6 +23,8 @@ class EditRecipeFragment : BaseProductFormFragment() {
         binding.etProductName.setText(product.productName)
         binding.etSellingPrice.setText(product.sellingPrice.toString())
         binding.switchActive.isChecked = product.isActive
+        selectedPhotoPath = product.imagePath
+        photoModified = false
         recipeItems.clear()
         recipeItems.addAll(product.recipes)
     }
@@ -39,7 +41,9 @@ class EditRecipeFragment : BaseProductFormFragment() {
                 name = name,
                 sellingPrice = sellingPrice,
                 isActive = isActive,
-                recipes = recipes
+                recipes = recipes,
+                imagePath = selectedPhotoPath,
+                updateImage = photoModified
             )
         ) {
             is RepoResult.Success -> findNavController().navigateUp()

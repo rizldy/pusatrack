@@ -123,7 +123,7 @@ class AccountsFragment : Fragment() {
     private fun styleChip(chip: TextView, selected: Boolean) {
         val ctx = requireContext()
         chip.setBackgroundResource(if (selected) R.drawable.bg_chip_selected else R.drawable.bg_chip_unselected)
-        chip.setTextColor(ContextCompat.getColor(ctx, if (selected) R.color.bg_white else R.color.text_muted))
+        chip.setTextColor(ContextCompat.getColor(ctx, if (selected) R.color.bg_white else R.color.text_chip_inactive))
     }
 
     private fun applyFilterAndRender() {

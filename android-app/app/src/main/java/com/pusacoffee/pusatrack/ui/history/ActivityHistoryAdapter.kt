@@ -44,22 +44,22 @@ class ActivityHistoryAdapter(
             when (item.activityType) {
                 ActivityType.SALE -> {
                     binding.tvTypeChip.setBackgroundResource(R.drawable.bg_status_safe)
-                    binding.tvTypeChip.setTextColor(ContextCompat.getColor(ctx, R.color.primary_forest))
+                    binding.tvTypeChip.setTextColor(ContextCompat.getColor(ctx, R.color.accent_sage_ink))
                 }
 
                 ActivityType.STOCK -> {
                     binding.tvTypeChip.setBackgroundResource(R.drawable.bg_status_low)
-                    binding.tvTypeChip.setTextColor(ContextCompat.getColor(ctx, R.color.secondary_text))
+                    binding.tvTypeChip.setTextColor(ContextCompat.getColor(ctx, R.color.accent_honey_ink))
                 }
 
                 ActivityType.ORDER -> {
-                    binding.tvTypeChip.setBackgroundResource(R.drawable.bg_status_neutral)
-                    binding.tvTypeChip.setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
+                    binding.tvTypeChip.setBackgroundResource(R.drawable.bg_status_teal)
+                    binding.tvTypeChip.setTextColor(ContextCompat.getColor(ctx, R.color.accent_teal_ink))
                 }
 
                 ActivityType.EXPENSE -> {
-                    binding.tvTypeChip.setBackgroundResource(R.drawable.bg_status_out)
-                    binding.tvTypeChip.setTextColor(ContextCompat.getColor(ctx, R.color.tertiary_text))
+                    binding.tvTypeChip.setBackgroundResource(R.drawable.bg_status_terracotta)
+                    binding.tvTypeChip.setTextColor(ContextCompat.getColor(ctx, R.color.accent_terracotta_ink))
                 }
             }
 

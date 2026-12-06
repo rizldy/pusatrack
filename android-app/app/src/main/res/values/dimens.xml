@@ -18,9 +18,9 @@
     <dimen name="radius_sheet_top">32dp</dimen>
 
     <!-- Elevation & Stroke -->
-    <dimen name="card_elevation">2dp</dimen>
-    <dimen name="card_stroke_width">1dp</dimen>
-    <dimen name="input_focus_stroke_width">1.6dp</dimen>
+    <dimen name="card_elevation">3dp</dimen>
+    <dimen name="card_stroke_width">1.2dp</dimen>
+    <dimen name="input_focus_stroke_width">1.5dp</dimen>
 
     <!-- Interactive Targets -->
     <dimen name="touch_target_min">48dp</dimen>

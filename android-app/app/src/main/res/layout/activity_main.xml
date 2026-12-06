@@ -74,7 +74,7 @@
             android:layout_gravity="bottom"
             android:background="@color/bg_white"
             android:baselineAligned="false"
-            android:elevation="8dp"
+            android:elevation="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:outlineAmbientShadowColor="@color/shadow_card"
@@ -285,13 +285,13 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Hairline top divider (#EBE8E1) -->
+        <!-- Hairline top divider (#D5CCB9 Warm Sand) -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_gravity="top"
             android:background="@color/outline_divider"
-            android:elevation="9dp" />
+            android:elevation="4.5dp" />
 
         <!-- Center Prominent Circular Forest Green Kasir Button (protruding upward) -->
         <FrameLayout
@@ -303,7 +303,7 @@
             android:background="@drawable/bg_kasir_fab"
             android:clickable="true"
             android:contentDescription="@string/nav_cashier"
-            android:elevation="14dp"
+            android:elevation="6dp"
             android:focusable="true"
             android:outlineAmbientShadowColor="@color/shadow_primary"
             android:outlineSpotShadowColor="@color/shadow_primary"

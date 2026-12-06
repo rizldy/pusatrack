@@ -21,34 +21,46 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <!-- Rounded Photo Thumbnail (16dp) -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                app:cardBackgroundColor="@color/surface_tonal"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/card_stroke"
-                app:strokeWidth="1dp">
+            <!-- Rounded Photo (14dp, 1.5dp semantic status border) / Initials Fallback (52dp) -->
+            <FrameLayout
+                android:layout_width="52dp"
+                android:layout_height="52dp">
 
-                <TextView
-                    android:id="@+id/tvInitial"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
-                    android:textColor="@color/primary_forest"
-                    android:textSize="15sp"
-                    tools:text="SU" />
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardInitialBadge"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:cardBackgroundColor="@color/accent_latte_bg"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/accent_latte_stroke"
+                    app:strokeWidth="1.5dp">
 
-                <ImageView
+                    <TextView
+                        android:id="@+id/tvInitial"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:textColor="@color/accent_latte_ink_deep"
+                        android:textSize="15sp"
+                        tools:text="SU" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/ivIngredientPhoto"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:contentDescription="Foto bahan baku"
+                    android:padding="1.5dp"
                     android:scaleType="centerCrop"
-                    android:visibility="gone" />
-            </com.google.android.material.card.MaterialCardView>
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Rounded14"
+                    app:strokeColor="@color/accent_latte_stroke"
+                    app:strokeWidth="1.5dp"
+                    tools:src="@drawable/img_ing_susu_uht"
+                    tools:visibility="visible" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"

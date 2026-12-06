@@ -13,51 +13,55 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
-
-        <!-- Circular Green Quantity Badge -->
-        <TextView
-            android:id="@+id/tvQtyBadge"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_gravity="top|end"
-            android:background="@drawable/bg_circle_forest"
-            android:fontFamily="@font/plus_jakarta_sans_bold"
-            android:gravity="center"
-            android:textColor="@color/bg_white"
-            android:textSize="11sp"
-            android:visibility="gone"
-            tools:text="×2"
-            tools:visibility="visible"
-            android:fontFeatureSettings="tnum" />
+        android:padding="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingTop="8dp"
             android:paddingBottom="4dp">
 
+            <!-- Product Photo (14dp rounded, 1dp warm latte border) + Warm Latte Icon Fallback -->
             <FrameLayout
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:background="@drawable/bg_menu_icon_tile">
+                android:layout_width="match_parent"
+                android:layout_height="120dp">
 
-                <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_menu_products"
-                    app:tint="@color/primary_forest" />
+                <FrameLayout
+                    android:id="@+id/layoutPhotoFallback"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_menu_tile_latte">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_products"
+                        app:tint="@color/accent_latte_ink" />
+                </FrameLayout>
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivProductPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Foto menu produk"
+                    android:padding="1dp"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Rounded14"
+                    app:strokeColor="@color/stroke_photo_latte"
+                    app:strokeWidth="1dp"
+                    tools:src="@drawable/img_menu_kopi_susu"
+                    tools:visibility="visible" />
             </FrameLayout>
 
             <TextView
                 android:id="@+id/tvProductName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="2"
@@ -68,13 +72,34 @@
                 android:id="@+id/tvProductPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_price_pill_sage"
                 android:fontFamily="@font/plus_jakarta_sans_bold"
                 android:fontFeatureSettings="tnum"
-                android:textColor="@color/primary_forest"
-                android:textSize="15sp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/accent_sage_ink"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 tools:text="Rp 10.000" />
         </LinearLayout>
+
+        <!-- Circular Green Quantity Badge (rendered on top of photo corner) -->
+        <TextView
+            android:id="@+id/tvQtyBadge"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="6dp"
+            android:background="@drawable/bg_circle_forest"
+            android:elevation="4dp"
+            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:textColor="@color/bg_white"
+            android:textSize="11sp"
+            android:visibility="gone"
+            tools:text="×2"
+            tools:visibility="visible" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

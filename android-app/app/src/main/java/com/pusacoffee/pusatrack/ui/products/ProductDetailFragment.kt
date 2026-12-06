@@ -20,6 +20,7 @@ import com.pusacoffee.pusatrack.data.repository.ProductRepository
 import com.pusacoffee.pusatrack.databinding.FragmentProductDetailBinding
 import com.pusacoffee.pusatrack.databinding.ItemRecipeRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.ImageLoader
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.flow.combine
@@ -85,6 +86,12 @@ class ProductDetailFragment : Fragment() {
         val ctx = requireContext()
         binding.tvProductName.text = product.productName
         binding.tvSellingPrice.text = CurrencyFormatter.format(product.sellingPrice)
+        ImageLoader.loadPhoto(
+            imageView = binding.ivProductPhoto,
+            rawPath = product.imagePath,
+            fallbackView = binding.layoutPhotoFallback,
+            enableCrossfade = true
+        )
 
         if (product.isActive) {
             binding.tvStatusChip.text = "Aktif"

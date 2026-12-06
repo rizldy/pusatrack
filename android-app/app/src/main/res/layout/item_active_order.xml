@@ -159,12 +159,12 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Right Tonal Status Icon Tile -->
+            <!-- Right Tonal Status Icon Tile (Pine-Teal delivery accent inside solid white card) -->
             <FrameLayout
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/bg_menu_icon_circle">
+                android:background="@drawable/bg_badge_circle_teal">
 
                 <ImageView
                     android:layout_width="24dp"
@@ -172,7 +172,7 @@
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_nav_orders"
-                    android:tint="@color/primary_forest" />
+                    app:tint="@color/accent_teal_ink" />
             </FrameLayout>
         </LinearLayout>
 

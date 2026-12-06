@@ -11,7 +11,6 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import coil.load
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.Ingredient
@@ -20,6 +19,7 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientFormBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.ImageLoader
 import com.pusacoffee.pusatrack.utils.IntentHelper
 import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.performLightHaptic
@@ -133,13 +133,13 @@ class AddIngredientFragment : Fragment() {
     }
 
     private fun updatePhotoPreview() {
-        val file = selectedPhotoPath?.let { File(it) }?.takeIf { it.exists() }
-        binding.ivPhotoPreview.isVisible = file != null
-        binding.ivPhotoPlaceholder.isVisible = file == null
-        binding.btnRemovePhoto.isVisible = file != null
-        if (file != null) {
-            binding.ivPhotoPreview.load(file) { crossfade(true) }
-        }
+        val hasPhoto = ImageLoader.loadPhoto(
+            imageView = binding.ivPhotoPreview,
+            rawPath = selectedPhotoPath,
+            fallbackView = binding.ivPhotoPlaceholder,
+            enableCrossfade = true
+        )
+        binding.btnRemovePhoto.isVisible = hasPhoto
     }
 
     private fun updateProcurementUi() {
