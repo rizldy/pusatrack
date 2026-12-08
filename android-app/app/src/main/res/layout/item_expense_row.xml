@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card"
     android:layout_width="match_parent"
@@ -30,15 +31,16 @@
 
             <ImageButton
                 android:id="@+id/btnRemoveRow"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Hapus baris"
-                android:padding="7dp"
+                android:padding="13dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_delete"
                 android:visibility="gone"
-                tools:visibility="visible" />
+                tools:visibility="visible"
+                app:tint="@color/tertiary_berry" />
         </LinearLayout>
 
         <Spinner
@@ -56,6 +58,7 @@
             android:layout_height="48dp"
             android:layout_marginTop="10dp"
             android:hint="Nominal (Rp), contoh: 25000"
+            android:imeOptions="actionNext"
             android:inputType="number"
             android:maxLines="1" />
 
@@ -66,6 +69,7 @@
             android:layout_height="48dp"
             android:layout_marginTop="10dp"
             android:hint="Keterangan (opsional), contoh: 2 kantong"
+            android:imeOptions="actionDone"
             android:inputType="textCapSentences"
             android:maxLines="1" />
     </LinearLayout>

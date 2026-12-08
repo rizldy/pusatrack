@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card"
     android:layout_width="match_parent"
@@ -20,29 +21,45 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <!-- Tonal Icon / Photo Thumbnail -->
+            <!-- Rounded Photo (14dp, 1.5dp semantic status border) / Initials Fallback (52dp) -->
             <FrameLayout
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/bg_menu_icon_tile">
+                android:layout_width="52dp"
+                android:layout_height="52dp">
 
-                <TextView
-                    android:id="@+id/tvInitial"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
-                    android:textColor="@color/primary_forest"
-                    android:textSize="16sp"
-                    tools:text="SU" />
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardInitialBadge"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:cardBackgroundColor="@color/accent_latte_bg"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/accent_latte_stroke"
+                    app:strokeWidth="1.5dp">
 
-                <ImageView
+                    <TextView
+                        android:id="@+id/tvInitial"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:textColor="@color/accent_latte_ink_deep"
+                        android:textSize="15sp"
+                        tools:text="SU" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/ivIngredientPhoto"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:contentDescription="Foto bahan baku"
+                    android:padding="1.5dp"
                     android:scaleType="centerCrop"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Rounded14"
+                    app:strokeColor="@color/accent_latte_stroke"
+                    app:strokeWidth="1.5dp"
+                    tools:src="@drawable/img_ing_susu_uht"
+                    tools:visibility="visible" />
             </FrameLayout>
 
             <LinearLayout
@@ -69,7 +86,8 @@
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:textColor="@color/text_ink"
                     android:textSize="13sp"
-                    tools:text="2.140 ml (2 kotak + 300 ml)" />
+                    tools:text="2.140 ml (2 kotak + 300 ml)"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
 
             <!-- Status Chip -->
@@ -96,11 +114,12 @@
                 android:id="@+id/progressStock"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="6dp"
+                android:layout_height="7dp"
                 android:layout_gravity="center_vertical"
                 android:max="100"
                 android:progress="39"
                 android:progressBackgroundTint="@color/outline_divider"
+                android:progressDrawable="@drawable/bg_progress_rounded"
                 android:progressTint="@color/secondary_caramel" />
 
             <!-- Minimum threshold vertical guide at 50% -->
@@ -124,7 +143,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                tools:text="Beli langsung · Rp 18.500/kotak" />
+                tools:text="Beli langsung · Rp 18.500/kotak"
+                android:fontFeatureSettings="tnum" />
 
             <TextView
                 android:id="@+id/tvMinStockLabel"
@@ -133,7 +153,8 @@
                 android:fontFamily="@font/plus_jakarta_sans_semibold"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp"
-                tools:text="min. 3 kotak" />
+                tools:text="min. 3 kotak"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

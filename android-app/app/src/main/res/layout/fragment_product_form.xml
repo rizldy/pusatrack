@@ -4,8 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
-    android:orientation="vertical">
+    android:background="@android:color/transparent"
+    android:orientation="vertical"
+    android:transitionGroup="true">
 
     <!-- Top App Bar -->
     <LinearLayout
@@ -36,9 +37,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:fillViewport="true"
         android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="28dp">
+        android:paddingBottom="40dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -62,7 +64,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_error_outline" />
+                    android:src="@drawable/ic_error_outline"
+                    app:tint="@color/tertiary_berry" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
@@ -73,6 +76,105 @@
                     android:fontFamily="@font/plus_jakarta_sans_medium"
                     android:textColor="@color/tertiary_text"
                     android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Foto Produk (Opsional) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Foto produk (opsional)"
+                android:textAppearance="@style/TextAppearance.PusaTrack.TitleSmall" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="72dp"
+                    android:layout_height="72dp">
+
+                    <FrameLayout
+                        android:id="@+id/ivPhotoPlaceholder"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_menu_tile_latte">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_menu_products"
+                            app:tint="@color/accent_latte_ink" />
+                    </FrameLayout>
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivPhotoPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="Pratinjau foto produk"
+                        android:padding="1dp"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Rounded14"
+                        app:strokeColor="@color/stroke_photo_latte"
+                        app:strokeWidth="1dp" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTakePhoto"
+                            style="@style/Widget.PusaTrack.Button.Secondary"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:minHeight="40dp"
+                            android:paddingHorizontal="8dp"
+                            android:text="Kamera"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickGallery"
+                            style="@style/Widget.PusaTrack.Button.Secondary"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:minHeight="40dp"
+                            android:paddingHorizontal="8dp"
+                            android:text="Galeri"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/btnRemovePhoto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/plus_jakarta_sans_semibold"
+                        android:text="Hapus foto"
+                        android:textColor="@color/tertiary_berry"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Nama Produk -->
@@ -89,6 +191,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: Kopi Susu Gula Aren"
+                android:imeOptions="actionNext"
                 android:inputType="textCapWords"
                 android:maxLines="1" />
 
@@ -107,6 +210,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: 10000"
+                android:imeOptions="actionDone"
                 android:inputType="number"
                 android:maxLines="1" />
 
@@ -240,7 +344,8 @@
                         android:textColor="@color/primary_on_container"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        tools:text="Rp 0" />
+                        tools:text="Rp 0"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -266,17 +371,27 @@
                         android:textColor="@color/primary_on_container"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        tools:text="Rp 10.000 (100,0%)" />
+                        tools:text="Rp 10.000 (100,0%)"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
             </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSubmit"
-                style="@style/Widget.PusaTrack.Button.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="24dp"
-                android:text="Simpan Produk" />
         </LinearLayout>
     </ScrollView>
+
+    <!-- Sticky Solid White Bottom Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_bottom_bar"
+        android:elevation="6dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubmit"
+            style="@style/Widget.PusaTrack.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Simpan Produk" />
+    </LinearLayout>
 </LinearLayout>

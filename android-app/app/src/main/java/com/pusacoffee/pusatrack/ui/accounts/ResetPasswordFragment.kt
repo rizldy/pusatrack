@@ -6,6 +6,7 @@ import android.text.method.PasswordTransformationMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.Toast
@@ -18,6 +19,9 @@ import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentResetPasswordBinding
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 
 class ResetPasswordFragment : Fragment() {
 
@@ -27,6 +31,11 @@ class ResetPasswordFragment : Fragment() {
     private var targetUserId: Int = -1
     private var newVisible = false
     private var confirmVisible = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,14 +78,25 @@ class ResetPasswordFragment : Fragment() {
             applyVisibility(binding.etConfirmPassword, binding.btnToggleConfirmPassword, confirmVisible)
         }
 
-        binding.btnProceedVerify.setOnClickListener {
+        binding.etConfirmPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard()
+                binding.btnProceedVerify.performClick()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.btnProceedVerify.setOnSafeClickListener {
+            hideKeyboard()
             val newPass = binding.etNewPassword.text?.toString().orEmpty()
             val confirmPass = binding.etConfirmPassword.text?.toString().orEmpty()
             val validationError = AccountRepository.validatePasswordPair(newPass, confirmPass)
             if (validationError != null) {
                 binding.tvErrorMessage.text = validationError
                 binding.layoutErrorBanner.isVisible = true
-                return@setOnClickListener
+                return@setOnSafeClickListener
             }
 
             VerifyPasswordDialogFragment()

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card"
     android:layout_width="match_parent"
@@ -16,16 +17,37 @@
         android:padding="16dp">
 
         <FrameLayout
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:background="@drawable/bg_menu_icon_tile">
+            android:layout_width="52dp"
+            android:layout_height="52dp">
 
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_menu_products" />
+            <FrameLayout
+                android:id="@+id/layoutPhotoFallback"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_menu_tile_latte">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_menu_products"
+                    app:tint="@color/accent_latte_ink" />
+            </FrameLayout>
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivProductPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Foto produk"
+                android:padding="1dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Rounded14"
+                app:strokeColor="@color/accent_latte_stroke"
+                app:strokeWidth="1dp"
+                tools:src="@drawable/img_menu_kopi_susu"
+                tools:visibility="visible" />
         </FrameLayout>
 
         <LinearLayout
@@ -53,12 +75,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_status_neutral"
+                    android:background="@drawable/bg_status_out"
                     android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="2dp"
                     android:text="Nonaktif"
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/accent_rose_ink"
                     android:textSize="10sp"
                     android:visibility="gone"
                     tools:visibility="visible" />
@@ -70,7 +92,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                tools:text="HPP Rp 5.676 · Margin 43,2%" />
+                tools:text="HPP Rp 5.676 · Margin 43,2%"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
 
         <TextView
@@ -79,6 +102,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
             android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:fontFeatureSettings="tnum"
             android:textColor="@color/primary_forest"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -88,6 +112,7 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_chevron_right" />
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/icon_secondary" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

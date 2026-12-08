@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/splashRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_splash_forest"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:transitionGroup="true"
+    tools:context=".ui.splash.SplashFragment">
+
+    <!-- Subtle Warm Radial Aura Centered Behind the Brand Seal (~0.12 alpha) -->
+    <View
+        android:id="@+id/viewRadialGlow"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:alpha="0.12"
+        android:background="@drawable/bg_splash_radial_glow"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="@id/cardSplashLogo"
+        app:layout_constraintEnd_toEndOf="@id/cardSplashLogo"
+        app:layout_constraintStart_toStartOf="@id/cardSplashLogo"
+        app:layout_constraintTop_toTopOf="@id/cardSplashLogo" />
+
+    <!-- Expanding Warm Gold Halo Ring Behind Logo (animated 0.92 -> 1.38, alpha 0 -> 0.35 -> 0) -->
+    <View
+        android:id="@+id/viewHaloRing"
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:alpha="0"
+        android:background="@drawable/bg_splash_halo_ring"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="@id/cardSplashLogo"
+        app:layout_constraintEnd_toEndOf="@id/cardSplashLogo"
+        app:layout_constraintStart_toStartOf="@id/cardSplashLogo"
+        app:layout_constraintTop_toTopOf="@id/cardSplashLogo"
+        tools:alpha="0.35" />
+
+    <!-- Circular PUSA Coffee Seal (116dp, 50% circular crop matching LoginFragment) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardSplashLogo"
+        android:layout_width="116dp"
+        android:layout_height="116dp"
+        android:alpha="0"
+        android:outlineAmbientShadowColor="@color/primary_forest_dark"
+        android:outlineSpotShadowColor="@color/primary_forest_dark"
+        app:cardBackgroundColor="@color/primary_forest"
+        app:cardCornerRadius="58dp"
+        app:cardElevation="10dp"
+        app:cardPreventCornerOverlap="false"
+        app:layout_constraintBottom_toTopOf="@id/viewAccentDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.45"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:strokeColor="@color/bg_canvas"
+        app:strokeWidth="2.5dp"
+        tools:alpha="1"
+        tools:targetApi="p">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivSplashLogo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/cd_brand_logo"
+            android:scaleType="centerCrop"
+            android:scaleX="1.23"
+            android:scaleY="1.23"
+            android:src="@drawable/logo_pusa_coffee"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Circle" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Warm Gold Hairline Accent Divider (40dp x 2dp) -->
+    <View
+        android:id="@+id/viewAccentDivider"
+        android:layout_width="40dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="22dp"
+        android:alpha="0"
+        android:background="@drawable/bg_splash_accent_rule"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toTopOf="@id/tvSplashTitle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardSplashLogo"
+        tools:alpha="1" />
+
+    <!-- Brand Wordmark: Pusa Coffee -->
+    <TextView
+        android:id="@+id/tvSplashTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:alpha="0"
+        android:fontFamily="@font/plus_jakarta_sans_bold"
+        android:letterSpacing="0.03"
+        android:text="@string/brand_name"
+        android:textColor="@color/bg_canvas"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/tvSplashSubtitle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/viewAccentDivider"
+        tools:alpha="1" />
+
+    <!-- Brand Subtitle: Inventory & Financial Tracking System -->
+    <TextView
+        android:id="@+id/tvSplashSubtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:alpha="0"
+        android:fontFamily="@font/plus_jakarta_sans_medium"
+        android:gravity="center"
+        android:letterSpacing="0.01"
+        android:paddingHorizontal="32dp"
+        android:text="@string/brand_subtitle"
+        android:textColor="#CCEDEAE0"
+        android:textSize="13.5sp"
+        app:layout_constraintBottom_toTopOf="@id/layoutSplashFooter"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvSplashTitle"
+        tools:alpha="1" />
+
+    <!-- Subtle Bottom Branch Footer (padded dynamically for bottom system bar inset) -->
+    <LinearLayout
+        android:id="@+id/layoutSplashFooter"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:alpha="0"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="28dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:alpha="1">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:letterSpacing="0.14"
+            android:text="@string/app_name"
+            android:textColor="#B8EDEAE0"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:text="@string/splash_footer_branch"
+            android:textColor="#8CEDEAE0"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

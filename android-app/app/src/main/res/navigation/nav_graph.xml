@@ -3,40 +3,124 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/loginFragment">
+    app:startDestination="@id/splashFragment">
 
-    <!-- L01: Login -->
+    <!-- L00: Branded Motion Splash Screen (MaterialFadeThrough) -->
+    <fragment
+        android:id="@+id/splashFragment"
+        android:name="com.pusacoffee.pusatrack.ui.splash.SplashFragment"
+        android:label="Splash"
+        tools:layout="@layout/fragment_splash">
+        <action
+            android:id="@+id/action_splash_to_login"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/splashFragment"
+            app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_splash_to_home"
+            app:destination="@id/homeFragment"
+            app:popUpTo="@id/splashFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- L01: Login (MaterialFadeThrough) -->
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.pusacoffee.pusatrack.ui.login.LoginFragment"
         android:label="Login"
-        tools:layout="@layout/fragment_login" />
+        tools:layout="@layout/fragment_login">
+        <action
+            android:id="@+id/action_login_to_home"
+            app:destination="@id/homeFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
 
-    <!-- 5 Root Bottom Navigation Tabs -->
+    <!-- 5 Root Bottom Navigation Tabs (MaterialFadeThrough) -->
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.pusacoffee.pusatrack.ui.home.HomeFragment"
         android:label="@string/nav_home"
-        tools:layout="@layout/fragment_home" />
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_home_to_login"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_home_to_notifications"
+            app:destination="@id/notificationsFragment" />
+        <action
+            android:id="@+id/action_home_to_finance"
+            app:destination="@id/financeFragment" />
+        <action
+            android:id="@+id/action_home_to_reports"
+            app:destination="@id/reportsFragment" />
+        <action
+            android:id="@+id/action_home_to_expenses"
+            app:destination="@id/expensesFragment" />
+        <action
+            android:id="@+id/action_home_to_products"
+            app:destination="@id/productsFragment" />
+        <action
+            android:id="@+id/action_home_to_stockCheck"
+            app:destination="@id/stockCheckFragment" />
+        <action
+            android:id="@+id/action_home_to_accounts"
+            app:destination="@id/accountsFragment" />
+        <action
+            android:id="@+id/action_home_to_transactionDetail"
+            app:destination="@id/transactionDetailFragment" />
+    </fragment>
 
     <!-- L10: Inventori -->
     <fragment
         android:id="@+id/inventoryFragment"
         android:name="com.pusacoffee.pusatrack.ui.inventory.InventoryFragment"
         android:label="@string/nav_inventory"
-        tools:layout="@layout/fragment_inventory" />
+        tools:layout="@layout/fragment_inventory">
+        <action
+            android:id="@+id/action_inventory_to_detail"
+            app:destination="@id/ingredientDetailFragment" />
+        <action
+            android:id="@+id/action_inventory_to_add"
+            app:destination="@id/addIngredientFragment" />
+        <action
+            android:id="@+id/action_inventory_to_stockCheck"
+            app:destination="@id/stockCheckFragment" />
+        <action
+            android:id="@+id/action_inventory_to_notifications"
+            app:destination="@id/notificationsFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/cashierFragment"
         android:name="com.pusacoffee.pusatrack.ui.cashier.CashierFragment"
         android:label="@string/nav_cashier"
-        tools:layout="@layout/fragment_cashier" />
+        tools:layout="@layout/fragment_cashier">
+        <action
+            android:id="@+id/action_cashier_to_payment"
+            app:destination="@id/paymentFragment" />
+        <action
+            android:id="@+id/action_cashier_to_notifications"
+            app:destination="@id/notificationsFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/ordersFragment"
         android:name="com.pusacoffee.pusatrack.ui.orders.OrdersFragment"
         android:label="@string/nav_orders"
-        tools:layout="@layout/fragment_orders" />
+        tools:layout="@layout/fragment_orders">
+        <action
+            android:id="@+id/action_orders_to_create"
+            app:destination="@id/createOrderFragment" />
+        <action
+            android:id="@+id/action_orders_to_receive"
+            app:destination="@id/receiveOrderFragment" />
+        <action
+            android:id="@+id/action_orders_to_notifications"
+            app:destination="@id/notificationsFragment" />
+    </fragment>
 
     <!-- M7: Purchase Orders & Lead Time (L18-L22) -->
     <fragment
@@ -54,7 +138,11 @@
         android:id="@+id/createOrderFragment"
         android:name="com.pusacoffee.pusatrack.ui.orders.CreateOrderFragment"
         android:label="Buat Pesanan"
-        tools:layout="@layout/fragment_create_order" />
+        tools:layout="@layout/fragment_create_order">
+        <action
+            android:id="@+id/action_createOrder_to_created"
+            app:destination="@id/orderCreatedFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/orderCreatedFragment"
@@ -65,6 +153,9 @@
             android:name="orderId"
             android:defaultValue="-1"
             app:argType="integer" />
+        <action
+            android:id="@+id/action_orderCreated_to_whatsApp"
+            app:destination="@id/whatsAppOrderFragment" />
     </fragment>
 
     <fragment
@@ -82,14 +173,25 @@
         android:id="@+id/historyFragment"
         android:name="com.pusacoffee.pusatrack.ui.history.HistoryFragment"
         android:label="@string/nav_history"
-        tools:layout="@layout/fragment_history" />
+        tools:layout="@layout/fragment_history">
+        <action
+            android:id="@+id/action_history_to_transactionDetail"
+            app:destination="@id/transactionDetailFragment" />
+        <action
+            android:id="@+id/action_history_to_notifications"
+            app:destination="@id/notificationsFragment" />
+    </fragment>
 
     <!-- M3: Cashier Payment & Success (L04, L06) -->
     <fragment
         android:id="@+id/paymentFragment"
         android:name="com.pusacoffee.pusatrack.ui.cashier.PaymentFragment"
         android:label="Pembayaran"
-        tools:layout="@layout/fragment_payment" />
+        tools:layout="@layout/fragment_payment">
+        <action
+            android:id="@+id/action_payment_to_success"
+            app:destination="@id/transactionSuccessFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/transactionSuccessFragment"
@@ -100,6 +202,9 @@
             android:name="saleId"
             android:defaultValue="-1"
             app:argType="integer" />
+        <action
+            android:id="@+id/action_success_to_detail"
+            app:destination="@id/transactionDetailFragment" />
     </fragment>
 
     <!-- M4: Transaction Detail (L08) -->
@@ -124,6 +229,12 @@
             android:name="ingredientId"
             android:defaultValue="-1"
             app:argType="integer" />
+        <action
+            android:id="@+id/action_ingredientDetail_to_addStock"
+            app:destination="@id/addStockFragment" />
+        <action
+            android:id="@+id/action_ingredientDetail_to_edit"
+            app:destination="@id/editIngredientFragment" />
     </fragment>
 
     <fragment
@@ -159,7 +270,14 @@
         android:id="@+id/productsFragment"
         android:name="com.pusacoffee.pusatrack.ui.products.ProductsFragment"
         android:label="@string/menu_products"
-        tools:layout="@layout/fragment_products" />
+        tools:layout="@layout/fragment_products">
+        <action
+            android:id="@+id/action_products_to_detail"
+            app:destination="@id/productDetailFragment" />
+        <action
+            android:id="@+id/action_products_to_add"
+            app:destination="@id/addProductFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/productDetailFragment"
@@ -170,6 +288,9 @@
             android:name="productId"
             android:defaultValue="-1"
             app:argType="integer" />
+        <action
+            android:id="@+id/action_productDetail_to_edit"
+            app:destination="@id/editRecipeFragment" />
     </fragment>
 
     <fragment
@@ -194,14 +315,22 @@
         android:id="@+id/notificationsFragment"
         android:name="com.pusacoffee.pusatrack.ui.notifications.NotificationsFragment"
         android:label="@string/cd_notifications"
-        tools:layout="@layout/fragment_notifications" />
+        tools:layout="@layout/fragment_notifications">
+        <action
+            android:id="@+id/action_notifications_to_ingredientDetail"
+            app:destination="@id/ingredientDetailFragment" />
+    </fragment>
 
     <!-- M9: Rekap Keuangan (L23) -->
     <fragment
         android:id="@+id/financeFragment"
         android:name="com.pusacoffee.pusatrack.ui.finance.FinanceSummaryFragment"
         android:label="@string/menu_finance"
-        tools:layout="@layout/fragment_finance_summary" />
+        tools:layout="@layout/fragment_finance_summary">
+        <action
+            android:id="@+id/action_finance_to_expenses"
+            app:destination="@id/expensesFragment" />
+    </fragment>
 
     <!-- M10: Laporan & Ekspor .xlsx (L26) -->
     <fragment
@@ -229,7 +358,14 @@
         android:id="@+id/accountsFragment"
         android:name="com.pusacoffee.pusatrack.ui.accounts.AccountsFragment"
         android:label="@string/menu_accounts"
-        tools:layout="@layout/fragment_accounts" />
+        tools:layout="@layout/fragment_accounts">
+        <action
+            android:id="@+id/action_accounts_to_detail"
+            app:destination="@id/accountDetailFragment" />
+        <action
+            android:id="@+id/action_accounts_to_add"
+            app:destination="@id/addAccountFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/accountDetailFragment"
@@ -240,6 +376,12 @@
             android:name="userId"
             android:defaultValue="-1"
             app:argType="integer" />
+        <action
+            android:id="@+id/action_accountDetail_to_edit"
+            app:destination="@id/editAccountFragment" />
+        <action
+            android:id="@+id/action_accountDetail_to_resetPassword"
+            app:destination="@id/resetPasswordFragment" />
     </fragment>
 
     <fragment

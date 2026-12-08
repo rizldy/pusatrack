@@ -20,6 +20,11 @@ import com.pusacoffee.pusatrack.databinding.FragmentCreateOrderBinding
 import com.pusacoffee.pusatrack.databinding.ItemCartRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
 
 class CreateOrderFragment : Fragment() {
@@ -29,6 +34,11 @@ class CreateOrderFragment : Fragment() {
 
     private val orderCalendar: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
     private val selectedQuantities = linkedMapOf<Int, Int>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,7 +68,10 @@ class CreateOrderFragment : Fragment() {
         binding.btnPickOrderDateTime.setOnClickListener { pickOrderDateTime() }
         binding.btnAddOrderItem.setOnClickListener { showAddSuppliedIngredientDialog() }
 
-        binding.btnReviewOrder.setOnClickListener { openConfirmDialog() }
+        binding.btnReviewOrder.setOnSafeClickListener {
+            hideKeyboard()
+            openConfirmDialog()
+        }
 
         childFragmentManager.setFragmentResultListener(
             ConfirmOrderDialogFragment.RESULT_KEY,
@@ -66,9 +79,10 @@ class CreateOrderFragment : Fragment() {
         ) { _, bundle ->
             val createdOrderId = bundle.getInt(ConfirmOrderDialogFragment.KEY_ORDER_ID, -1)
             if (createdOrderId != -1) {
-                val navOptions = NavOptions.Builder()
-                    .setPopUpTo(R.id.createOrderFragment, true)
-                    .build()
+                val navOptions = MotionHelper.pushNavOptions(
+                    popUpToId = R.id.createOrderFragment,
+                    inclusive = true
+                )
                 val args = Bundle().apply { putInt("orderId", createdOrderId) }
                 findNavController().navigate(R.id.orderCreatedFragment, args, navOptions)
             }
@@ -163,6 +177,7 @@ class CreateOrderFragment : Fragment() {
             rowBinding.tvQty.text = qty.toString()
 
             rowBinding.btnMinus.setOnClickListener {
+                it.performLightHaptic()
                 val next = qty - 1
                 if (next <= 0) {
                     selectedQuantities.remove(ingredientId)
@@ -172,6 +187,7 @@ class CreateOrderFragment : Fragment() {
                 renderOrderItems()
             }
             rowBinding.btnPlus.setOnClickListener {
+                it.performLightHaptic()
                 selectedQuantities[ingredientId] = qty + 1
                 renderOrderItems()
             }

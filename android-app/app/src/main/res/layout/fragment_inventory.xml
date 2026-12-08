@@ -4,12 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
+    android:transitionGroup="true"
     tools:context=".ui.inventory.InventoryFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@android:color/transparent"
         android:orientation="vertical">
 
         <!-- Header -->
@@ -32,18 +34,19 @@
             <!-- Pemeriksaan Fisik Button -->
             <ImageButton
                 android:id="@+id/btnStockCheck"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginEnd="10dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_circle_white"
                 android:contentDescription="@string/menu_stock_check"
-                android:elevation="6dp"
+                android:elevation="2dp"
                 android:outlineAmbientShadowColor="@color/shadow_card"
                 android:outlineSpotShadowColor="@color/shadow_card"
-                android:padding="10dp"
+                android:padding="12dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_menu_stock_check"
-                tools:targetApi="p" />
+                tools:targetApi="p"
+                app:tint="@color/primary_forest" />
 
             <!-- Notification Button + Unread Badge -->
             <FrameLayout
@@ -59,17 +62,18 @@
                     android:layout_height="44dp"
                     android:layout_gravity="center"
                     android:background="@drawable/bg_circle_white"
-                    android:elevation="6dp"
+                    android:elevation="2dp"
                     android:outlineAmbientShadowColor="@color/shadow_card"
                     android:outlineSpotShadowColor="@color/shadow_card"
                     tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_notifications" />
+                        android:src="@drawable/ic_notifications"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -80,33 +84,35 @@
                     android:layout_marginTop="1dp"
                     android:layout_marginEnd="1dp"
                     android:background="@drawable/bg_badge_count"
-                    android:elevation="8dp"
+                    android:elevation="4dp"
                     android:fontFamily="@font/plus_jakarta_sans_bold"
                     android:gravity="center"
                     android:textColor="@color/bg_white"
                     android:textSize="10sp"
                     android:visibility="gone"
                     tools:text="2"
-                    tools:visibility="visible" />
+                    tools:visibility="visible"
+                    android:fontFeatureSettings="tnum" />
             </FrameLayout>
         </LinearLayout>
 
-        <!-- Search Bar -->
+        <!-- Full-Pill Search Bar -->
         <LinearLayout
             android:id="@+id/containerSearch"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginHorizontal="20dp"
-            android:background="@drawable/bg_input_tonal"
+            android:background="@drawable/bg_search_pill"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="14dp">
+            android:paddingHorizontal="16dp">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_search" />
+                android:src="@drawable/ic_search"
+                app:tint="@color/icon_secondary" />
 
             <EditText
                 android:id="@+id/etSearch"
@@ -221,7 +227,8 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_warning" />
+                android:src="@drawable/ic_warning"
+                app:tint="@color/warning_amber_icon" />
 
             <TextView
                 android:id="@+id/tvLowStockBanner"
@@ -241,16 +248,23 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvIngredients"
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeRefresh"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="96dp"
-                tools:listitem="@layout/item_ingredient" />
+                android:background="@android:color/transparent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvIngredients"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="96dp"
+                    tools:listitem="@layout/item_ingredient" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             <LinearLayout
                 android:id="@+id/layoutEmpty"
@@ -261,6 +275,15 @@
                 android:orientation="vertical"
                 android:padding="32dp"
                 android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="12dp"
+                    android:alpha="0.45"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_nav_inventory"
+                    app:tint="@color/icon_secondary" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -292,7 +315,7 @@
         android:textAllCaps="false"
         android:textColor="@color/bg_white"
         app:backgroundTint="@color/primary_forest"
-        app:cornerRadius="28dp"
+        app:cornerRadius="999dp"
         app:icon="@drawable/ic_add"
         app:iconTint="@color/bg_white" />
 

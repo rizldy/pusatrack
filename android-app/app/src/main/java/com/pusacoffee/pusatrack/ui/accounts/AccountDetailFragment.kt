@@ -7,7 +7,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -19,6 +22,9 @@ import com.pusacoffee.pusatrack.data.model.User
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentAccountDetailBinding
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.launch
 
 class AccountDetailFragment : Fragment() {
@@ -28,6 +34,11 @@ class AccountDetailFragment : Fragment() {
 
     private var targetUserId: Int = -1
     private var currentUser: User? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -44,21 +55,29 @@ class AccountDetailFragment : Fragment() {
         targetUserId = arguments?.getInt("userId", -1) ?: -1
         val actingUserId = SessionManager(requireContext()).getUserId()
 
+        val baseHeaderTop = binding.layoutAccountProfileHeader.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.layoutAccountProfileHeader.updatePadding(top = baseHeaderTop + systemBars.top)
+            insets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
+
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
 
         binding.btnEditAccount.setOnClickListener {
             val args = Bundle().apply { putInt("userId", targetUserId) }
-            findNavController().navigate(R.id.editAccountFragment, args)
+            findNavController().navigatePush(R.id.editAccountFragment, args)
         }
 
         binding.btnResetPassword.setOnClickListener {
             val args = Bundle().apply { putInt("userId", targetUserId) }
-            findNavController().navigate(R.id.resetPasswordFragment, args)
+            findNavController().navigatePush(R.id.resetPasswordFragment, args)
         }
 
-        binding.btnToggleActive.setOnClickListener {
-            val user = currentUser ?: return@setOnClickListener
-            if (user.userId == actingUserId) return@setOnClickListener
+        binding.btnToggleActive.setOnSafeClickListener {
+            val user = currentUser ?: return@setOnSafeClickListener
+            if (user.userId == actingUserId) return@setOnSafeClickListener
 
             if (user.isActive) {
                 DeactivateAccountDialogFragment.newInstance(user.fullName, user.username)

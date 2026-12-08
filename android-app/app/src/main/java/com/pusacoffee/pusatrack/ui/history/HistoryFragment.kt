@@ -22,6 +22,12 @@ import com.pusacoffee.pusatrack.data.repository.ActivityHistoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentHistoryBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupTabTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
@@ -39,6 +45,12 @@ class HistoryFragment : Fragment() {
     private var toMillis: Long? = null
     private var dateLabel: String = "Semua tanggal"
     private var newestFirst: Boolean = true
+    private var refreshJob: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -53,11 +65,12 @@ class HistoryFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         adapter = ActivityHistoryAdapter { saleId ->
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.transactionDetailFragment,
                 bundleOf("saleId" to saleId)
             )
         }
+        binding.rvHistory.setHasFixedSize(true)
         binding.rvHistory.layoutManager = LinearLayoutManager(requireContext())
         binding.rvHistory.adapter = adapter
 
@@ -66,23 +79,26 @@ class HistoryFragment : Fragment() {
     }
 
     private fun setupControls() {
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
+
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
         }
 
         binding.btnFilterDate.setOnClickListener { showDateFilterDialog() }
         binding.btnFilterUser.setOnClickListener { showUserFilterDialog() }
         binding.btnToggleSort.setOnClickListener {
+            it.performLightHaptic()
             newestFirst = !newestFirst
             binding.tvSortOrder.text = if (newestFirst) "Terbaru" else "Terlama"
             applyFilterAndRender()
         }
 
-        binding.chipTypeAll.setOnClickListener { selectType(null) }
-        binding.chipTypeSale.setOnClickListener { selectType(ActivityType.SALE) }
-        binding.chipTypeStock.setOnClickListener { selectType(ActivityType.STOCK) }
-        binding.chipTypeOrder.setOnClickListener { selectType(ActivityType.ORDER) }
-        binding.chipTypeExpense.setOnClickListener { selectType(ActivityType.EXPENSE) }
+        binding.chipTypeAll.setOnClickListener { it.performLightHaptic(); selectType(null) }
+        binding.chipTypeSale.setOnClickListener { it.performLightHaptic(); selectType(ActivityType.SALE) }
+        binding.chipTypeStock.setOnClickListener { it.performLightHaptic(); selectType(ActivityType.STOCK) }
+        binding.chipTypeOrder.setOnClickListener { it.performLightHaptic(); selectType(ActivityType.ORDER) }
+        binding.chipTypeExpense.setOnClickListener { it.performLightHaptic(); selectType(ActivityType.EXPENSE) }
     }
 
     private fun showDateFilterDialog() {
@@ -206,7 +222,7 @@ class HistoryFragment : Fragment() {
             chip.setTextColor(ContextCompat.getColor(ctx, R.color.bg_white))
         } else {
             chip.setBackgroundResource(R.drawable.bg_chip_unselected)
-            chip.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
+            chip.setTextColor(ContextCompat.getColor(ctx, R.color.text_chip_inactive))
         }
     }
 
@@ -242,7 +258,26 @@ class HistoryFragment : Fragment() {
         binding.rvHistory.isVisible = filtered.isNotEmpty()
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                NotificationRepository.refresh()
+                updateTypeChipStyles()
+                applyFilterAndRender()
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

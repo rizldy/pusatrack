@@ -25,7 +25,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Idle)
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
-    fun isAlreadyLoggedIn(): Boolean = authRepository.isLoggedIn()
+    fun getLastUsername(): String? = authRepository.getLastUsername()
+
+    fun consumePendingOpenNotifications(): Boolean =
+        authRepository.consumePendingOpenNotifications()
 
     fun login(username: String, password: String) {
         if (_uiState.value is LoginUiState.Loading) return
@@ -36,6 +39,12 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 is AuthResult.Success -> _uiState.value = LoginUiState.Success(result.user)
                 is AuthResult.Error -> _uiState.value = LoginUiState.Error(result.message)
             }
+        }
+    }
+
+    fun consumeSuccessState() {
+        if (_uiState.value is LoginUiState.Success) {
+            _uiState.value = LoginUiState.Idle
         }
     }
 

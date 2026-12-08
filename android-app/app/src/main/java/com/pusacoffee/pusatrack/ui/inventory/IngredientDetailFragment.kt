@@ -14,15 +14,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import coil.load
 import com.pusacoffee.pusatrack.R
-import java.io.File
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.ProcurementType
 import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientDetailBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.ImageLoader
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -33,6 +34,11 @@ class IngredientDetailFragment : Fragment() {
 
     private var ingredientId: Int = -1
     private val movementAdapter = StockMovementAdapter()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -56,14 +62,14 @@ class IngredientDetailFragment : Fragment() {
         binding.rvMovements.adapter = movementAdapter
 
         binding.btnEditIngredient.setOnClickListener {
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.editIngredientFragment,
                 bundleOf("ingredientId" to ingredientId)
             )
         }
 
         binding.btnAddStock.setOnClickListener {
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.addStockFragment,
                 bundleOf("ingredientId" to ingredientId)
             )
@@ -99,11 +105,13 @@ class IngredientDetailFragment : Fragment() {
 
     private fun bindIngredient(item: Ingredient) {
         val ctx = requireContext()
-        val photoFile = item.imagePath?.let { File(it) }?.takeIf { it.exists() }
-        binding.cardIngredientPhoto.isVisible = photoFile != null
-        if (photoFile != null) {
-            binding.ivIngredientPhoto.load(photoFile) { crossfade(true) }
-        }
+        binding.tvIngredientInitial.text = buildInitials(item.ingredientName)
+        ImageLoader.loadPhoto(
+            imageView = binding.ivIngredientPhoto,
+            rawPath = item.imagePath,
+            fallbackView = binding.cardIngredientPhoto,
+            enableCrossfade = true
+        )
 
         binding.tvTitle.text = item.ingredientName
         binding.tvSubtitle.text =
@@ -124,29 +132,56 @@ class IngredientDetailFragment : Fragment() {
 
         when (item.stockStatus) {
             StockStatus.SAFE -> {
+                val strokeColor = ContextCompat.getColor(ctx, R.color.accent_latte_stroke)
+                binding.cardIngredientPhoto.setCardBackgroundColor(
+                    ContextCompat.getColor(ctx, R.color.accent_latte_bg)
+                )
+                binding.cardIngredientPhoto.strokeColor = strokeColor
+                binding.ivIngredientPhoto.strokeColor = ColorStateList.valueOf(strokeColor)
+                binding.tvIngredientInitial.setTextColor(
+                    ContextCompat.getColor(ctx, R.color.accent_latte_ink_deep)
+                )
                 binding.tvStatusChip.text = StockStatus.SAFE.label
                 binding.tvStatusChip.setBackgroundResource(R.drawable.bg_status_safe)
-                binding.tvStatusChip.setTextColor(ContextCompat.getColor(ctx, R.color.primary_forest))
+                binding.tvStatusChip.setTextColor(ContextCompat.getColor(ctx, R.color.accent_sage_ink))
                 binding.progressStock.progressTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(ctx, R.color.primary_forest)
                 )
             }
 
             StockStatus.LOW -> {
+                val strokeColor = ContextCompat.getColor(ctx, R.color.accent_honey_stroke)
+                binding.cardIngredientPhoto.setCardBackgroundColor(
+                    ContextCompat.getColor(ctx, R.color.accent_honey_bg)
+                )
+                binding.cardIngredientPhoto.strokeColor = strokeColor
+                binding.ivIngredientPhoto.strokeColor = ColorStateList.valueOf(strokeColor)
+                binding.tvIngredientInitial.setTextColor(
+                    ContextCompat.getColor(ctx, R.color.accent_honey_ink)
+                )
                 binding.tvStatusChip.text = StockStatus.LOW.label
                 binding.tvStatusChip.setBackgroundResource(R.drawable.bg_status_low)
-                binding.tvStatusChip.setTextColor(ContextCompat.getColor(ctx, R.color.secondary_text))
+                binding.tvStatusChip.setTextColor(ContextCompat.getColor(ctx, R.color.accent_honey_ink))
                 binding.progressStock.progressTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(ctx, R.color.secondary_caramel)
                 )
             }
 
             StockStatus.OUT -> {
+                val strokeColor = ContextCompat.getColor(ctx, R.color.accent_rose_stroke)
+                binding.cardIngredientPhoto.setCardBackgroundColor(
+                    ContextCompat.getColor(ctx, R.color.accent_rose_bg)
+                )
+                binding.cardIngredientPhoto.strokeColor = strokeColor
+                binding.ivIngredientPhoto.strokeColor = ColorStateList.valueOf(strokeColor)
+                binding.tvIngredientInitial.setTextColor(
+                    ContextCompat.getColor(ctx, R.color.accent_rose_ink)
+                )
                 binding.tvStatusChip.text = StockStatus.OUT.label
                 binding.tvStatusChip.setBackgroundResource(R.drawable.bg_status_out)
-                binding.tvStatusChip.setTextColor(ContextCompat.getColor(ctx, R.color.tertiary_text))
+                binding.tvStatusChip.setTextColor(ContextCompat.getColor(ctx, R.color.accent_rose_ink))
                 binding.progressStock.progressTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(ctx, R.color.tertiary_berry)
+                    ContextCompat.getColor(ctx, R.color.accent_rose_ink)
                 )
             }
         }
@@ -155,6 +190,15 @@ class IngredientDetailFragment : Fragment() {
         val isDirect = item.procurementType == ProcurementType.DIRECT
         binding.btnAddStock.isVisible = isDirect
         binding.bannerSuppliedNote.isVisible = !isDirect
+    }
+
+    private fun buildInitials(name: String): String {
+        val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        return when {
+            words.size >= 2 -> "${words[0][0]}${words[1][0]}".uppercase()
+            words.size == 1 -> words[0].take(2).uppercase()
+            else -> "BH"
+        }
     }
 
     override fun onDestroyView() {

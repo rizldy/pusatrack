@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.databinding.FragmentPlaceholderBinding
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
 open class ModulePlaceholderFragment : Fragment() {
 
@@ -17,6 +18,11 @@ open class ModulePlaceholderFragment : Fragment() {
     protected open val defaultTitle: String = "Modul"
     protected open val defaultModuleCode: String = "PUSATRACK"
     protected open val defaultShowBackButton: Boolean = true
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

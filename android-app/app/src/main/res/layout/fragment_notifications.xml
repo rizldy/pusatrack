@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
+    android:transitionGroup="true"
     tools:context=".ui.notifications.NotificationsFragment">
 
     <!-- Top App Bar -->
@@ -32,7 +34,8 @@
         <TextView
             android:id="@+id/btnMarkAllRead"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
+            android:minHeight="48dp"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="@font/plus_jakarta_sans_semibold"
@@ -77,16 +80,23 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvNotifications"
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="28dp"
-            tools:listitem="@layout/item_notification" />
+            android:background="@android:color/transparent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvNotifications"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="28dp"
+                tools:listitem="@layout/item_notification" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
         <LinearLayout
             android:id="@+id/layoutEmpty"
@@ -97,6 +107,15 @@
             android:orientation="vertical"
             android:padding="32dp"
             android:visibility="gone">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="12dp"
+                android:alpha="0.45"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_notifications"
+                app:tint="@color/icon_secondary" />
 
             <TextView
                 android:layout_width="wrap_content"

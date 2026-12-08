@@ -21,6 +21,9 @@ import com.pusacoffee.pusatrack.databinding.FragmentRecordExpenseBinding
 import com.pusacoffee.pusatrack.databinding.ItemExpenseRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
 
 class RecordExpenseFragment : Fragment() {
@@ -38,6 +41,11 @@ class RecordExpenseFragment : Fragment() {
     )
 
     private val draftRows = mutableListOf(DraftRow())
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -67,7 +75,10 @@ class RecordExpenseFragment : Fragment() {
             draftRows.add(DraftRow())
             renderRows()
         }
-        binding.btnReviewExpense.setOnClickListener { openConfirmDialog() }
+        binding.btnReviewExpense.setOnSafeClickListener {
+            hideKeyboard()
+            openConfirmDialog()
+        }
 
         childFragmentManager.setFragmentResultListener(
             ConfirmExpenseDialogFragment.RESULT_KEY,

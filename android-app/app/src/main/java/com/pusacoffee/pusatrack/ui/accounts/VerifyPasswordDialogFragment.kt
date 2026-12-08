@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.inputmethod.EditorInfo
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
@@ -18,6 +19,9 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.databinding.DialogVerifyPasswordBinding
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 
 class VerifyPasswordDialogFragment : DialogFragment() {
 
@@ -43,6 +47,7 @@ class VerifyPasswordDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        MotionHelper.applyDialogAnimation(dialog)
         dialog?.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = (resources.displayMetrics.widthPixels * 0.92).toInt()
@@ -83,18 +88,29 @@ class VerifyPasswordDialogFragment : DialogFragment() {
 
         binding.btnCancelVerify.setOnClickListener { dismiss() }
 
-        binding.btnConfirmVerify.setOnClickListener {
+        binding.etCurrentPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard()
+                binding.btnConfirmVerify.performClick()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.btnConfirmVerify.setOnSafeClickListener {
+            hideKeyboard()
             val entered = binding.etCurrentPassword.text?.toString().orEmpty()
             if (entered.isEmpty()) {
                 binding.tvVerifyError.text = "Masukkan password akun aktif terlebih dahulu."
                 binding.tvVerifyError.isVisible = true
-                return@setOnClickListener
+                return@setOnSafeClickListener
             }
 
             if (!AccountRepository.verifyCurrentUserPassword(currentUserId, entered)) {
                 binding.tvVerifyError.text = "Password tidak sesuai. Periksa kembali dan coba lagi."
                 binding.tvVerifyError.isVisible = true
-                return@setOnClickListener
+                return@setOnSafeClickListener
             }
 
             val result = Bundle().apply { putString(KEY_PASSWORD, entered) }

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
+    android:transitionGroup="true"
     tools:context=".ui.inventory.StockCheckFragment">
 
     <!-- Top App Bar -->
@@ -49,9 +51,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:fillViewport="true"
         android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="40dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -72,7 +75,8 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_warning" />
+                    android:src="@drawable/ic_warning"
+                    app:tint="@color/warning_amber_icon" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -99,7 +103,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_white"
+        android:background="@drawable/bg_bottom_bar"
         android:elevation="10dp"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"

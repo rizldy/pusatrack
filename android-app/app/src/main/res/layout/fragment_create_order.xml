@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
+    android:transitionGroup="true"
     tools:context=".ui.orders.CreateOrderFragment">
 
     <!-- Top App Bar -->
@@ -48,9 +50,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:fillViewport="true"
         android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="40dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -74,7 +77,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_error_outline" />
+                    android:src="@drawable/ic_error_outline"
+                    app:tint="@color/tertiary_berry" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
@@ -101,6 +105,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Pusat Pusa Coffee"
+                android:imeOptions="actionDone"
                 android:inputType="textCapWords"
                 android:maxLines="1" />
 
@@ -128,7 +133,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_calendar" />
+                    android:src="@drawable/ic_calendar"
+                    app:tint="@color/icon_secondary" />
 
                 <TextView
                     android:id="@+id/tvOrderDateTime"
@@ -218,7 +224,8 @@
                         android:fontFamily="@font/plus_jakarta_sans_medium"
                         android:textColor="@color/primary_on_container"
                         android:textSize="12sp"
-                        tools:text="3 bahan · 26 kemasan" />
+                        tools:text="3 bahan · 26 kemasan"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
 
                 <TextView
@@ -229,7 +236,8 @@
                     android:textColor="@color/primary_on_container"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    tools:text="Rp 1.960.000" />
+                    tools:text="Rp 1.960.000"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
 
             <TextView
@@ -244,7 +252,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_white"
+        android:background="@drawable/bg_bottom_bar"
         android:elevation="10dp"
         android:paddingHorizontal="20dp"
         android:paddingVertical="14dp">

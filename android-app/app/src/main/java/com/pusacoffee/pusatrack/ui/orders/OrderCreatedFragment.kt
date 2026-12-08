@@ -14,11 +14,20 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentOrderCreatedBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.applyPusaFont
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
 class OrderCreatedFragment : Fragment() {
 
     private var _binding: FragmentOrderCreatedBinding? = null
     private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -54,11 +63,13 @@ class OrderCreatedFragment : Fragment() {
                 text = detail.ingredientName
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 14f
+                applyPusaFont(R.font.plus_jakarta_sans_medium)
             }
             val right = TextView(ctx).apply {
                 text = "${detail.quantity} ${detail.purchaseUnit}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.primary_forest))
                 textSize = 14f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(left)
             row.addView(right)
@@ -67,14 +78,15 @@ class OrderCreatedFragment : Fragment() {
 
         binding.btnSendToWhatsApp.setOnClickListener {
             val args = Bundle().apply { putInt("orderId", order.orderId) }
-            findNavController().navigate(R.id.whatsAppOrderFragment, args)
+            findNavController().navigatePush(R.id.whatsAppOrderFragment, args)
         }
 
         binding.btnViewOrders.setOnClickListener {
-            val navOptions = NavOptions.Builder()
-                .setPopUpTo(R.id.ordersFragment, false)
-                .setLaunchSingleTop(true)
-                .build()
+            val navOptions = MotionHelper.fadeNavOptions(
+                popUpToId = R.id.ordersFragment,
+                inclusive = false,
+                launchSingleTop = true
+            )
             findNavController().navigate(R.id.ordersFragment, null, navOptions)
         }
     }

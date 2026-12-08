@@ -17,6 +17,10 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.databinding.FragmentStockCheckBinding
 import com.pusacoffee.pusatrack.databinding.ItemStockCheckBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 
 class StockCheckFragment : Fragment() {
 
@@ -36,6 +40,11 @@ class StockCheckFragment : Fragment() {
     }
 
     private val drafts = mutableListOf<CountDraft>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,7 +78,7 @@ class StockCheckFragment : Fragment() {
 
         renderCards()
 
-        binding.btnAdjustStock.setOnClickListener {
+        binding.btnAdjustStock.setOnSafeClickListener {
             val entries = drafts.map { it.toEntry() }
             val diffCount = entries.count { it.isDiscrepancy }
             if (diffCount == 0) {
@@ -78,7 +87,7 @@ class StockCheckFragment : Fragment() {
                     "Semua bahan sudah sesuai stok sistem. Tidak ada selisih yang perlu disesuaikan.",
                     Toast.LENGTH_SHORT
                 ).show()
-                return@setOnClickListener
+                return@setOnSafeClickListener
             }
             ConfirmStockCheckDialogFragment.pendingEntries = entries
             ConfirmStockCheckDialogFragment().show(
@@ -92,10 +101,11 @@ class StockCheckFragment : Fragment() {
             viewLifecycleOwner
         ) { _, bundle ->
             if (bundle.getBoolean(ConfirmStockCheckDialogFragment.KEY_ADJUSTED, false)) {
-                val navOptions = NavOptions.Builder()
-                    .setPopUpTo(R.id.inventoryFragment, false)
-                    .setLaunchSingleTop(true)
-                    .build()
+                val navOptions = MotionHelper.fadeNavOptions(
+                    popUpToId = R.id.inventoryFragment,
+                    inclusive = false,
+                    launchSingleTop = true
+                )
                 findNavController().navigate(R.id.inventoryFragment, null, navOptions)
             }
         }
@@ -160,11 +170,13 @@ class StockCheckFragment : Fragment() {
 
             rowBinding.btnMinus.setOnClickListener {
                 if (draft.countedWhole > 0) {
+                    it.performLightHaptic()
                     draft.countedWhole--
                     updateCardUi()
                 }
             }
             rowBinding.btnPlus.setOnClickListener {
+                it.performLightHaptic()
                 draft.countedWhole++
                 updateCardUi()
             }

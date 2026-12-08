@@ -25,7 +25,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.PusaTrack.TitleSmall"
-                tools:text="PSN-013 · Pusat Pusa Coffee" />
+                tools:text="PSN-013 · Pusat Pusa Coffee"
+                android:fontFeatureSettings="tnum" />
 
             <TextView
                 android:id="@+id/tvReceivedDate"
@@ -46,6 +47,7 @@
             android:paddingVertical="5dp"
             android:textColor="@color/primary_forest"
             android:textSize="12sp"
-            tools:text="3 hr 4 jam" />
+            tools:text="3 hr 4 jam"
+            android:fontFeatureSettings="tnum" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -3,10 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
     android:paddingHorizontal="20dp"
-    android:paddingTop="16dp">
+    android:paddingTop="16dp"
+    android:transitionGroup="true">
 
     <!-- Top Bar with optional circular white Back Button -->
     <LinearLayout

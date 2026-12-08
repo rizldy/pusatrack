@@ -16,6 +16,11 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.ProductRepository
 import com.pusacoffee.pusatrack.databinding.FragmentProductsBinding
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -25,6 +30,12 @@ class ProductsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var adapter: ProductAdapter
+    private var refreshJob: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,16 +50,18 @@ class ProductsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
         binding.fabAddProduct.setOnClickListener {
-            findNavController().navigate(R.id.addProductFragment)
+            findNavController().navigatePush(R.id.addProductFragment)
         }
 
         adapter = ProductAdapter { product ->
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.productDetailFragment,
                 bundleOf("productId" to product.productId)
             )
         }
+        binding.rvProducts.setHasFixedSize(true)
         binding.rvProducts.layoutManager = LinearLayoutManager(requireContext())
         binding.rvProducts.adapter = adapter
 
@@ -73,7 +86,32 @@ class ProductsFragment : Fragment() {
         }
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                val list = ProductRepository.products.value.map { product ->
+                    ProductListItem(
+                        product = product,
+                        costSummary = ProductRepository.calculateProductCost(product)
+                    )
+                }
+                adapter.submitList(list)
+                binding.tvEmptyProducts.isVisible = list.isEmpty()
+                binding.rvProducts.isVisible = list.isNotEmpty()
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

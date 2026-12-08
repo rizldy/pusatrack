@@ -50,7 +50,8 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 tools:text="-450 ml"
-                tools:textColor="@color/tertiary_berry" />
+                tools:textColor="@color/tertiary_berry"
+                android:fontFeatureSettings="tnum" />
 
             <TextView
                 android:id="@+id/tvStockAfter"
@@ -58,7 +59,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                tools:text="Stok: 2.140 ml" />
+                tools:text="Stok: 2.140 ml"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

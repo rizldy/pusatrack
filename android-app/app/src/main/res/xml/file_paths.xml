@@ -9,4 +9,7 @@
     <files-path
         name="ingredient_photos"
         path="ingredient_photos/" />
+    <files-path
+        name="product_photos"
+        path="product_photos/" />
 </paths>

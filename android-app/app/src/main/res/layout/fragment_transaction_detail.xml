@@ -3,8 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
+    android:transitionGroup="true"
     tools:context=".ui.history.TransactionDetailFragment">
 
     <!-- Top App Bar -->
@@ -33,7 +34,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.PusaTrack.Headline"
-                tools:text="TRX-0015" />
+                tools:text="TRX-0015"
+                android:fontFeatureSettings="tnum" />
 
             <TextView
                 android:id="@+id/tvSaleMeta"
@@ -50,9 +52,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:fillViewport="true"
         android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="32dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -112,7 +115,8 @@
                             android:textColor="@color/primary_forest"
                             android:textSize="18sp"
                             android:textStyle="bold"
-                            tools:text="Rp 30.000" />
+                            tools:text="Rp 30.000"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -200,7 +204,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_bold"
                             android:textColor="@color/primary_forest"
                             android:textSize="14sp"
-                            tools:text="Rp 20.000" />
+                            tools:text="Rp 20.000"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -268,7 +273,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_white"
+        android:background="@drawable/bg_bottom_bar"
         android:elevation="10dp"
         android:paddingHorizontal="20dp"
         android:paddingVertical="14dp">

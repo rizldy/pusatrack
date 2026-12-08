@@ -21,6 +21,9 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentReceiveOrderBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaFont
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
 
 class ReceiveOrderFragment : Fragment() {
@@ -30,6 +33,11 @@ class ReceiveOrderFragment : Fragment() {
 
     private var order: PurchaseOrder? = null
     private val receiveCalendar: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -64,7 +72,7 @@ class ReceiveOrderFragment : Fragment() {
             binding.layoutErrorBanner.isVisible = false
         }
 
-        binding.btnSubmitReceive.setOnClickListener { submitReceipt() }
+        binding.btnSubmitReceive.setOnSafeClickListener { submitReceipt() }
     }
 
     private fun renderReceivedItems(item: PurchaseOrder) {
@@ -80,11 +88,13 @@ class ReceiveOrderFragment : Fragment() {
                 text = "${detail.ingredientName} (${detail.quantity} ${detail.purchaseUnit})"
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans, tabularNumbers = true)
             }
             val addTv = TextView(ctx).apply {
                 text = "+${Ingredient.formatNumber(detail.totalUsageQuantity)} ${detail.usageUnit}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.primary_forest))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(nameTv)
             row.addView(addTv)

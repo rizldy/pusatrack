@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
+    android:transitionGroup="true"
     tools:context=".ui.accounts.AddAccountFragment">
 
     <LinearLayout
@@ -33,8 +35,11 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="28dp">
+        android:paddingBottom="40dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -57,7 +62,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_error_outline" />
+                    android:src="@drawable/ic_error_outline"
+                    app:tint="@color/tertiary_berry" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
@@ -83,6 +89,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: Alim Anugrah"
+                android:imeOptions="actionNext"
                 android:inputType="textPersonName|textCapWords"
                 android:maxLines="1" />
 
@@ -100,6 +107,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: alim_btp"
+                android:imeOptions="actionNext"
                 android:inputType="textNoSuggestions|textVisiblePassword"
                 android:maxLines="1" />
 
@@ -129,6 +137,7 @@
                     android:background="@null"
                     android:fontFamily="@font/plus_jakarta_sans_medium"
                     android:hint="Masukkan password awal"
+                    android:imeOptions="actionNext"
                     android:inputType="textPassword"
                     android:maxLines="1"
                     android:textColor="@color/text_ink"
@@ -137,11 +146,12 @@
 
                 <ImageButton
                     android:id="@+id/btnTogglePassword"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/cd_toggle_password"
-                    android:src="@drawable/ic_visibility_off" />
+                    android:src="@drawable/ic_visibility_off"
+                    app:tint="@color/icon_secondary" />
             </LinearLayout>
 
             <TextView
@@ -170,6 +180,7 @@
                     android:background="@null"
                     android:fontFamily="@font/plus_jakarta_sans_medium"
                     android:hint="Ulangi password"
+                    android:imeOptions="actionDone"
                     android:inputType="textPassword"
                     android:maxLines="1"
                     android:textColor="@color/text_ink"
@@ -178,11 +189,12 @@
 
                 <ImageButton
                     android:id="@+id/btnToggleConfirmPassword"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/cd_toggle_password"
-                    android:src="@drawable/ic_visibility_off" />
+                    android:src="@drawable/ic_visibility_off"
+                    app:tint="@color/icon_secondary" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton

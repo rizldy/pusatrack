@@ -72,27 +72,36 @@ object IntentHelper {
     }
 
     /**
-     * Creates a destination file and FileProvider URI for capturing an ingredient photo via camera.
+     * Creates a destination file and FileProvider URI for capturing an item photo via camera.
      */
-    fun createCameraPhotoTarget(context: Context): Pair<File, Uri> {
-        val dir = File(context.filesDir, "ingredient_photos").apply {
+    fun createCameraPhotoTarget(
+        context: Context,
+        folderName: String = "ingredient_photos",
+        filePrefix: String = "ingredient"
+    ): Pair<File, Uri> {
+        val dir = File(context.filesDir, folderName).apply {
             if (!exists()) mkdirs()
         }
-        val file = File(dir, "ingredient_${System.currentTimeMillis()}.jpg")
+        val file = File(dir, "${filePrefix}_${System.currentTimeMillis()}.jpg")
         val authority = "${context.packageName}.fileprovider"
         val uri = FileProvider.getUriForFile(context, authority, file)
         return file to uri
     }
 
     /**
-     * Copies a gallery image URI into app-internal `filesDir/ingredient_photos/` and returns its absolute path.
+     * Copies a gallery image URI into app-internal `filesDir/<folderName>/` and returns its absolute path.
      */
-    fun copyImageUriToInternalStorage(context: Context, sourceUri: Uri): String? {
+    fun copyImageUriToInternalStorage(
+        context: Context,
+        sourceUri: Uri,
+        folderName: String = "ingredient_photos",
+        filePrefix: String = "ingredient"
+    ): String? {
         return try {
-            val dir = File(context.filesDir, "ingredient_photos").apply {
+            val dir = File(context.filesDir, folderName).apply {
                 if (!exists()) mkdirs()
             }
-            val destFile = File(dir, "ingredient_${System.currentTimeMillis()}.jpg")
+            val destFile = File(dir, "${filePrefix}_${System.currentTimeMillis()}.jpg")
             context.contentResolver.openInputStream(sourceUri)?.use { input ->
                 FileOutputStream(destFile).use { output ->
                     input.copyTo(output)

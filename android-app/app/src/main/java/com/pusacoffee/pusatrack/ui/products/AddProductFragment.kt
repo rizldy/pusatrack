@@ -12,6 +12,8 @@ class AddProductFragment : BaseProductFormFragment() {
 
     override fun initializeFormState() {
         binding.switchActive.isChecked = true
+        selectedPhotoPath = null
+        photoModified = false
         recipeItems.clear()
     }
 
@@ -26,7 +28,8 @@ class AddProductFragment : BaseProductFormFragment() {
                 name = name,
                 sellingPrice = sellingPrice,
                 isActive = isActive,
-                recipes = recipes
+                recipes = recipes,
+                imagePath = selectedPhotoPath
             )
         ) {
             is RepoResult.Success -> findNavController().navigateUp()

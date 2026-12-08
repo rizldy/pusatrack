@@ -1,9 +1,11 @@
 package com.pusacoffee.pusatrack.ui.cashier
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -20,6 +22,11 @@ import com.pusacoffee.pusatrack.databinding.FragmentCashierBinding
 import com.pusacoffee.pusatrack.databinding.ItemCartRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -30,6 +37,11 @@ class CashierFragment : Fragment() {
 
     private val cashierViewModel: CashierViewModel by activityViewModels()
     private lateinit var menuAdapter: CashierProductAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -47,22 +59,26 @@ class CashierFragment : Fragment() {
         binding.tvCashierSubtitle.text = "Kasir: $fullName · ${DateFormatter.formatDate()}"
 
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
         }
 
         menuAdapter = CashierProductAdapter { product ->
+            binding.rvMenuProducts.performLightHaptic()
             cashierViewModel.addItem(product.productId)
         }
         binding.rvMenuProducts.layoutManager = GridLayoutManager(requireContext(), 2)
         binding.rvMenuProducts.adapter = menuAdapter
 
         binding.btnClearCart.setOnClickListener {
+            it.performLightHaptic()
             cashierViewModel.clearCart()
         }
 
-        binding.btnProceedPayment.setOnClickListener {
+        MotionHelper.attachPressScale(binding.btnProceedPayment)
+        binding.btnProceedPayment.setOnSafeClickListener {
             if (cashierViewModel.getTotalItemCount() > 0) {
-                findNavController().navigate(R.id.paymentFragment)
+                it.performLightHaptic()
+                findNavController().navigatePush(R.id.paymentFragment)
             }
         }
 
@@ -103,10 +119,17 @@ class CashierFragment : Fragment() {
         val lines = cashierViewModel.getCartLines()
         val hasItems = lines.isNotEmpty()
 
+        val ctx = requireContext()
         binding.btnClearCart.isVisible = hasItems
         binding.tvEmptyCart.isVisible = !hasItems
         binding.btnProceedPayment.isEnabled = hasItems
-        binding.btnProceedPayment.alpha = if (hasItems) 1.0f else 0.5f
+        binding.btnProceedPayment.alpha = 1.0f
+        binding.btnProceedPayment.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(
+                ctx,
+                if (hasItems) R.color.primary_forest else R.color.btn_disabled_bg
+            )
+        )
 
         binding.containerCartItems.removeAllViews()
         for (line in lines) {
@@ -121,9 +144,11 @@ class CashierFragment : Fragment() {
             rowBinding.tvQty.text = line.quantity.toString()
 
             rowBinding.btnMinus.setOnClickListener {
+                it.performLightHaptic()
                 cashierViewModel.decrementItem(line.product.productId)
             }
             rowBinding.btnPlus.setOnClickListener {
+                it.performLightHaptic()
                 cashierViewModel.addItem(line.product.productId)
             }
             binding.containerCartItems.addView(rowBinding.root)

@@ -79,6 +79,11 @@ class AuthRepository(
 
     fun getCurrentUser(): User? = sessionManager.getUser()
 
+    fun getLastUsername(): String? = sessionManager.getLastUsername()
+
+    fun consumePendingOpenNotifications(): Boolean =
+        sessionManager.consumePendingOpenNotifications()
+
     companion object {
         const val DEFAULT_USE_MOCK = true
         const val GENERIC_LOGIN_ERROR =

@@ -8,18 +8,26 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.databinding.FragmentLoginBinding
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.navigateFade
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.launch
 
 class LoginFragment : Fragment() {
@@ -29,6 +37,11 @@ class LoginFragment : Fragment() {
 
     private val viewModel: LoginViewModel by viewModels()
     private var isPasswordVisible = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -42,50 +55,49 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (viewModel.isAlreadyLoggedIn()) {
-            navigateToHome()
-            return
-        }
-
+        setupEdgeToEdgeInsets()
         setupInputs()
+        prefillLastUsername()
         setupActions()
         observeUiState()
     }
 
-    override fun onResume() {
-        super.onResume()
-        applyStatusBarStyle(isDarkBackground = true)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        applyStatusBarStyle(isDarkBackground = false)
-    }
-
-    private fun applyStatusBarStyle(isDarkBackground: Boolean) {
-        val ctx = context ?: return
-        val window = activity?.window ?: return
-        val bgColor = if (isDarkBackground) {
-            ContextCompat.getColor(ctx, R.color.primary_forest)
-        } else {
-            ContextCompat.getColor(ctx, R.color.bg_white)
+    private fun prefillLastUsername() {
+        if (binding.etUsername.text.isNullOrBlank()) {
+            val lastUsername = viewModel.getLastUsername()
+            if (!lastUsername.isNullOrBlank()) {
+                binding.etUsername.setText(lastUsername)
+                binding.etUsername.setSelection(lastUsername.length)
+            }
         }
-        @Suppress("DEPRECATION")
-        window.statusBarColor = bgColor
-        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
-            !isDarkBackground
+    }
+
+    private fun setupEdgeToEdgeInsets() {
+        val baseHeaderTop = binding.layoutLoginBrandHeader.paddingTop
+        val baseFooterBottom = binding.layoutLoginFooter.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+
+            binding.layoutLoginBrandHeader.updatePadding(top = baseHeaderTop + systemBars.top)
+            binding.layoutLoginFooter.updatePadding(bottom = baseFooterBottom + systemBars.bottom)
+            binding.scrollLogin.updatePadding(bottom = ime.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     private fun setupInputs() {
         binding.etUsername.setOnFocusChangeListener { _, hasFocus ->
             binding.containerUsername.isActivated = hasFocus
-            val tint = if (hasFocus) R.color.primary_forest else R.color.text_muted
+            val tint = if (hasFocus) R.color.primary_forest else R.color.icon_secondary
             binding.ivUsernameIcon.setColorFilter(ContextCompat.getColor(requireContext(), tint))
         }
 
         binding.etPassword.setOnFocusChangeListener { _, hasFocus ->
             binding.containerPassword.isActivated = hasFocus
-            val tint = if (hasFocus) R.color.primary_forest else R.color.text_muted
+            val tint = if (hasFocus) R.color.primary_forest else R.color.icon_secondary
             binding.ivPasswordIcon.setColorFilter(ContextCompat.getColor(requireContext(), tint))
         }
 
@@ -96,8 +108,18 @@ class LoginFragment : Fragment() {
             togglePasswordVisibility()
         }
 
+        binding.etUsername.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_NEXT) {
+                binding.etPassword.requestFocus()
+                true
+            } else {
+                false
+            }
+        }
+
         binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard()
                 attemptLogin()
                 true
             } else {
@@ -123,7 +145,10 @@ class LoginFragment : Fragment() {
     }
 
     private fun setupActions() {
-        binding.btnLogin.setOnClickListener {
+        MotionHelper.attachPressScale(binding.btnLogin)
+        binding.btnLogin.setOnSafeClickListener {
+            it.performLightHaptic()
+            hideKeyboard()
             attemptLogin()
         }
     }
@@ -157,7 +182,8 @@ class LoginFragment : Fragment() {
 
                         is LoginUiState.Success -> {
                             setLoading(false)
-                            navigateToHome()
+                            viewModel.consumeSuccessState()
+                            navigateAfterLogin()
                         }
                     }
                 }
@@ -176,11 +202,19 @@ class LoginFragment : Fragment() {
         )
     }
 
-    private fun navigateToHome() {
-        val navOptions = NavOptions.Builder()
-            .setPopUpTo(R.id.loginFragment, true)
-            .build()
-        findNavController().navigate(R.id.homeFragment, null, navOptions)
+    private fun navigateAfterLogin() {
+        val navController = findNavController()
+        val shouldOpenNotifications = viewModel.consumePendingOpenNotifications()
+
+        navController.navigateFade(
+            destinationId = R.id.homeFragment,
+            popUpToId = R.id.loginFragment,
+            inclusive = true
+        )
+
+        if (shouldOpenNotifications && navController.currentDestination?.id == R.id.homeFragment) {
+            navController.navigatePush(R.id.notificationsFragment)
+        }
     }
 
     override fun onDestroyView() {

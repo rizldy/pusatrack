@@ -11,6 +11,7 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.Product
 import com.pusacoffee.pusatrack.databinding.ItemCashierProductBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.ImageLoader
 
 data class CashierMenuItem(
     val product: Product,
@@ -45,15 +46,25 @@ class CashierProductAdapter(
             binding.tvProductName.text = item.product.productName
             binding.tvProductPrice.text = CurrencyFormatter.format(item.product.sellingPrice)
 
+            ImageLoader.loadPhoto(
+                imageView = binding.ivProductPhoto,
+                rawPath = item.product.imagePath,
+                fallbackView = binding.layoutPhotoFallback
+            )
+
             binding.tvQtyBadge.isVisible = isSelected
             binding.tvQtyBadge.text = "×${item.selectedQty}"
 
+            val density = ctx.resources.displayMetrics.density
             binding.cardProduct.setCardBackgroundColor(
-                ContextCompat.getColor(
-                    ctx,
-                    if (isSelected) R.color.primary_surface_soft else R.color.surface_card
-                )
+                ContextCompat.getColor(ctx, R.color.surface_card)
             )
+            binding.cardProduct.strokeColor = ContextCompat.getColor(
+                ctx,
+                if (isSelected) R.color.primary_forest else R.color.stroke_card
+            )
+            binding.cardProduct.strokeWidth =
+                ((if (isSelected) 1.5f else 1.2f) * density).toInt().coerceAtLeast(1)
 
             binding.cardProduct.setOnClickListener {
                 onProductTap(item.product)

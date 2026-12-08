@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -20,6 +21,12 @@ import com.pusacoffee.pusatrack.databinding.DialogAddRecipeIngredientBinding
 import com.pusacoffee.pusatrack.databinding.FragmentProductFormBinding
 import com.pusacoffee.pusatrack.databinding.ItemRecipeRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.ImageLoader
+import com.pusacoffee.pusatrack.utils.IntentHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
+import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -29,6 +36,40 @@ abstract class BaseProductFormFragment : Fragment() {
     protected val binding get() = _binding!!
 
     protected val recipeItems = mutableListOf<RecipeItem>()
+    protected var selectedPhotoPath: String? = null
+    protected var photoModified: Boolean = false
+    private var pendingCameraFile: File? = null
+
+    private val takePictureLauncher = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        val file = pendingCameraFile
+        if (success && file != null && file.exists()) {
+            selectedPhotoPath = file.absolutePath
+            photoModified = true
+            updatePhotoPreview()
+        }
+    }
+
+    private val pickGalleryLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            val savedPath = IntentHelper.copyImageUriToInternalStorage(
+                context = requireContext(),
+                sourceUri = uri,
+                folderName = "product_photos",
+                filePrefix = "product"
+            )
+            if (savedPath != null) {
+                selectedPhotoPath = savedPath
+                photoModified = true
+                updatePhotoPreview()
+            } else {
+                Toast.makeText(requireContext(), "Gagal memuat foto dari galeri.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     protected abstract val screenTitle: String
     protected abstract val submitButtonLabel: String
@@ -39,6 +80,11 @@ abstract class BaseProductFormFragment : Fragment() {
         isActive: Boolean,
         recipes: List<RecipeItem>
     )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -57,6 +103,25 @@ abstract class BaseProductFormFragment : Fragment() {
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
 
         initializeFormState()
+        updatePhotoPreview()
+
+        binding.btnTakePhoto.setOnClickListener {
+            val (file, uri) = IntentHelper.createCameraPhotoTarget(
+                context = requireContext(),
+                folderName = "product_photos",
+                filePrefix = "product"
+            )
+            pendingCameraFile = file
+            takePictureLauncher.launch(uri)
+        }
+        binding.btnPickGallery.setOnClickListener {
+            pickGalleryLauncher.launch("image/*")
+        }
+        binding.btnRemovePhoto.setOnClickListener {
+            selectedPhotoPath = null
+            photoModified = true
+            updatePhotoPreview()
+        }
 
         binding.etProductName.doAfterTextChanged { binding.layoutErrorBanner.isVisible = false }
         binding.etSellingPrice.doAfterTextChanged {
@@ -66,7 +131,8 @@ abstract class BaseProductFormFragment : Fragment() {
 
         binding.btnAddIngredientRow.setOnClickListener { showAddIngredientDialog() }
 
-        binding.btnSubmit.setOnClickListener {
+        binding.btnSubmit.setOnSafeClickListener {
+            hideKeyboard()
             val name = binding.etProductName.text?.toString().orEmpty()
             val price = binding.etSellingPrice.text?.toString()?.trim()?.toLongOrNull() ?: 0L
             val isActive = binding.switchActive.isChecked
@@ -75,6 +141,16 @@ abstract class BaseProductFormFragment : Fragment() {
 
         renderRecipeRows()
         updateLiveCostPreview()
+    }
+
+    protected fun updatePhotoPreview() {
+        val hasPhoto = ImageLoader.loadPhoto(
+            imageView = binding.ivPhotoPreview,
+            rawPath = selectedPhotoPath,
+            fallbackView = binding.ivPhotoPlaceholder,
+            enableCrossfade = true
+        )
+        binding.btnRemovePhoto.isVisible = hasPhoto
     }
 
     protected fun showError(message: String) {

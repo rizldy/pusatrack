@@ -2,19 +2,19 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Base.Theme.PusaTrack" parent="Theme.Material3.Light.NoActionBar">
-        <!-- Brand & Primary -->
+        <!-- Brand & Primary (v8 Deep Forest Espresso) -->
         <item name="colorPrimary">@color/primary_forest</item>
         <item name="colorOnPrimary">@color/bg_white</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
         <item name="colorOnPrimaryContainer">@color/primary_on_container</item>
 
-        <!-- Secondary -->
+        <!-- Secondary (Warm Caramel) -->
         <item name="colorSecondary">@color/secondary_caramel</item>
         <item name="colorOnSecondary">@color/bg_white</item>
         <item name="colorSecondaryContainer">@color/secondary_container</item>
         <item name="colorOnSecondaryContainer">@color/secondary_text</item>
 
-        <!-- Tertiary / Error -->
+        <!-- Tertiary / Error (Muted Berry) -->
         <item name="colorTertiary">@color/tertiary_berry</item>
         <item name="colorOnTertiary">@color/bg_white</item>
         <item name="colorTertiaryContainer">@color/tertiary_container</item>
@@ -24,9 +24,9 @@
         <item name="colorErrorContainer">@color/tertiary_container</item>
         <item name="colorOnErrorContainer">@color/tertiary_text</item>
 
-        <!-- Surfaces & Backgrounds -->
-        <item name="android:colorBackground">@color/bg_white</item>
-        <item name="android:windowBackground">@color/bg_white</item>
+        <!-- Surfaces & Warm Alabaster Canvas -->
+        <item name="android:colorBackground">@color/bg_canvas</item>
+        <item name="android:windowBackground">@color/bg_canvas</item>
         <item name="colorSurface">@color/surface_card</item>
         <item name="colorOnSurface">@color/text_ink</item>
         <item name="colorSurfaceVariant">@color/surface_tonal</item>
@@ -34,19 +34,44 @@
         <item name="colorOutline">@color/outline_muted</item>
         <item name="colorOutlineVariant">@color/outline_divider</item>
 
-        <!-- System Bars (Light Mode) -->
-        <item name="android:statusBarColor">@color/bg_white</item>
+        <!-- Edge-to-Edge Transparent System Bars (Light Mode) -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/bg_white</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
-        <!-- Default Typography -->
+        <!-- Default Typography (Local Plus Jakarta Sans across all M3 widgets & dialogs) -->
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.PusaTrack.Display</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.PusaTrack.Headline</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.PusaTrack.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.PusaTrack.TitleSmall</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.PusaTrack.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.PusaTrack.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.PusaTrack.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.PusaTrack.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.PusaTrack.LabelSmall</item>
         <item name="android:textColor">@color/text_ink</item>
         <item name="android:textColorHint">@color/text_hint</item>
     </style>
 
     <style name="Theme.PusaTrack" parent="Base.Theme.PusaTrack" />
+
+    <!-- Seamless Cold-Start Splash Theme (Android 12+ & API 24-30, zero white flash) -->
+    <style name="Theme.PusaTrack.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/primary_forest</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_transparent</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
+        <item name="postSplashScreenTheme">@style/Theme.PusaTrack</item>
+        <item name="android:windowBackground">@color/primary_forest</item>
+        <item name="android:statusBarColor">@color/primary_forest</item>
+        <item name="android:navigationBarColor">@color/primary_forest</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
 
 </resources>

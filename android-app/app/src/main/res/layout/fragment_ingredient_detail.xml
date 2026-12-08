@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
+    android:transitionGroup="true"
     tools:context=".ui.inventory.IngredientDetailFragment">
 
     <!-- Top App Bar -->
@@ -52,34 +54,17 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:fillViewport="true"
         android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="32dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Optional Ingredient Photo Card -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardIngredientPhoto"
-                style="@style/Widget.PusaTrack.Card.Large"
-                android:layout_width="match_parent"
-                android:layout_height="170dp"
-                android:layout_marginTop="6dp"
-                android:layout_marginBottom="10dp"
-                android:visibility="gone">
-
-                <ImageView
-                    android:id="@+id/ivIngredientPhoto"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="Foto dokumentasi bahan"
-                    android:scaleType="centerCrop" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Stock Summary Card -->
+            <!-- Stock Summary Card with 56dp Ingredient Thumbnail Header -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.PusaTrack.Card.Large"
                 android:layout_width="match_parent"
@@ -98,45 +83,102 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <TextView
+                        <!-- 56dp x 56dp Rounded Photo (14dp, semantic 1.5dp border) + Initials Fallback -->
+                        <FrameLayout
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:layout_marginEnd="14dp">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:id="@+id/cardIngredientPhoto"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                app:cardBackgroundColor="@color/accent_latte_bg"
+                                app:cardCornerRadius="14dp"
+                                app:cardElevation="0dp"
+                                app:strokeColor="@color/accent_latte_stroke"
+                                app:strokeWidth="1.5dp">
+
+                                <TextView
+                                    android:id="@+id/tvIngredientInitial"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                                    android:textColor="@color/accent_latte_ink_deep"
+                                    android:textSize="17sp"
+                                    tools:text="SU" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/ivIngredientPhoto"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="Foto dokumentasi bahan"
+                                android:padding="1.5dp"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Rounded14"
+                                app:strokeColor="@color/accent_latte_stroke"
+                                app:strokeWidth="1.5dp"
+                                tools:src="@drawable/img_ing_susu_uht"
+                                tools:visibility="visible" />
+                        </FrameLayout>
+
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
-                            android:text="Stok saat ini"
-                            android:textColor="@color/text_muted"
-                            android:textSize="13sp" />
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tvStatusChip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_status_low"
-                            android:fontFamily="@font/plus_jakarta_sans_semibold"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="4dp"
-                            android:textColor="@color/secondary_text"
-                            android:textSize="12sp"
-                            tools:text="Menipis" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                                    android:text="Stok saat ini"
+                                    android:textColor="@color/text_muted"
+                                    android:textSize="13sp" />
+
+                                <TextView
+                                    android:id="@+id/tvStatusChip"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_status_low"
+                                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="4dp"
+                                    android:textColor="@color/accent_honey_ink"
+                                    android:textSize="12sp"
+                                    tools:text="Menipis" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvStockUsage"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textAppearance="@style/TextAppearance.PusaTrack.Display"
+                                tools:text="2.140 ml" />
+
+                            <TextView
+                                android:id="@+id/tvStockPackages"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                                android:fontFeatureSettings="tnum"
+                                android:textColor="@color/text_muted"
+                                android:textSize="13sp"
+                                tools:text="Setara 2 kotak + 300 ml" />
+                        </LinearLayout>
                     </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvStockUsage"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textAppearance="@style/TextAppearance.PusaTrack.Display"
-                        tools:text="2.140 ml" />
-
-                    <TextView
-                        android:id="@+id/tvStockPackages"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/plus_jakarta_sans_semibold"
-                        android:textColor="@color/text_muted"
-                        android:textSize="13sp"
-                        tools:text="Setara 2 kotak + 300 ml" />
 
                     <FrameLayout
                         android:layout_width="match_parent"
@@ -192,7 +234,8 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:textAppearance="@style/TextAppearance.PusaTrack.TitleSmall"
-                                tools:text="Rp 18.500 / kotak" />
+                                tools:text="Rp 18.500 / kotak"
+                                android:fontFeatureSettings="tnum" />
 
                             <TextView
                                 android:id="@+id/tvUnitCost"
@@ -200,7 +243,8 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                                tools:text="Rp 20,11 per ml" />
+                                tools:text="Rp 20,11 per ml"
+                                android:fontFeatureSettings="tnum" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -250,7 +294,8 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_info_outline" />
+                    android:src="@drawable/ic_info_outline"
+                    app:tint="@color/primary_forest" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -309,7 +354,8 @@
                 android:layout_marginTop="10dp"
                 android:nestedScrollingEnabled="false"
                 tools:itemCount="3"
-                tools:listitem="@layout/item_stock_movement" />
+                tools:listitem="@layout/item_stock_movement" 
+                android:clipToPadding="false" />
 
             <TextView
                 android:id="@+id/tvEmptyMovements"
@@ -325,11 +371,16 @@
     </androidx.core.widget.NestedScrollView>
 
     <!-- Bottom Action Bar (Edit + optional Tambah Stok for DIRECT only) -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/outline_divider" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_white"
-        android:elevation="10dp"
+        android:background="@drawable/bg_bottom_bar"
+        android:elevation="6dp"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
         android:paddingVertical="14dp">

@@ -1,23 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/swipeRefresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
-    android:clipToPadding="false"
-    android:overScrollMode="never"
-    android:paddingBottom="28dp"
+    android:background="@android:color/transparent"
+    android:transitionGroup="true"
     tools:context=".ui.home.HomeFragment">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:paddingBottom="52dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
         android:paddingTop="18dp">
 
-        <!-- Header: Greeting + Full Name + Notification Bell with Badge -->
+        <!-- Header: Greeting + Full Name + Notification Bell + Profile Avatar Shortcut -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -28,7 +38,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingEnd="8dp">
 
                 <TextView
                     android:id="@+id/tvGreeting"
@@ -64,17 +75,18 @@
                     android:layout_height="44dp"
                     android:layout_gravity="center"
                     android:background="@drawable/bg_circle_white"
-                    android:elevation="6dp"
+                    android:elevation="2dp"
                     android:outlineAmbientShadowColor="@color/shadow_card"
                     android:outlineSpotShadowColor="@color/shadow_card"
                     tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_notifications" />
+                        android:src="@drawable/ic_notifications"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -85,27 +97,57 @@
                     android:layout_marginTop="1dp"
                     android:layout_marginEnd="1dp"
                     android:background="@drawable/bg_badge_count"
-                    android:elevation="8dp"
+                    android:elevation="4dp"
                     android:fontFamily="@font/plus_jakarta_sans_bold"
                     android:gravity="center"
                     android:text="2"
                     android:textColor="@color/bg_white"
                     android:textSize="10sp"
-                    tools:ignore="HardcodedText" />
+                    tools:ignore="HardcodedText"
+                    android:fontFeatureSettings="tnum" />
+            </FrameLayout>
+
+            <!-- Circular Initials Avatar Shortcut -> Manajemen Akun (L33) -->
+            <FrameLayout
+                android:id="@+id/btnProfileAvatar"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:clickable="true"
+                android:contentDescription="@string/menu_accounts"
+                android:focusable="true">
+
+                <FrameLayout
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_circle_avatar_tonal"
+                    android:elevation="1dp">
+
+                    <TextView
+                        android:id="@+id/tvProfileInitials"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:textColor="@color/primary_forest"
+                        android:textSize="14sp"
+                        tools:text="NR" />
+                </FrameLayout>
             </FrameLayout>
         </LinearLayout>
 
-        <!-- Hero Card: Ringkasan Hari Ini (Forest Green #17402F) -->
+        <!-- Hero Card: Ringkasan Hari Ini (Forest Gradient #153D2C -> #1E4E3A) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:background="@drawable/bg_hero_card"
-            android:elevation="8dp"
+            android:elevation="6dp"
             android:orientation="vertical"
             android:outlineAmbientShadowColor="@color/shadow_primary"
             android:outlineSpotShadowColor="@color/shadow_primary"
-            android:padding="20dp"
+            android:padding="22dp"
             tools:targetApi="p">
 
             <LinearLayout
@@ -128,9 +170,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_hero_chip"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
                     android:textColor="@color/bg_white"
                     android:textSize="11sp"
                     tools:text="Rab, 18 Nov 2026" />
@@ -140,10 +182,12 @@
                 android:id="@+id/tvTodaySales"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:fontFeatureSettings="tnum"
+                android:letterSpacing="-0.02"
                 android:textColor="@color/bg_white"
-                android:textSize="30sp"
+                android:textSize="31sp"
                 android:textStyle="bold"
                 tools:text="Rp 360.000" />
 
@@ -153,6 +197,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:fontFamily="@font/plus_jakarta_sans_medium"
+                android:fontFeatureSettings="tnum"
                 android:textColor="@color/primary_forest_soft_text"
                 android:textSize="12sp"
                 tools:text="18 transaksi · Tunai Rp 210.000 · QRIS Rp 150.000" />
@@ -161,12 +206,12 @@
                 android:id="@+id/btnOpenCashier"
                 style="@style/Widget.PusaTrack.Button.White"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="20dp"
                 android:text="@string/home_hero_button_cashier" />
         </LinearLayout>
 
-        <!-- Low Stock Warning Banner (#FCF1DE) -->
+        <!-- Low Stock Warning Banner (Warm Caramel #FDF4E3) -->
         <LinearLayout
             android:id="@+id/bannerLowStock"
             android:layout_width="match_parent"
@@ -176,13 +221,14 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="14dp"
-            android:paddingVertical="12dp">
+            android:paddingVertical="13dp">
 
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_warning" />
+                android:src="@drawable/ic_warning"
+                app:tint="@color/warning_amber_icon" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -223,10 +269,10 @@
                 android:textColor="@color/bg_white"
                 android:textSize="12sp"
                 app:backgroundTint="@color/secondary_caramel"
-                app:cornerRadius="20dp" />
+                app:cornerRadius="999dp" />
         </LinearLayout>
 
-        <!-- 2x2 Summary Tiles Grid -->
+        <!-- 2x2 Summary Tiles Grid (v8 White Cards + 1dp Warm Stroke + Mini Tonal Icons) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -251,22 +297,48 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
-                        android:text="@string/home_tile_expense_label"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_badge_circle_terracotta">
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_menu_expense"
+                                app:tint="@color/accent_terracotta_ink" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:maxLines="1"
+                            android:text="@string/home_tile_expense_label"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvExpenseTodayValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="10dp"
                         android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/text_ink"
                         android:textSize="17sp"
                         android:textStyle="bold"
@@ -277,8 +349,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                        tools:text="2 catatan · Tunai" />
+                        tools:text="2 catatan · Tunai"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -297,22 +372,48 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
-                        android:text="@string/home_tile_last_trx_label"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_badge_circle_sage">
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_nav_history"
+                                app:tint="@color/accent_sage_ink" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:maxLines="1"
+                            android:text="@string/home_tile_last_trx_label"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvLastTrxCode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="10dp"
                         android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/primary_forest"
                         android:textSize="17sp"
                         android:textStyle="bold"
@@ -323,6 +424,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:fontFeatureSettings="tnum"
+                        android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
                         tools:text="09:38 · Rp 30.000" />
                 </LinearLayout>
@@ -353,23 +457,49 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
-                        android:text="@string/home_tile_low_stock_label"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_badge_circle_honey">
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_nav_inventory"
+                                app:tint="@color/accent_honey_ink" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:maxLines="1"
+                            android:text="@string/home_tile_low_stock_label"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvLowStockCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="10dp"
                         android:fontFamily="@font/plus_jakarta_sans_bold"
-                        android:textColor="@color/secondary_text"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/accent_honey_ink"
                         android:textSize="17sp"
                         android:textStyle="bold"
                         tools:text="2 bahan" />
@@ -401,22 +531,48 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
-                        android:text="@string/home_tile_active_order_label"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_badge_circle_teal">
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_nav_orders"
+                                app:tint="@color/accent_teal_ink" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:maxLines="1"
+                            android:text="@string/home_tile_active_order_label"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvActiveOrderCode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="10dp"
                         android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/text_ink"
                         android:textSize="17sp"
                         android:textStyle="bold"
@@ -430,16 +586,17 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-                        tools:text="2 hari · Perjalanan" />
+                        tools:text="2 hari · Perjalanan"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- Section: Menu Lainnya -->
+        <!-- Section: Menu Lainnya (v8 Circular Warm Tonal Quick-Menu Icons 56dp) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="26dp"
             android:text="@string/home_other_menu_title"
             android:textAppearance="@style/TextAppearance.PusaTrack.TitleMedium" />
 
@@ -449,6 +606,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:baselineAligned="false"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -457,30 +616,37 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_menu_icon_tile">
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_menu_circle_sage"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="23dp"
+                        android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_finance" />
+                        android:src="@drawable/ic_menu_finance"
+                        app:tint="@color/accent_sage_ink" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:layout_marginTop="7dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_finance"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -490,30 +656,37 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_menu_icon_tile">
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_menu_circle_teal"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="23dp"
+                        android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_report" />
+                        android:src="@drawable/ic_menu_report"
+                        app:tint="@color/accent_teal_ink" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:layout_marginTop="7dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_reports"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -523,30 +696,37 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_menu_icon_tile">
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_menu_circle_terracotta"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="23dp"
+                        android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_expense" />
+                        android:src="@drawable/ic_menu_expense"
+                        app:tint="@color/accent_terracotta_ink" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:layout_marginTop="7dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_expenses"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -556,30 +736,37 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_menu_icon_tile">
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_menu_circle_latte"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="23dp"
+                        android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_products" />
+                        android:src="@drawable/ic_menu_products"
+                        app:tint="@color/accent_latte_ink" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:layout_marginTop="7dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_products"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -590,6 +777,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:baselineAligned="false"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -598,30 +787,37 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_menu_icon_tile">
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_menu_circle_honey"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="23dp"
+                        android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_stock_check" />
+                        android:src="@drawable/ic_menu_stock_check"
+                        app:tint="@color/accent_honey_ink" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:layout_marginTop="7dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_stock_check"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -631,30 +827,37 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_menu_icon_tile">
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_menu_circle_account"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="23dp"
+                        android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_account" />
+                        android:src="@drawable/ic_menu_account"
+                        app:tint="@color/accent_account_ink" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:layout_marginTop="7dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_accounts"
-                    android:textColor="@color/text_ink"
+                    android:textColor="@color/menu_label_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -664,30 +867,37 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:focusable="true"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_menu_icon_tile_danger">
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_menu_icon_circle_danger"
+                    android:elevation="2dp"
+                    android:outlineAmbientShadowColor="@color/shadow_card_tint"
+                    android:outlineSpotShadowColor="@color/shadow_card_tint"
+                    tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="23dp"
+                        android:layout_height="23dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_menu_logout" />
+                        android:src="@drawable/ic_menu_logout"
+                        app:tint="@color/accent_rose_ink" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:layout_marginTop="7dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
                     android:text="@string/menu_logout"
-                    android:textColor="@color/tertiary_text"
+                    android:textColor="@color/accent_rose_ink"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -698,4 +908,5 @@
         </LinearLayout>
 
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

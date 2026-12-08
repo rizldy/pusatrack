@@ -24,6 +24,10 @@ import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.DialogConfirmSaleBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.applyPusaFont
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 
 class ConfirmSaleDialogFragment : DialogFragment() {
 
@@ -49,6 +53,7 @@ class ConfirmSaleDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        MotionHelper.applyDialogAnimation(dialog)
         dialog?.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = (resources.displayMetrics.widthPixels * 0.92).toInt()
@@ -76,11 +81,13 @@ class ConfirmSaleDialogFragment : DialogFragment() {
                 text = "${line.product.productName} ×${line.quantity}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans, tabularNumbers = true)
             }
             val right = TextView(ctx).apply {
                 text = CurrencyFormatter.format(line.subtotal)
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(left)
             row.addView(right)
@@ -100,7 +107,8 @@ class ConfirmSaleDialogFragment : DialogFragment() {
 
         binding.btnBackToCheck.setOnClickListener { dismiss() }
 
-        binding.btnConfirmSale.setOnClickListener {
+        binding.btnConfirmSale.setOnSafeClickListener {
+            it.performLightHaptic()
             confirmAtomicSale()
         }
     }

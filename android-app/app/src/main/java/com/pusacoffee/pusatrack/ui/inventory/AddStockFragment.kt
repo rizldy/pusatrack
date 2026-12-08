@@ -16,6 +16,9 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentAddStockBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Calendar
@@ -27,6 +30,11 @@ class AddStockFragment : Fragment() {
 
     private var ingredient: Ingredient? = null
     private val selectedCalendar: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,7 +77,10 @@ class AddStockFragment : Fragment() {
             updateLivePreview()
         }
 
-        binding.btnSaveStock.setOnClickListener { saveStock() }
+        binding.btnSaveStock.setOnSafeClickListener {
+            hideKeyboard()
+            saveStock()
+        }
     }
 
     private fun openDateTimePicker() {

@@ -36,6 +36,7 @@
         android:layout_height="50dp"
         android:layout_marginTop="8dp"
         android:hint="Contoh: 18"
+        android:imeOptions="actionDone"
         android:inputType="number"
         android:maxLines="1" />
 </LinearLayout>

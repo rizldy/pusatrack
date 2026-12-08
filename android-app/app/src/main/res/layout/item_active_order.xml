@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card.Large"
     android:layout_width="match_parent"
@@ -30,7 +31,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.PusaTrack.TitleMedium"
-                    tools:text="PSN-014" />
+                    tools:text="PSN-014"
+                    android:fontFeatureSettings="tnum" />
 
                 <TextView
                     android:id="@+id/tvSupplier"
@@ -84,7 +86,8 @@
                             android:layout_height="12dp"
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/ic_check_small" />
+                            android:src="@drawable/ic_check_small"
+                            app:tint="@color/bg_white" />
                     </FrameLayout>
 
                     <TextView
@@ -104,7 +107,7 @@
                     android:layout_marginStart="9dp"
                     android:background="@color/primary_container" />
 
-                <!-- Step 2: Dalam perjalanan (Caramel dot) -->
+                <!-- Step 2: Dalam perjalanan (Caramel halo dot) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -112,9 +115,9 @@
                     android:orientation="horizontal">
 
                     <View
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:layout_marginHorizontal="3dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginHorizontal="1dp"
                         android:background="@drawable/bg_dot_caramel" />
 
                     <TextView
@@ -156,12 +159,12 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Right Tonal Status Icon Tile -->
+            <!-- Right Tonal Status Icon Tile (Pine-Teal delivery accent inside solid white card) -->
             <FrameLayout
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/bg_menu_icon_tile">
+                android:background="@drawable/bg_badge_circle_teal">
 
                 <ImageView
                     android:layout_width="24dp"
@@ -169,7 +172,7 @@
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_nav_orders"
-                    android:tint="@color/primary_forest" />
+                    app:tint="@color/accent_teal_ink" />
             </FrameLayout>
         </LinearLayout>
 

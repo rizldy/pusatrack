@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
-    android:orientation="vertical">
+    android:background="@android:color/transparent"
+    android:orientation="vertical"
+    android:transitionGroup="true">
 
     <!-- Top App Bar -->
     <LinearLayout
@@ -35,9 +37,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
+        android:fillViewport="true"
         android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="28dp">
+        android:paddingBottom="40dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -61,7 +64,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_error_outline" />
+                    android:src="@drawable/ic_error_outline"
+                    app:tint="@color/tertiary_berry" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
@@ -103,7 +107,8 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_lock" />
+                        android:src="@drawable/ic_lock"
+                        app:tint="@color/icon_secondary" />
 
                     <TextView
                         android:id="@+id/tvLockedStockValue"
@@ -114,7 +119,8 @@
                         android:fontFamily="@font/plus_jakarta_sans_semibold"
                         android:textColor="@color/text_muted"
                         android:textSize="14sp"
-                        tools:text="2.140 ml (2 kotak + 300 ml)" />
+                        tools:text="2.140 ml (2 kotak + 300 ml)"
+                        android:fontFeatureSettings="tnum" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -131,7 +137,8 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_info_outline" />
+                        android:src="@drawable/ic_info_outline"
+                        app:tint="@color/primary_forest" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -163,15 +170,7 @@
                 <FrameLayout
                     android:layout_width="68dp"
                     android:layout_height="68dp"
-                    android:background="@drawable/bg_menu_icon_tile">
-
-                    <ImageView
-                        android:id="@+id/ivPhotoPreview"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="Pratinjau foto bahan"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone" />
+                    android:background="@drawable/bg_photo_picker">
 
                     <ImageView
                         android:id="@+id/ivPhotoPlaceholder"
@@ -179,7 +178,20 @@
                         android:layout_height="28dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_nav_inventory" />
+                        android:src="@drawable/ic_nav_inventory"
+                        app:tint="@color/icon_secondary" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivPhotoPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="Pratinjau foto bahan"
+                        android:padding="1.5dp"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.PusaTrack.Rounded14"
+                        app:strokeColor="@color/accent_latte_stroke"
+                        app:strokeWidth="1.5dp" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -248,6 +260,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: Sirup Gula Aren"
+                android:imeOptions="actionNext"
                 android:inputType="textCapWords"
                 android:maxLines="1" />
 
@@ -279,6 +292,7 @@
                         android:layout_height="52dp"
                         android:layout_marginTop="8dp"
                         android:hint="kotak / pak"
+                        android:imeOptions="actionNext"
                         android:inputType="text"
                         android:maxLines="1" />
                 </LinearLayout>
@@ -303,6 +317,7 @@
                         android:layout_height="52dp"
                         android:layout_marginTop="8dp"
                         android:hint="ml / g / pcs"
+                        android:imeOptions="actionNext"
                         android:inputType="text"
                         android:maxLines="1" />
                 </LinearLayout>
@@ -323,6 +338,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: 920"
+                android:imeOptions="actionNext"
                 android:inputType="number"
                 android:maxLines="1" />
 
@@ -347,6 +363,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="8dp"
                     android:hint="Contoh: 5"
+                    android:imeOptions="actionNext"
                     android:inputType="number"
                     android:maxLines="1" />
             </LinearLayout>
@@ -366,6 +383,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: 18500"
+                android:imeOptions="actionNext"
                 android:inputType="number"
                 android:maxLines="1" />
 
@@ -384,6 +402,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="Contoh: 3"
+                android:imeOptions="actionDone"
                 android:inputType="number"
                 android:maxLines="1" />
 
@@ -395,7 +414,8 @@
                 android:fontFamily="@font/plus_jakarta_sans_semibold"
                 android:textColor="@color/primary_forest"
                 android:textSize="12sp"
-                tools:text="= 2.760 ml" />
+                tools:text="= 2.760 ml"
+                android:fontFeatureSettings="tnum" />
 
             <!-- Cara pengadaan Segmented Control -->
             <TextView
@@ -478,7 +498,8 @@
                     android:fontFamily="@font/plus_jakarta_sans_medium"
                     android:textColor="@color/primary_on_container"
                     android:textSize="12sp"
-                    tools:text="Harga satuan pakai: Rp 20,11 per ml" />
+                    tools:text="Harga satuan pakai: Rp 20,11 per ml"
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
 
             <!-- Opening Stock Info Banner (L13 only) -->
@@ -497,7 +518,8 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_info_outline" />
+                    android:src="@drawable/ic_info_outline"
+                    app:tint="@color/primary_forest" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -509,14 +531,23 @@
                     android:textColor="@color/primary_on_container"
                     android:textSize="12sp" />
             </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSubmit"
-                style="@style/Widget.PusaTrack.Button.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="24dp"
-                android:text="Simpan" />
         </LinearLayout>
     </ScrollView>
+
+    <!-- Sticky Solid White Bottom Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_bottom_bar"
+        android:elevation="6dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubmit"
+            style="@style/Widget.PusaTrack.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Simpan" />
+    </LinearLayout>
 </LinearLayout>

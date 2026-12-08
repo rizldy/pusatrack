@@ -22,7 +22,10 @@ import com.pusacoffee.pusatrack.data.repository.ExpenseRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.DialogConfirmExpenseBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.applyPusaFont
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import java.util.Date
 
 class ConfirmExpenseDialogFragment : DialogFragment() {
@@ -51,6 +54,7 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        MotionHelper.applyDialogAnimation(dialog)
         dialog?.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = (resources.displayMetrics.widthPixels * 0.92).toInt()
@@ -104,11 +108,13 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
                 text = label
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans)
             }
             val right = TextView(ctx).apply {
                 text = CurrencyFormatter.format(item.amount)
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 13f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(left)
             row.addView(right)
@@ -118,7 +124,7 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
         binding.tvConfirmTotal.text = CurrencyFormatter.format(items.sumOf { it.amount })
 
         binding.btnBackCheck.setOnClickListener { dismiss() }
-        binding.btnConfirmSaveExpense.setOnClickListener { saveExpenses() }
+        binding.btnConfirmSaveExpense.setOnSafeClickListener { saveExpenses() }
     }
 
     private fun saveExpenses() {

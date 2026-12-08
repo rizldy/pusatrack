@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.PusaTrack.Card.Large"
     android:layout_width="match_parent"
@@ -46,7 +47,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textAppearance="@style/TextAppearance.PusaTrack.BodySmall"
-            tools:text="Stok sistem: 2 kotak + 300 ml (2.140 ml)" />
+            tools:text="Stok sistem: 2 kotak + 300 ml (2.140 ml)"
+            android:fontFeatureSettings="tnum" />
 
         <!-- Stepper Row -->
         <LinearLayout
@@ -66,19 +68,21 @@
 
             <ImageButton
                 android:id="@+id/btnMinus"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_menu_icon_tile"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_stepper_minus"
                 android:contentDescription="Kurangi kemasan"
-                android:padding="10dp"
+                android:padding="13dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_remove" />
+                android:src="@drawable/ic_remove"
+                app:tint="@color/primary_forest" />
 
             <TextView
                 android:id="@+id/tvCountedPackages"
                 android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/plus_jakarta_sans_bold"
+                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:textColor="@color/text_ink"
                 android:textSize="16sp"
@@ -86,13 +90,14 @@
 
             <ImageButton
                 android:id="@+id/btnPlus"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_circle_forest"
                 android:contentDescription="Tambah kemasan"
-                android:padding="10dp"
+                android:padding="13dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_add" />
+                android:src="@drawable/ic_add"
+                app:tint="@color/bg_white" />
         </LinearLayout>
 
         <!-- Open Package Switch -->

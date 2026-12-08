@@ -11,6 +11,8 @@ import android.view.Window
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import com.pusacoffee.pusatrack.databinding.DialogDeactivateAccountBinding
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 
 class DeactivateAccountDialogFragment : DialogFragment() {
 
@@ -34,6 +36,7 @@ class DeactivateAccountDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        MotionHelper.applyDialogAnimation(dialog)
         dialog?.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             val width = (resources.displayMetrics.widthPixels * 0.92).toInt()
@@ -49,7 +52,7 @@ class DeactivateAccountDialogFragment : DialogFragment() {
         binding.tvTargetUser.text = "$fullName (@$username)"
 
         binding.btnCancelDeactivate.setOnClickListener { dismiss() }
-        binding.btnProceedDeactivate.setOnClickListener {
+        binding.btnProceedDeactivate.setOnSafeClickListener {
             val bundle = Bundle().apply { putBoolean(KEY_PROCEED, true) }
             setFragmentResult(RESULT_KEY, bundle)
             dismiss()

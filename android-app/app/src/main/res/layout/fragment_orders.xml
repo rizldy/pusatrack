@@ -4,12 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_white"
+    android:background="@android:color/transparent"
+    android:transitionGroup="true"
     tools:context=".ui.orders.OrdersFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@android:color/transparent"
         android:orientation="vertical">
 
         <!-- Header -->
@@ -42,17 +44,18 @@
                     android:layout_height="44dp"
                     android:layout_gravity="center"
                     android:background="@drawable/bg_circle_white"
-                    android:elevation="6dp"
+                    android:elevation="2dp"
                     android:outlineAmbientShadowColor="@color/shadow_card"
                     android:outlineSpotShadowColor="@color/shadow_card"
                     tools:targetApi="p">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_notifications" />
+                        android:src="@drawable/ic_notifications"
+                        app:tint="@color/primary_forest" />
                 </FrameLayout>
 
                 <TextView
@@ -63,25 +66,33 @@
                     android:layout_marginTop="1dp"
                     android:layout_marginEnd="1dp"
                     android:background="@drawable/bg_badge_count"
-                    android:elevation="8dp"
+                    android:elevation="4dp"
                     android:fontFamily="@font/plus_jakarta_sans_bold"
                     android:gravity="center"
                     android:textColor="@color/bg_white"
                     android:textSize="10sp"
                     android:visibility="gone"
                     tools:text="2"
-                    tools:visibility="visible" />
+                    tools:visibility="visible"
+                    android:fontFeatureSettings="tnum" />
             </FrameLayout>
         </LinearLayout>
 
-        <androidx.core.widget.NestedScrollView
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefresh"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="96dp">
+            android:background="@android:color/transparent">
+
+            <androidx.core.widget.NestedScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingHorizontal="20dp"
+                android:paddingBottom="96dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -94,7 +105,7 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_hero_card"
                     android:baselineAligned="false"
-                    android:elevation="8dp"
+                    android:elevation="6dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:outlineAmbientShadowColor="@color/shadow_primary"
@@ -125,7 +136,8 @@
                             android:textColor="@color/bg_white"
                             android:textSize="22sp"
                             android:textStyle="bold"
-                            tools:text="2 hari 4 jam" />
+                            tools:text="2 hari 4 jam"
+                            android:fontFeatureSettings="tnum" />
 
                         <TextView
                             android:id="@+id/tvCompletedCount"
@@ -135,7 +147,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_medium"
                             android:textColor="@color/primary_forest_soft_text"
                             android:textSize="11sp"
-                            tools:text="dari 6 pesanan diterima" />
+                            tools:text="dari 6 pesanan diterima"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
 
                     <View
@@ -165,7 +178,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_bold"
                             android:textColor="@color/bg_white"
                             android:textSize="14sp"
-                            tools:text="1 hr 6 jam" />
+                            tools:text="1 hr 6 jam"
+                            android:fontFeatureSettings="tnum" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -183,7 +197,8 @@
                             android:fontFamily="@font/plus_jakarta_sans_bold"
                             android:textColor="@color/bg_white"
                             android:textSize="14sp"
-                            tools:text="3 hr 4 jam" />
+                            tools:text="3 hr 4 jam"
+                            android:fontFeatureSettings="tnum" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -212,6 +227,15 @@
                     android:orientation="vertical"
                     android:padding="20dp"
                     android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginBottom="10dp"
+                        android:alpha="0.45"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_nav_orders"
+                        app:tint="@color/icon_secondary" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -243,7 +267,8 @@
                     android:layout_marginTop="10dp"
                     android:orientation="vertical" />
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+            </androidx.core.widget.NestedScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
     </LinearLayout>
 
     <!-- Extended Pill Green FAB -->
@@ -259,7 +284,7 @@
         android:textAllCaps="false"
         android:textColor="@color/bg_white"
         app:backgroundTint="@color/primary_forest"
-        app:cornerRadius="28dp"
+        app:cornerRadius="999dp"
         app:icon="@drawable/ic_add"
         app:iconTint="@color/bg_white" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

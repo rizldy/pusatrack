@@ -11,7 +11,6 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import coil.load
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.Ingredient
@@ -20,7 +19,12 @@ import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientFormBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.ImageLoader
 import com.pusacoffee.pusatrack.utils.IntentHelper
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -58,6 +62,11 @@ class AddIngredientFragment : Fragment() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisYTransition()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -92,10 +101,12 @@ class AddIngredientFragment : Fragment() {
         }
 
         binding.btnProcurementSupplied.setOnClickListener {
+            it.performLightHaptic()
             selectedProcurement = ProcurementType.SUPPLIED
             updateProcurementUi()
         }
         binding.btnProcurementDirect.setOnClickListener {
+            it.performLightHaptic()
             selectedProcurement = ProcurementType.DIRECT
             updateProcurementUi()
         }
@@ -110,7 +121,11 @@ class AddIngredientFragment : Fragment() {
         binding.etPackagePrice.doAfterTextChanged { watcher() }
         binding.etMinPackages.doAfterTextChanged { watcher() }
 
-        binding.btnSubmit.setOnClickListener { submitForm() }
+        binding.btnSubmit.setOnSafeClickListener {
+            it.performLightHaptic()
+            hideKeyboard()
+            submitForm()
+        }
 
         updatePhotoPreview()
         updateProcurementUi()
@@ -118,13 +133,13 @@ class AddIngredientFragment : Fragment() {
     }
 
     private fun updatePhotoPreview() {
-        val file = selectedPhotoPath?.let { File(it) }?.takeIf { it.exists() }
-        binding.ivPhotoPreview.isVisible = file != null
-        binding.ivPhotoPlaceholder.isVisible = file == null
-        binding.btnRemovePhoto.isVisible = file != null
-        if (file != null) {
-            binding.ivPhotoPreview.load(file) { crossfade(true) }
-        }
+        val hasPhoto = ImageLoader.loadPhoto(
+            imageView = binding.ivPhotoPreview,
+            rawPath = selectedPhotoPath,
+            fallbackView = binding.ivPhotoPlaceholder,
+            enableCrossfade = true
+        )
+        binding.btnRemovePhoto.isVisible = hasPhoto
     }
 
     private fun updateProcurementUi() {

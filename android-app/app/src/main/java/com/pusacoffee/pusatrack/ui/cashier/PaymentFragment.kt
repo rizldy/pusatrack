@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -19,6 +20,12 @@ import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.PaymentMethod
 import com.pusacoffee.pusatrack.databinding.FragmentPaymentBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
+import com.pusacoffee.pusatrack.utils.applyPusaFont
+import com.pusacoffee.pusatrack.utils.hideKeyboard
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 
 class PaymentFragment : Fragment() {
 
@@ -27,6 +34,11 @@ class PaymentFragment : Fragment() {
 
     private val cashierViewModel: CashierViewModel by activityViewModels()
     private var totalAmount: Long = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -70,11 +82,22 @@ class PaymentFragment : Fragment() {
             updateCashValidationAndChange()
         }
 
-        binding.btnReviewAndConfirm.setOnClickListener {
+        binding.etAmountReceived.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.btnReviewAndConfirm.setOnSafeClickListener {
+            it.performLightHaptic()
+            hideKeyboard()
             if (cashierViewModel.selectedPaymentMethod == PaymentMethod.CASH) {
                 if (cashierViewModel.cashAmountReceived < totalAmount) {
                     binding.tvCashError.isVisible = true
-                    return@setOnClickListener
+                    return@setOnSafeClickListener
                 }
             }
             ConfirmSaleDialogFragment().show(childFragmentManager, ConfirmSaleDialogFragment.TAG)
@@ -91,9 +114,10 @@ class PaymentFragment : Fragment() {
         ) { _, bundle ->
             val confirmedSaleId = bundle.getInt(ConfirmSaleDialogFragment.KEY_SALE_ID, -1)
             if (confirmedSaleId != -1) {
-                val navOptions = NavOptions.Builder()
-                    .setPopUpTo(R.id.paymentFragment, true)
-                    .build()
+                val navOptions = MotionHelper.pushNavOptions(
+                    popUpToId = R.id.paymentFragment,
+                    inclusive = true
+                )
                 findNavController().navigate(
                     R.id.transactionSuccessFragment,
                     bundleOf("saleId" to confirmedSaleId),
@@ -116,11 +140,13 @@ class PaymentFragment : Fragment() {
                 text = "${line.product.productName} ×${line.quantity}"
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 14f
+                applyPusaFont(R.font.plus_jakarta_sans, tabularNumbers = true)
             }
             val right = TextView(ctx).apply {
                 text = CurrencyFormatter.format(line.subtotal)
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 14f
+                applyPusaFont(R.font.plus_jakarta_sans_semibold, tabularNumbers = true)
             }
             row.addView(left)
             row.addView(right)
@@ -130,11 +156,13 @@ class PaymentFragment : Fragment() {
 
     private fun setupPaymentMethodControls() {
         binding.btnMethodCash.setOnClickListener {
+            it.performLightHaptic()
             cashierViewModel.selectedPaymentMethod = PaymentMethod.CASH
             updateMethodUi()
             updateCashValidationAndChange()
         }
         binding.btnMethodQris.setOnClickListener {
+            it.performLightHaptic()
             cashierViewModel.selectedPaymentMethod = PaymentMethod.QRIS
             updateMethodUi()
         }
@@ -142,12 +170,15 @@ class PaymentFragment : Fragment() {
 
     private fun setupQuickAmountChips() {
         binding.chipExactAmount.setOnClickListener {
+            it.performLightHaptic()
             binding.etAmountReceived.setText(totalAmount.toString())
         }
         binding.chip50k.setOnClickListener {
+            it.performLightHaptic()
             binding.etAmountReceived.setText("50000")
         }
         binding.chip100k.setOnClickListener {
+            it.performLightHaptic()
             binding.etAmountReceived.setText("100000")
         }
     }

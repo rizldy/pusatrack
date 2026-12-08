@@ -21,6 +21,12 @@ import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.databinding.FragmentInventoryBinding
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupTabTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class InventoryFragment : Fragment() {
@@ -32,6 +38,12 @@ class InventoryFragment : Fragment() {
     private var selectedFilter: StockStatus? = null
     private var searchQuery: String = ""
     private var allIngredients: List<Ingredient> = emptyList()
+    private var refreshJob: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,26 +64,29 @@ class InventoryFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = IngredientAdapter { ingredient ->
-            findNavController().navigate(
+            findNavController().navigatePush(
                 R.id.ingredientDetailFragment,
                 bundleOf("ingredientId" to ingredient.ingredientId)
             )
         }
+        binding.rvIngredients.setHasFixedSize(true)
         binding.rvIngredients.layoutManager = LinearLayoutManager(requireContext())
         binding.rvIngredients.adapter = adapter
     }
 
     private fun setupControls() {
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
+
         binding.btnStockCheck.setOnClickListener {
-            findNavController().navigate(R.id.stockCheckFragment)
+            findNavController().navigatePush(R.id.stockCheckFragment)
         }
 
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
         }
 
         binding.fabAddIngredient.setOnClickListener {
-            findNavController().navigate(R.id.addIngredientFragment)
+            findNavController().navigatePush(R.id.addIngredientFragment)
         }
 
         binding.etSearch.setOnFocusChangeListener { _, hasFocus ->
@@ -83,10 +98,10 @@ class InventoryFragment : Fragment() {
             applyFilterAndRender()
         }
 
-        binding.chipAll.setOnClickListener { selectFilter(null) }
-        binding.chipSafe.setOnClickListener { selectFilter(StockStatus.SAFE) }
-        binding.chipLow.setOnClickListener { selectFilter(StockStatus.LOW) }
-        binding.chipOut.setOnClickListener { selectFilter(StockStatus.OUT) }
+        binding.chipAll.setOnClickListener { it.performLightHaptic(); selectFilter(null) }
+        binding.chipSafe.setOnClickListener { it.performLightHaptic(); selectFilter(StockStatus.SAFE) }
+        binding.chipLow.setOnClickListener { it.performLightHaptic(); selectFilter(StockStatus.LOW) }
+        binding.chipOut.setOnClickListener { it.performLightHaptic(); selectFilter(StockStatus.OUT) }
     }
 
     private fun selectFilter(status: StockStatus?) {
@@ -109,7 +124,7 @@ class InventoryFragment : Fragment() {
             chip.setTextColor(ContextCompat.getColor(ctx, R.color.bg_white))
         } else {
             chip.setBackgroundResource(R.drawable.bg_chip_unselected)
-            chip.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
+            chip.setTextColor(ContextCompat.getColor(ctx, R.color.text_chip_inactive))
         }
     }
 
@@ -171,7 +186,28 @@ class InventoryFragment : Fragment() {
         binding.rvIngredients.isVisible = filtered.isNotEmpty()
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                NotificationRepository.refresh()
+                allIngredients = InventoryRepository.ingredients.value.filter { it.isActive }
+                updateCountsAndBanner()
+                updateChipStyles()
+                applyFilterAndRender()
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

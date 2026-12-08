@@ -24,7 +24,9 @@ data class Product(
     @SerializedName("is_active")
     val isActive: Boolean = true,
     @SerializedName("recipes")
-    val recipes: List<RecipeItem> = emptyList()
+    val recipes: List<RecipeItem> = emptyList(),
+    @SerializedName("image_path")
+    val imagePath: String? = null
 )
 
 data class ProductCostSummary(

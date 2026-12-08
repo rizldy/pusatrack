@@ -1,42 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Surface / Background -->
+    <!-- 3-Layer Surface System (v8.3 Rich Boutique Solid Accents) -->
+    <color name="bg_canvas">#F9F8F4</color>
     <color name="bg_white">#FFFFFF</color>
+    <color name="bg_surface">#FFFFFF</color>
     <color name="surface_card">#FFFFFF</color>
-    <color name="surface_tonal">#F3F6F4</color>
-    <color name="outline_divider">#EEF1EF</color>
-    <color name="outline_muted">#D6DDD9</color>
-    <color name="scrim_dark">#8C0B1A13</color>
+    <color name="login_card_surface">#FFFFFF</color>
+    <color name="surface_bottom_bar">#FFFFFF</color>
 
-    <!-- Soft Shadow Tints -->
-    <color name="shadow_card">#2214231B</color>
-    <color name="shadow_primary">#3817402F</color>
+    <!-- Warm Sand Card Borders & Dividers (Crisp & Legible) -->
+    <color name="stroke_card">#D5CCB9</color>
+    <color name="border_subtle">#D5CCB9</color>
+    <color name="card_stroke">#D5CCB9</color>
+    <color name="outline_divider">#D5CCB9</color>
+    <color name="outline_muted">#CCC2AE</color>
 
-    <!-- Text / Neutral -->
-    <color name="text_ink">#14231B</color>
-    <color name="text_muted">#69776F</color>
-    <color name="text_hint">#9AA6A0</color>
-    <color name="nav_inactive">#7C8982</color>
+    <!-- Input & Search Bar Surfaces (100% Solid White + Crisp Border) -->
+    <color name="surface_input">#FFFFFF</color>
+    <color name="stroke_input">#CCC2AE</color>
 
-    <!-- Primary (Forest Green) -->
-    <color name="primary_forest">#17402F</color>
+    <!-- Nested Sub-Surfaces Inside White Cards -->
+    <color name="surface_nested">#F4F1EA</color>
+    <color name="stroke_nested">#EAE5DC</color>
+    <color name="surface_sage_tint">#EBF2EE</color>
+    <color name="surface_tonal">#F4F1EA</color>
+
+    <!-- 6-Family Semantic Boutique Solid Accents (100% Opaque) -->
+    <!-- 1. Sage: Keuangan / Penjualan / Aman -->
+    <color name="accent_sage_bg">#E3F0E8</color>
+    <color name="accent_sage_stroke">#BDD6C7</color>
+    <color name="accent_sage_ink">#153D2C</color>
+
+    <!-- 1b. Forest-Sage: Manajemen Akun -->
+    <color name="accent_account_bg">#E6EFEA</color>
+    <color name="accent_account_stroke">#C0D7C9</color>
+    <color name="accent_account_ink">#1F543D</color>
+
+    <!-- 2. Latte / Espresso: Produk / Menu Kopi -->
+    <color name="accent_latte_bg">#F5ECE0</color>
+    <color name="accent_latte_stroke">#DECBB1</color>
+    <color name="stroke_photo_latte">#E3D3BC</color>
+    <color name="accent_latte_ink">#6B4226</color>
+    <color name="accent_latte_ink_deep">#5C3A21</color>
+
+    <!-- 3. Honey / Amber: Cek Fisik / Stok Menipis / Berjalan -->
+    <color name="accent_honey_bg">#FDF2DA</color>
+    <color name="accent_honey_stroke">#E6C98E</color>
+    <color name="accent_honey_ink">#9A6210</color>
+
+    <!-- 4. Terracotta: Pengeluaran / Biaya -->
+    <color name="accent_terracotta_bg">#FCECE6</color>
+    <color name="accent_terracotta_stroke">#E8C2B5</color>
+    <color name="accent_terracotta_ink">#A6442A</color>
+
+    <!-- 5. Pine-Teal: Laporan / Pesanan / Pengiriman -->
+    <color name="accent_teal_bg">#E4F0F2</color>
+    <color name="accent_teal_stroke">#BCD5DA</color>
+    <color name="accent_teal_ink">#1E5460</color>
+
+    <!-- 6. Rose: Keluar / Nonaktif / Habis -->
+    <color name="accent_rose_bg">#FCEBEB</color>
+    <color name="accent_rose_stroke">#EBC2C2</color>
+    <color name="accent_rose_ink">#B33838</color>
+
+    <!-- Solid Semantic Banners (100% Opaque) -->
+    <color name="surface_warning">#FFF8EB</color>
+    <color name="stroke_warning">#E6C27A</color>
+    <color name="surface_info">#EEF5F0</color>
+    <color name="stroke_info">#C5DACD</color>
+
+    <!-- Modal Scrim & Warm Forest-Tinted Soft Shadows -->
+    <color name="scrim_dark">#8C0F1A14</color>
+    <color name="shadow_card_tint">#26153D2C</color>
+    <color name="shadow_card">#26153D2C</color>
+    <color name="shadow_primary">#33153D2C</color>
+
+    <!-- Text / Neutral / Bottom Nav -->
+    <color name="text_ink">#1A1F1C</color>
+    <color name="menu_label_ink">#1E2420</color>
+    <color name="text_muted">#73716C</color>
+    <color name="text_chip_inactive">#3A423D</color>
+    <color name="text_hint">#A3A09A</color>
+    <color name="icon_secondary">#616B65</color>
+    <color name="nav_inactive">#616B65</color>
+    <color name="nav_indicator_sage">#DCECE3</color>
+    <color name="btn_disabled_bg">#C5CDC8</color>
+    <color name="btn_disabled_text">#FFFFFF</color>
+
+    <!-- Primary (Deep Forest Espresso Green) -->
+    <color name="primary_forest">#153D2C</color>
+    <color name="primary_forest_light">#1E4E3A</color>
+    <color name="primary_forest_dark">#0F2C20</color>
     <color name="primary_on_container">#0E2B20</color>
-    <color name="primary_container">#E3EEE6</color>
-    <color name="primary_surface_soft">#EAF3EC</color>
+    <color name="primary_container">#E3F0E8</color>
+    <color name="primary_surface_soft">#EEF5F0</color>
     <color name="primary_forest_soft_text">#CFE2D5</color>
 
-    <!-- Secondary (Caramel / Warning) -->
+    <!-- Secondary (Warm Caramel / Warning) -->
     <color name="secondary_caramel">#C98A2E</color>
-    <color name="secondary_text">#8A5A12</color>
-    <color name="secondary_container">#FCF1DE</color>
-    <color name="secondary_surface_soft">#FFF9EE</color>
+    <color name="accent_warm_gold">#C89B54</color>
+    <color name="warning_amber_icon">#B85D19</color>
+    <color name="secondary_text">#9A6210</color>
+    <color name="secondary_container">#FDF2DA</color>
+    <color name="secondary_surface_soft">#FFFBF2</color>
 
-    <!-- Tertiary (Berry / Error / Alert) -->
+    <!-- Tertiary (Muted Berry / Rose Alert) -->
     <color name="tertiary_berry">#A9475A</color>
-    <color name="tertiary_text">#8B2F40</color>
-    <color name="tertiary_container">#FAE6E9</color>
+    <color name="tertiary_text">#B33838</color>
+    <color name="tertiary_container">#FCEBEB</color>
+
+    <!-- Accent Chat Preview -->
+    <color name="chat_bubble_bg">#EEF5F0</color>
+    <color name="chat_bubble_stroke">#C5DACD</color>
 
     <!-- Launcher / System defaults -->
+    <color name="ic_launcher_background">#153D2C</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

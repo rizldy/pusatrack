@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.pusacoffee.pusatrack.R
@@ -17,6 +18,13 @@ import com.pusacoffee.pusatrack.databinding.FragmentReportsBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.ReportSheetOption
 import com.pusacoffee.pusatrack.utils.XlsxReportGenerator
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Calendar
 import java.util.Date
@@ -32,6 +40,12 @@ class ReportsFragment : Fragment() {
     private val startCal: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
     private val endCal: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
     private val selectedOptions = linkedSetOf<ReportSheetOption>()
+    private var refreshJob: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -46,6 +60,7 @@ class ReportsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
 
         selectedOptions.clear()
         ReportSheetOption.entries.filter { it.defaultSelected }.forEach { selectedOptions.add(it) }
@@ -55,14 +70,17 @@ class ReportsFragment : Fragment() {
         buildSheetCheckboxes()
         applyPreset(PeriodPreset.THIS_MONTH)
 
-        binding.btnExportXlsx.setOnClickListener { exportReport() }
+        binding.btnExportXlsx.setOnSafeClickListener {
+            it.performLightHaptic()
+            exportReport()
+        }
     }
 
     private fun setupPresetChips() {
-        binding.chipToday.setOnClickListener { applyPreset(PeriodPreset.TODAY) }
-        binding.chip7Days.setOnClickListener { applyPreset(PeriodPreset.LAST_7_DAYS) }
-        binding.chipThisMonth.setOnClickListener { applyPreset(PeriodPreset.THIS_MONTH) }
-        binding.chipCustom.setOnClickListener { applyPreset(PeriodPreset.CUSTOM) }
+        binding.chipToday.setOnClickListener { it.performLightHaptic(); applyPreset(PeriodPreset.TODAY) }
+        binding.chip7Days.setOnClickListener { it.performLightHaptic(); applyPreset(PeriodPreset.LAST_7_DAYS) }
+        binding.chipThisMonth.setOnClickListener { it.performLightHaptic(); applyPreset(PeriodPreset.THIS_MONTH) }
+        binding.chipCustom.setOnClickListener { it.performLightHaptic(); applyPreset(PeriodPreset.CUSTOM) }
     }
 
     private fun applyPreset(preset: PeriodPreset) {
@@ -103,7 +121,7 @@ class ReportsFragment : Fragment() {
     private fun styleChip(chip: TextView, selected: Boolean) {
         val ctx = requireContext()
         chip.setBackgroundResource(if (selected) R.drawable.bg_chip_selected else R.drawable.bg_chip_unselected)
-        chip.setTextColor(ContextCompat.getColor(ctx, if (selected) R.color.bg_white else R.color.text_muted))
+        chip.setTextColor(ContextCompat.getColor(ctx, if (selected) R.color.bg_white else R.color.text_chip_inactive))
     }
 
     private fun setupDatePickers() {
@@ -216,7 +234,30 @@ class ReportsFragment : Fragment() {
         return "$sDay-${eDay}${eMonth}$eYear"
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                if (activePreset == PeriodPreset.CUSTOM) {
+                    updatePresetChipStyles()
+                    updateDateLabels()
+                    binding.layoutErrorBanner.isVisible = false
+                } else {
+                    applyPreset(activePreset)
+                }
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

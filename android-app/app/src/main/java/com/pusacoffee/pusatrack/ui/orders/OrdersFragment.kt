@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -19,12 +21,23 @@ import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentOrdersBinding
 import com.pusacoffee.pusatrack.databinding.ItemActiveOrderBinding
 import com.pusacoffee.pusatrack.databinding.ItemReceivedOrderBinding
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.setupTabTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class OrdersFragment : Fragment() {
 
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
+    private var refreshJob: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupTabTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -38,12 +51,14 @@ class OrdersFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
+
         binding.btnNotifications.setOnClickListener {
-            findNavController().navigate(R.id.notificationsFragment)
+            findNavController().navigatePush(R.id.notificationsFragment)
         }
 
         binding.fabCreateOrder.setOnClickListener {
-            findNavController().navigate(R.id.createOrderFragment)
+            findNavController().navigatePush(R.id.createOrderFragment)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -116,27 +131,55 @@ class OrdersFragment : Fragment() {
 
             itemBinding.btnConfirmReceive.setOnClickListener {
                 val args = Bundle().apply { putInt("orderId", order.orderId) }
-                findNavController().navigate(R.id.receiveOrderFragment, args)
+                findNavController().navigatePush(R.id.receiveOrderFragment, args)
             }
 
             binding.containerActiveOrders.addView(itemBinding.root)
         }
 
         binding.containerReceivedOrders.removeAllViews()
-        for (order in receivedOrders) {
-            val recBinding = ItemReceivedOrderBinding.inflate(
-                layoutInflater,
-                binding.containerReceivedOrders,
-                false
-            )
-            recBinding.tvOrderNumber.text = "${order.orderNumber} · ${order.supplierName}"
-            recBinding.tvReceivedDate.text = "Diterima ${order.receivedDateLabel ?: "-"}"
-            recBinding.tvLeadTimeChip.text = LeadTimeFormatter.formatShort(order.leadTimeSeconds ?: 0L)
-            binding.containerReceivedOrders.addView(recBinding.root)
+        if (receivedOrders.isEmpty()) {
+            val emptyTv = TextView(requireContext()).apply {
+                text = "Belum ada riwayat pesanan yang diterima."
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.text_muted))
+                textSize = 13f
+                setPadding(4, 8, 4, 12)
+            }
+            binding.containerReceivedOrders.addView(emptyTv)
+        } else {
+            for (order in receivedOrders) {
+                val recBinding = ItemReceivedOrderBinding.inflate(
+                    layoutInflater,
+                    binding.containerReceivedOrders,
+                    false
+                )
+                recBinding.tvOrderNumber.text = "${order.orderNumber} · ${order.supplierName}"
+                recBinding.tvReceivedDate.text = "Diterima ${order.receivedDateLabel ?: "-"}"
+                recBinding.tvLeadTimeChip.text = LeadTimeFormatter.formatShort(order.leadTimeSeconds ?: 0L)
+                binding.containerReceivedOrders.addView(recBinding.root)
+            }
+        }
+    }
+
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                NotificationRepository.refresh()
+                renderOrdersScreen(PurchaseOrderRepository.orders.value)
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
         }
     }
 
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

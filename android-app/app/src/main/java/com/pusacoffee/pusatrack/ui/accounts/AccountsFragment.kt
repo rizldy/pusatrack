@@ -19,6 +19,12 @@ import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.User
 import com.pusacoffee.pusatrack.data.repository.AccountRepository
 import com.pusacoffee.pusatrack.databinding.FragmentAccountsBinding
+import com.pusacoffee.pusatrack.utils.applyPusaTheme
+import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class AccountsFragment : Fragment() {
@@ -32,6 +38,12 @@ class AccountsFragment : Fragment() {
     private var selectedFilter: StatusFilter = StatusFilter.ALL
     private var searchQuery: String = ""
     private var allUsers: List<User> = emptyList()
+    private var refreshJob: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupAxisXTransition()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -48,15 +60,17 @@ class AccountsFragment : Fragment() {
         val currentUserId = SessionManager(requireContext()).getUserId()
         adapter = AccountAdapter(currentUserId) { user ->
             val args = Bundle().apply { putInt("userId", user.userId) }
-            findNavController().navigate(R.id.accountDetailFragment, args)
+            findNavController().navigatePush(R.id.accountDetailFragment, args)
         }
 
+        binding.rvAccounts.setHasFixedSize(true)
         binding.rvAccounts.layoutManager = LinearLayoutManager(requireContext())
         binding.rvAccounts.adapter = adapter
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        binding.swipeRefresh.applyPusaTheme { refreshData() }
         binding.fabAddAccount.setOnClickListener {
-            findNavController().navigate(R.id.addAccountFragment)
+            findNavController().navigatePush(R.id.addAccountFragment)
         }
 
         binding.etSearch.setOnFocusChangeListener { _, hasFocus ->
@@ -67,9 +81,9 @@ class AccountsFragment : Fragment() {
             applyFilterAndRender()
         }
 
-        binding.chipAll.setOnClickListener { selectFilter(StatusFilter.ALL) }
-        binding.chipActive.setOnClickListener { selectFilter(StatusFilter.ACTIVE) }
-        binding.chipInactive.setOnClickListener { selectFilter(StatusFilter.INACTIVE) }
+        binding.chipAll.setOnClickListener { it.performLightHaptic(); selectFilter(StatusFilter.ALL) }
+        binding.chipActive.setOnClickListener { it.performLightHaptic(); selectFilter(StatusFilter.ACTIVE) }
+        binding.chipInactive.setOnClickListener { it.performLightHaptic(); selectFilter(StatusFilter.INACTIVE) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -109,7 +123,7 @@ class AccountsFragment : Fragment() {
     private fun styleChip(chip: TextView, selected: Boolean) {
         val ctx = requireContext()
         chip.setBackgroundResource(if (selected) R.drawable.bg_chip_selected else R.drawable.bg_chip_unselected)
-        chip.setTextColor(ContextCompat.getColor(ctx, if (selected) R.color.bg_white else R.color.text_muted))
+        chip.setTextColor(ContextCompat.getColor(ctx, if (selected) R.color.bg_white else R.color.text_chip_inactive))
     }
 
     private fun applyFilterAndRender() {
@@ -129,7 +143,27 @@ class AccountsFragment : Fragment() {
         binding.rvAccounts.isVisible = filtered.isNotEmpty()
     }
 
+    private fun refreshData() {
+        refreshJob?.cancel()
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
+                delay(300L)
+                if (_binding == null) return@launch
+                allUsers = AccountRepository.users.value
+                updateCountsAndSummary()
+                updateChipStyles()
+                applyFilterAndRender()
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refreshJob?.cancel()
+        _binding?.swipeRefresh?.setOnRefreshListener(null)
+        _binding?.swipeRefresh?.isRefreshing = false
         super.onDestroyView()
         _binding = null
     }

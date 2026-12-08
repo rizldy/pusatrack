@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog_rounded"
-    android:overScrollMode="never">
+    android:overScrollMode="never"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,7 +25,8 @@
                 android:layout_height="28dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_shield_check" />
+                android:src="@drawable/ic_shield_check"
+                app:tint="@color/warning_amber_icon" />
         </FrameLayout>
 
         <TextView
@@ -71,7 +74,8 @@
                 android:fontFamily="@font/plus_jakarta_sans_bold"
                 android:textColor="@color/tertiary_text"
                 android:textSize="16sp"
-                tools:text="Rp 40.000" />
+                tools:text="Rp 40.000"
+                android:fontFeatureSettings="tnum" />
         </LinearLayout>
 
         <LinearLayout
@@ -88,7 +92,8 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_warning" />
+                android:src="@drawable/ic_warning"
+                app:tint="@color/warning_amber_icon" />
 
             <TextView
                 android:layout_width="0dp"
