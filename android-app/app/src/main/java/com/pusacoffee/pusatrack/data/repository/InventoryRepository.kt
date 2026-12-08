@@ -5,6 +5,7 @@ import android.util.Log
 import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.ActivityType
 import com.pusacoffee.pusatrack.data.model.Ingredient
+import com.pusacoffee.pusatrack.data.model.IngredientUpsertRequest
 import com.pusacoffee.pusatrack.data.model.ProcurementType
 import com.pusacoffee.pusatrack.data.model.PurchaseOrderDetail
 import com.pusacoffee.pusatrack.data.model.StockCountAdjustment
@@ -100,6 +101,136 @@ object InventoryRepository {
             RepoResult.Success(items)
         } catch (e: Exception) {
             val msg = "Error GET ingredients: ${e.javaClass.simpleName} - ${e.message}"
+            Log.e(TAG, msg, e)
+            RepoResult.Error(msg)
+        }
+    }
+
+    suspend fun createIngredientToApi(
+        name: String,
+        purchaseUnit: String,
+        usageUnit: String,
+        packageSize: Int,
+        openingStockPackages: Int,
+        packagePrice: Long,
+        minimumStockPackages: Int,
+        procurementType: ProcurementType,
+        context: Context? = null
+    ): RepoResult<Ingredient> {
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("RetrofitClient belum terinisialisasi").also {
+                Log.e(TAG, "POST ingredients gagal -> RetrofitClient null")
+            }
+
+        val trimmedName = name.trim()
+        val request = IngredientUpsertRequest(
+            ingredientName = trimmedName,
+            purchaseUnit = purchaseUnit.trim(),
+            usageUnit = usageUnit.trim(),
+            packageSize = packageSize,
+            packagePrice = packagePrice,
+            minimumStockPackages = minimumStockPackages,
+            procurementType = procurementType,
+            openingStockPackages = openingStockPackages
+        )
+
+        return try {
+            val response = apiService.createIngredient(request)
+            if (!response.isSuccessful) {
+                val errBody = response.errorBody()?.string()
+                val msg = "HTTP ${response.code()}: ${errBody ?: response.message()}"
+                Log.e(TAG, "POST ingredients gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            val body = response.body()
+            if (body == null || !body.isSuccess) {
+                val msg = body?.message ?: "Response POST ingredients tidak valid"
+                Log.e(TAG, "POST ingredients gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            // Sinkronkan ulang dari GET agar current_stock, minimum_stock, dan unit_cost sesuai DB
+            fetchIngredientsFromApi(context)
+
+            val created = body.data
+                ?: _ingredients.value.lastOrNull {
+                    it.ingredientName.equals(trimmedName, ignoreCase = true)
+                }
+                ?: return RepoResult.Error("Data bahan tersimpan, tetapi respons data kosong dari server.")
+
+            Log.d(
+                TAG,
+                "POST ingredients sukses -> id=${created.ingredientId}, name=${created.ingredientName}, stock=${created.currentStock}, minPkg=${created.minimumStockPackages}, price=${created.packagePrice}"
+            )
+            RepoResult.Success(created)
+        } catch (e: Exception) {
+            val msg = "Error POST ingredients: ${e.javaClass.simpleName} - ${e.message}"
+            Log.e(TAG, msg, e)
+            RepoResult.Error(msg)
+        }
+    }
+
+    suspend fun updateIngredientToApi(
+        ingredientId: Int,
+        name: String,
+        purchaseUnit: String,
+        usageUnit: String,
+        packageSize: Int,
+        packagePrice: Long,
+        minimumStockPackages: Int,
+        procurementType: ProcurementType,
+        context: Context? = null
+    ): RepoResult<Ingredient> {
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("RetrofitClient belum terinisialisasi").also {
+                Log.e(TAG, "PUT ingredients/$ingredientId gagal -> RetrofitClient null")
+            }
+
+        val trimmedName = name.trim()
+        val request = IngredientUpsertRequest(
+            ingredientName = trimmedName,
+            purchaseUnit = purchaseUnit.trim(),
+            usageUnit = usageUnit.trim(),
+            packageSize = packageSize,
+            packagePrice = packagePrice,
+            minimumStockPackages = minimumStockPackages,
+            procurementType = procurementType,
+            openingStockPackages = 0
+        )
+
+        return try {
+            val response = apiService.updateIngredient(ingredientId, request)
+            if (!response.isSuccessful) {
+                val errBody = response.errorBody()?.string()
+                val msg = "HTTP ${response.code()}: ${errBody ?: response.message()}"
+                Log.e(TAG, "PUT ingredients/$ingredientId gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            val body = response.body()
+            if (body == null || !body.isSuccess) {
+                val msg = body?.message ?: "Response PUT ingredients tidak valid"
+                Log.e(TAG, "PUT ingredients/$ingredientId gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            // Sinkronkan ulang dari GET agar nilai terbaru di DB langsung terbaca
+            fetchIngredientsFromApi(context)
+
+            val updated = body.data
+                ?: getIngredientById(ingredientId)
+                ?: return RepoResult.Error("Perubahan tersimpan, tetapi respons data kosong dari server.")
+
+            Log.d(
+                TAG,
+                "PUT ingredients/$ingredientId sukses -> name=${updated.ingredientName}, stock=${updated.currentStock}, minPkg=${updated.minimumStockPackages}, price=${updated.packagePrice}"
+            )
+            RepoResult.Success(updated)
+        } catch (e: Exception) {
+            val msg = "Error PUT ingredients/$ingredientId: ${e.javaClass.simpleName} - ${e.message}"
             Log.e(TAG, msg, e)
             RepoResult.Error(msg)
         }

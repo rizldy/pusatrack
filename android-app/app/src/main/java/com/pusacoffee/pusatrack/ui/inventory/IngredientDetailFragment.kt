@@ -16,6 +16,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.Ingredient
+import com.pusacoffee.pusatrack.data.model.IngredientCategory
 import com.pusacoffee.pusatrack.data.model.ProcurementType
 import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
@@ -105,6 +106,9 @@ class IngredientDetailFragment : Fragment() {
 
     private fun bindIngredient(item: Ingredient) {
         val ctx = requireContext()
+        val cleanPurchase = item.purchaseUnit.trim()
+        val cleanUsage = item.usageUnit.trim()
+
         binding.tvIngredientInitial.text = buildInitials(item.ingredientName)
         ImageLoader.loadPhoto(
             imageView = binding.ivIngredientPhoto,
@@ -115,20 +119,24 @@ class IngredientDetailFragment : Fragment() {
 
         binding.tvTitle.text = item.ingredientName
         binding.tvSubtitle.text =
-            "1 ${item.purchaseUnit} = ${Ingredient.formatNumber(item.packageSize)} ${item.usageUnit} · ${item.procurementType.displayLabel}"
+            "1 $cleanPurchase = ${Ingredient.formatNumber(item.packageSize)} $cleanUsage · ${item.procurementType.displayLabel}"
 
         binding.tvStockUsage.text = item.formatCurrentStockUsage()
-        binding.tvStockPackages.text = "Setara ${item.formatPackageBreakdown()}"
+        binding.tvStockPackages.text = when (item.category) {
+            IngredientCategory.UNIT_ITEM -> "Rincian: ${item.formatPackageBreakdown()}"
+            else -> "Setara ${item.formatPackageBreakdown()}"
+        }
         binding.progressStock.progress = item.stockProgressPercent()
 
         binding.tvPackagePrice.text =
-            "${CurrencyFormatter.format(item.packagePrice)} / ${item.purchaseUnit}"
-        binding.tvUnitCost.text = "${item.formatUnitCost()} per ${item.usageUnit}"
+            "${CurrencyFormatter.format(item.packagePrice)} / $cleanPurchase"
+        binding.tvUnitCost.text =
+            "${Ingredient.formatUnitCostValue(item.unitCostDecimal)} / $cleanUsage"
 
         binding.tvMinPackages.text =
-            "${Ingredient.formatNumber(item.minimumStockPackages)} ${item.purchaseUnit}"
+            "${Ingredient.formatNumber(item.minimumStockPackages)} $cleanPurchase"
         binding.tvMinUsage.text =
-            "= ${Ingredient.formatNumber(item.minimumStockUsage)} ${item.usageUnit}"
+            "= ${Ingredient.formatNumber(item.minimumStockUsage)} $cleanUsage"
 
         when (item.stockStatus) {
             StockStatus.SAFE -> {

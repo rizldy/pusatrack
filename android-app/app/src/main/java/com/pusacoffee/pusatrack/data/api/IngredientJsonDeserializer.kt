@@ -7,8 +7,10 @@ import com.google.gson.JsonObject
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.ProcurementType
 import java.lang.reflect.Type
+import java.math.BigDecimal
+import java.math.RoundingMode
+import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.math.roundToInt
 
 class IngredientJsonDeserializer : JsonDeserializer<Ingredient> {
 
@@ -27,14 +29,18 @@ class IngredientJsonDeserializer : JsonDeserializer<Ingredient> {
         val packageSize = obj.getSafeInt("package_size", default = 1).coerceAtLeast(1)
         val currentStock = obj.getSafeInt("current_stock", "stock", default = 0)
 
-        // Prioritaskan minimum_stock_packages jika ada; jika hanya ada minimum_stock (mis. "1000.00"), konversi ke paket
         val minimumStockPackages = when {
             obj.hasKeyAndNotNull("minimum_stock_packages") ->
                 obj.getSafeInt("minimum_stock_packages", default = 0).coerceAtLeast(0)
             obj.hasKeyAndNotNull("minimum_stock") -> {
-                val minRaw = obj.getSafeDouble("minimum_stock", default = 0.0)
-                if (minRaw > 0.0) {
-                    ceil(minRaw / packageSize.toDouble()).toInt().coerceAtLeast(1)
+                val minRaw = obj.getSafeDecimal("minimum_stock")
+                if (minRaw > BigDecimal.ZERO) {
+                    val pkgDecimal = minRaw.divide(
+                        BigDecimal.valueOf(packageSize.toLong()),
+                        4,
+                        RoundingMode.HALF_UP
+                    )
+                    ceil(pkgDecimal.toDouble()).toInt().coerceAtLeast(1)
                 } else {
                     0
                 }
@@ -42,12 +48,22 @@ class IngredientJsonDeserializer : JsonDeserializer<Ingredient> {
             else -> 0
         }
 
-        // Prioritaskan package_price jika ada; jika API mengirim unit_cost (mis. "150.00"), pakai unit_cost
         val packagePrice = when {
             obj.hasKeyAndNotNull("package_price") ->
                 obj.getSafeLong("package_price", default = 0L).coerceAtLeast(0L)
-            obj.hasKeyAndNotNull("unit_cost") ->
-                obj.getSafeLong("unit_cost", default = 0L).coerceAtLeast(0L)
+            obj.hasKeyAndNotNull("unit_cost") -> {
+                val unitCostDec = obj.getSafeDecimal("unit_cost")
+                if (unitCostDec > BigDecimal.ZERO) {
+                    val rawPrice = unitCostDec
+                        .multiply(BigDecimal.valueOf(packageSize.toLong()))
+                        .setScale(0, RoundingMode.HALF_UP)
+                        .toLong()
+                        .coerceAtLeast(0L)
+                    snapDecimalArtifact(rawPrice)
+                } else {
+                    0L
+                }
+            }
             else -> 0L
         }
 
@@ -68,6 +84,23 @@ class IngredientJsonDeserializer : JsonDeserializer<Ingredient> {
             isActive = isActive,
             imagePath = imagePath
         )
+    }
+
+    /**
+     * Merapikan artefak pembulatan 2 desimal (DECIMAL(12,2)) saat unit_cost * packageSize
+     * meleset tipis (maksimal 10) dari kelipatan 500/1000, seperti 49995 -> 50000 atau 25005 -> 25000.
+     */
+    private fun snapDecimalArtifact(value: Long): Long {
+        if (value <= 0L) return 0L
+        val step = 500L
+        val nearestStep = ((value.toDouble() / step.toDouble()) * step).let {
+            kotlin.math.round(it).toLong()
+        }
+        return if (nearestStep > 0L && abs(value - nearestStep) <= 10L) {
+            nearestStep
+        } else {
+            value
+        }
     }
 
     private fun parseProcurementType(raw: String?): ProcurementType {
@@ -94,24 +127,30 @@ class IngredientJsonDeserializer : JsonDeserializer<Ingredient> {
         return null
     }
 
-    private fun JsonObject.getSafeDouble(vararg keys: String, default: Double): Double {
+    private fun JsonObject.getSafeDecimal(vararg keys: String): BigDecimal {
         val raw = getSafeString(*keys)?.trim()
-        if (raw.isNullOrEmpty()) return default
-        return raw.replace(",", ".").toDoubleOrNull() ?: default
+        if (raw.isNullOrEmpty()) return BigDecimal.ZERO
+        return raw.replace(",", ".").toBigDecimalOrNull() ?: BigDecimal.ZERO
     }
 
     private fun JsonObject.getSafeInt(vararg keys: String, default: Int): Int {
-        val raw = getSafeString(*keys)?.trim()
-        if (raw.isNullOrEmpty()) return default
-        val parsedDouble = raw.replace(",", ".").toDoubleOrNull()
-        return parsedDouble?.roundToInt() ?: default
+        val dec = getSafeDecimal(*keys)
+        if (dec.compareTo(BigDecimal.ZERO) == 0 && getSafeString(*keys).isNullOrBlank()) {
+            return default
+        }
+        return dec.setScale(0, RoundingMode.HALF_UP)
+            .coerceIn(BigDecimal.valueOf(Int.MIN_VALUE.toLong()), BigDecimal.valueOf(Int.MAX_VALUE.toLong()))
+            .toInt()
     }
 
     private fun JsonObject.getSafeLong(vararg keys: String, default: Long): Long {
-        val raw = getSafeString(*keys)?.trim()
-        if (raw.isNullOrEmpty()) return default
-        val parsedDouble = raw.replace(",", ".").toDoubleOrNull()
-        return parsedDouble?.roundToInt()?.toLong() ?: parsedDouble?.toLong() ?: default
+        val dec = getSafeDecimal(*keys)
+        if (dec.compareTo(BigDecimal.ZERO) == 0 && getSafeString(*keys).isNullOrBlank()) {
+            return default
+        }
+        return dec.setScale(0, RoundingMode.HALF_UP)
+            .coerceIn(BigDecimal.valueOf(Long.MIN_VALUE), BigDecimal.valueOf(Long.MAX_VALUE))
+            .toLong()
     }
 
     private fun JsonObject.getSafeBoolean(vararg keys: String, default: Boolean): Boolean {

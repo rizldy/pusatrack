@@ -10,15 +10,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
-import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.ProcurementType
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientFormBinding
-import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.ImageLoader
 import com.pusacoffee.pusatrack.utils.IntentHelper
 import com.pusacoffee.pusatrack.utils.hideKeyboard
@@ -28,6 +27,7 @@ import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlinx.coroutines.launch
 
 class AddIngredientFragment : Fragment() {
 
@@ -37,6 +37,7 @@ class AddIngredientFragment : Fragment() {
     private var selectedProcurement: ProcurementType = ProcurementType.SUPPLIED
     private var selectedPhotoPath: String? = null
     private var pendingCameraFile: File? = null
+    private var isSubmitting = false
 
     private val takePictureLauncher = registerForActivityResult(
         ActivityResultContracts.TakePicture()
@@ -186,7 +187,39 @@ class AddIngredientFragment : Fragment() {
             "Harga satuan pakai: ${Ingredient.formatUnitCostValue(unitCost)} per $unit"
     }
 
+    private fun showFormError(message: String) {
+        if (_binding == null) return
+        binding.tvErrorMessage.text = message
+        binding.layoutErrorBanner.isVisible = true
+    }
+
+    private fun validateBeforeRequest(
+        name: String,
+        purchaseUnit: String,
+        usageUnit: String,
+        pkgSize: Int,
+        openingPkg: Int,
+        pkgPrice: Long,
+        minPkg: Int
+    ): String? {
+        if (name.trim().isEmpty()) return "Nama bahan baku wajib diisi."
+        val isDuplicate = InventoryRepository.getAllIngredients().any {
+            it.isActive && it.ingredientName.equals(name.trim(), ignoreCase = true)
+        }
+        if (isDuplicate) return "Nama bahan baku sudah digunakan."
+        if (purchaseUnit.trim().isEmpty() || usageUnit.trim().isEmpty()) {
+            return "Satuan pembelian dan satuan penggunaan wajib diisi."
+        }
+        if (pkgSize <= 0) return "Isi per kemasan harus lebih dari 0."
+        if (openingPkg < 0) return "Jumlah stok awal tidak boleh negatif."
+        if (pkgPrice < 0L) return "Harga per kemasan tidak boleh negatif."
+        if (minPkg < 0) return "Batas minimum tidak boleh negatif."
+        return null
+    }
+
     private fun submitForm() {
+        if (isSubmitting) return
+
         val name = binding.etName.text?.toString().orEmpty()
         val purchaseUnit = binding.etPurchaseUnit.text?.toString().orEmpty()
         val usageUnit = binding.etUsageUnit.text?.toString().orEmpty()
@@ -195,28 +228,55 @@ class AddIngredientFragment : Fragment() {
         val pkgPrice = binding.etPackagePrice.text?.toString()?.trim()?.toLongOrNull() ?: -1L
         val minPkg = binding.etMinPackages.text?.toString()?.trim()?.toIntOrNull() ?: -1
 
-        val userName = SessionManager(requireContext()).getFullName().orEmpty().ifBlank { "Karyawan" }
-        val dateTimeLabel = "${DateFormatter.formatDate()} · ${DateFormatter.formatTime()}"
+        val validationError = validateBeforeRequest(
+            name = name,
+            purchaseUnit = purchaseUnit,
+            usageUnit = usageUnit,
+            pkgSize = pkgSize,
+            openingPkg = openingPkg,
+            pkgPrice = pkgPrice,
+            minPkg = minPkg
+        )
+        if (validationError != null) {
+            showFormError(validationError)
+            return
+        }
 
-        when (
-            val result = InventoryRepository.addIngredient(
-                name = name,
-                purchaseUnit = purchaseUnit,
-                usageUnit = usageUnit,
-                packageSize = pkgSize,
-                openingStockPackages = openingPkg,
-                packagePrice = pkgPrice,
-                minimumStockPackages = minPkg,
-                procurementType = selectedProcurement,
-                userName = userName,
-                dateTimeLabel = dateTimeLabel,
-                imagePath = selectedPhotoPath
-            )
-        ) {
-            is RepoResult.Success -> findNavController().navigateUp()
-            is RepoResult.Error -> {
-                binding.tvErrorMessage.text = result.message
-                binding.layoutErrorBanner.isVisible = true
+        val appContext = requireContext().applicationContext
+        isSubmitting = true
+        binding.btnSubmit.isEnabled = false
+        binding.btnSubmit.text = "Menyimpan..."
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val result = InventoryRepository.createIngredientToApi(
+                    name = name,
+                    purchaseUnit = purchaseUnit,
+                    usageUnit = usageUnit,
+                    packageSize = pkgSize,
+                    openingStockPackages = openingPkg,
+                    packagePrice = pkgPrice,
+                    minimumStockPackages = minPkg,
+                    procurementType = selectedProcurement,
+                    context = appContext
+                )
+                if (_binding == null) return@launch
+
+                when (result) {
+                    is RepoResult.Success -> {
+                        Toast.makeText(
+                            requireContext(),
+                            "Bahan baku berhasil ditambahkan.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        findNavController().navigateUp()
+                    }
+                    is RepoResult.Error -> showFormError(result.message)
+                }
+            } finally {
+                isSubmitting = false
+                _binding?.btnSubmit?.isEnabled = true
+                _binding?.btnSubmit?.text = "Simpan"
             }
         }
     }

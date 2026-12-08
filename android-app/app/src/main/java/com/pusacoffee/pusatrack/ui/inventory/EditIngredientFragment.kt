@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.Ingredient
@@ -28,6 +29,7 @@ import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlinx.coroutines.launch
 
 class EditIngredientFragment : Fragment() {
 
@@ -39,6 +41,7 @@ class EditIngredientFragment : Fragment() {
     private var selectedPhotoPath: String? = null
     private var photoModified: Boolean = false
     private var pendingCameraFile: File? = null
+    private var isSubmitting = false
 
     private val takePictureLauncher = registerForActivityResult(
         ActivityResultContracts.TakePicture()
@@ -217,8 +220,41 @@ class EditIngredientFragment : Fragment() {
             "Harga satuan pakai: ${Ingredient.formatUnitCostValue(unitCost)} per $unit"
     }
 
+    private fun showFormError(message: String) {
+        if (_binding == null) return
+        binding.tvErrorMessage.text = message
+        binding.layoutErrorBanner.isVisible = true
+    }
+
+    private fun validateBeforeRequest(
+        ingredientId: Int,
+        name: String,
+        purchaseUnit: String,
+        usageUnit: String,
+        pkgSize: Int,
+        pkgPrice: Long,
+        minPkg: Int
+    ): String? {
+        if (name.trim().isEmpty()) return "Nama bahan baku wajib diisi."
+        val isDuplicate = InventoryRepository.getAllIngredients().any {
+            it.isActive &&
+                    it.ingredientId != ingredientId &&
+                    it.ingredientName.equals(name.trim(), ignoreCase = true)
+        }
+        if (isDuplicate) return "Nama bahan baku sudah digunakan."
+        if (purchaseUnit.trim().isEmpty() || usageUnit.trim().isEmpty()) {
+            return "Satuan pembelian dan satuan penggunaan wajib diisi."
+        }
+        if (pkgSize <= 0) return "Isi per kemasan harus lebih dari 0."
+        if (pkgPrice < 0L) return "Harga per kemasan tidak boleh negatif."
+        if (minPkg < 0) return "Batas minimum tidak boleh negatif."
+        return null
+    }
+
     private fun submitForm() {
+        if (isSubmitting) return
         val item = ingredient ?: return
+
         val name = binding.etName.text?.toString().orEmpty()
         val purchaseUnit = binding.etPurchaseUnit.text?.toString().orEmpty()
         val usageUnit = binding.etUsageUnit.text?.toString().orEmpty()
@@ -226,24 +262,55 @@ class EditIngredientFragment : Fragment() {
         val pkgPrice = binding.etPackagePrice.text?.toString()?.trim()?.toLongOrNull() ?: -1L
         val minPkg = binding.etMinPackages.text?.toString()?.trim()?.toIntOrNull() ?: -1
 
-        when (
-            val result = InventoryRepository.updateIngredient(
-                ingredientId = item.ingredientId,
-                name = name,
-                purchaseUnit = purchaseUnit,
-                usageUnit = usageUnit,
-                packageSize = pkgSize,
-                packagePrice = pkgPrice,
-                minimumStockPackages = minPkg,
-                procurementType = selectedProcurement,
-                imagePath = selectedPhotoPath,
-                updateImage = photoModified
-            )
-        ) {
-            is RepoResult.Success -> findNavController().navigateUp()
-            is RepoResult.Error -> {
-                binding.tvErrorMessage.text = result.message
-                binding.layoutErrorBanner.isVisible = true
+        val validationError = validateBeforeRequest(
+            ingredientId = item.ingredientId,
+            name = name,
+            purchaseUnit = purchaseUnit,
+            usageUnit = usageUnit,
+            pkgSize = pkgSize,
+            pkgPrice = pkgPrice,
+            minPkg = minPkg
+        )
+        if (validationError != null) {
+            showFormError(validationError)
+            return
+        }
+
+        val appContext = requireContext().applicationContext
+        isSubmitting = true
+        binding.btnSubmit.isEnabled = false
+        binding.btnSubmit.text = "Menyimpan..."
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val result = InventoryRepository.updateIngredientToApi(
+                    ingredientId = item.ingredientId,
+                    name = name,
+                    purchaseUnit = purchaseUnit,
+                    usageUnit = usageUnit,
+                    packageSize = pkgSize,
+                    packagePrice = pkgPrice,
+                    minimumStockPackages = minPkg,
+                    procurementType = selectedProcurement,
+                    context = appContext
+                )
+                if (_binding == null) return@launch
+
+                when (result) {
+                    is RepoResult.Success -> {
+                        Toast.makeText(
+                            requireContext(),
+                            "Perubahan bahan baku berhasil disimpan.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        findNavController().navigateUp()
+                    }
+                    is RepoResult.Error -> showFormError(result.message)
+                }
+            } finally {
+                isSubmitting = false
+                _binding?.btnSubmit?.isEnabled = true
+                _binding?.btnSubmit?.text = "Simpan Perubahan"
             }
         }
     }

@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.Ingredient
+import com.pusacoffee.pusatrack.data.model.IngredientCategory
 import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.databinding.ItemIngredientBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
@@ -45,10 +46,13 @@ class IngredientAdapter(
             )
 
             binding.tvIngredientName.text = item.ingredientName
-            binding.tvStockPrimary.text =
+            binding.tvStockPrimary.text = if (item.category == IngredientCategory.UNIT_ITEM) {
+                "${item.formatCurrentStockUsage()} · ${item.formatPackageBreakdown()}"
+            } else {
                 "${item.formatCurrentStockUsage()} (${item.formatPackageBreakdown()})"
+            }
             binding.tvProcurementLabel.text =
-                "${item.procurementType.displayLabel} · ${CurrencyFormatter.format(item.packagePrice)}/${item.purchaseUnit}"
+                "${item.procurementType.displayLabel} · ${CurrencyFormatter.format(item.packagePrice)}/${item.purchaseUnit} (${item.formatUnitCost()})"
             binding.tvMinStockLabel.text = item.formatMinimumLabel()
             binding.progressStock.progress = item.stockProgressPercent()
 

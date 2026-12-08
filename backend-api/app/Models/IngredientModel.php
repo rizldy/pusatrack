@@ -14,6 +14,7 @@ class IngredientModel extends Model
         'ingredient_name',
         'purchase_unit',
         'package_size',
+        'package_price',
         'usage_unit',
         'current_stock',
         'minimum_stock',

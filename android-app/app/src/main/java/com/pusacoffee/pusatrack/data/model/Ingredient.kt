@@ -2,6 +2,7 @@ package com.pusacoffee.pusatrack.data.model
 
 import com.google.gson.annotations.SerializedName
 import java.math.BigDecimal
+import java.math.MathContext
 import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -19,6 +20,12 @@ enum class StockStatus(val label: String) {
     SAFE("Aman"),
     LOW("Menipis"),
     OUT("Habis")
+}
+
+enum class IngredientCategory {
+    LIQUID,
+    SOLID,
+    UNIT_ITEM
 }
 
 enum class StockMovementType(val apiValue: String, val displayLabel: String) {
@@ -62,19 +69,22 @@ data class Ingredient(
     @SerializedName("image_path")
     val imagePath: String? = null
 ) {
+    val category: IngredientCategory
+        get() = classifyUnit(usageUnit, purchaseUnit)
+
     /** Minimum stock expressed in usage unit (minimum_stock_packages * package_size). */
     val minimumStockUsage: Int
         get() = minimumStockPackages * packageSize
 
-    /** R-01: Full packages = currentStock / packageSize. */
+    /** Full packages = currentStock / packageSize. */
     val fullPackages: Int
         get() = if (packageSize > 0) currentStock / packageSize else 0
 
-    /** R-01: Open remainder = currentStock % packageSize. */
+    /** Open remainder = currentStock % packageSize. */
     val remainderUsage: Int
         get() = if (packageSize > 0) currentStock % packageSize else 0
 
-    /** Status: Habis (0), Menipis (0 < stock <= min), Aman (> min). */
+    /** Status: Habis (<= 0), Menipis (0 < stock <= min), Aman (> min). */
     val stockStatus: StockStatus
         get() = when {
             currentStock <= 0 -> StockStatus.OUT
@@ -87,34 +97,89 @@ data class Ingredient(
         get() = if (packageSize > 0) {
             BigDecimal.valueOf(packagePrice).divide(
                 BigDecimal.valueOf(packageSize.toLong()),
-                8,
+                6,
                 RoundingMode.HALF_UP
             )
         } else {
             BigDecimal.ZERO
         }
 
-    /** Formats stock as usage unit, e.g., "2.140 ml". */
-    fun formatCurrentStockUsage(): String = "${formatNumber(currentStock)} $usageUnit"
-
-    /** Formats stock in packages + remainder per R-01, e.g., "2 kotak + 300 ml". */
-    fun formatPackageBreakdown(): String {
-        return when {
-            currentStock <= 0 -> "0 $purchaseUnit"
-            fullPackages > 0 && remainderUsage > 0 ->
-                "${formatNumber(fullPackages)} $purchaseUnit + ${formatNumber(remainderUsage)} $usageUnit"
-            fullPackages > 0 ->
-                "${formatNumber(fullPackages)} $purchaseUnit"
-            else ->
-                "${formatNumber(remainderUsage)} $usageUnit"
+    /** Formats stock in usage unit, with helpful higher-unit hint for liquid/solid when >= 1000. */
+    fun formatCurrentStockUsage(): String {
+        val cleanUsage = usageUnit.trim()
+        val base = "${formatNumber(currentStock)} $cleanUsage"
+        return when (category) {
+            IngredientCategory.LIQUID -> {
+                val u = cleanUsage.lowercase(Locale.ROOT)
+                if ((u == "ml" || u == "milliliter") && currentStock >= 1000) {
+                    val liters = BigDecimal.valueOf(currentStock.toLong())
+                        .divide(BigDecimal.valueOf(1000), 2, RoundingMode.HALF_UP)
+                        .stripTrailingZeros()
+                        .toPlainString()
+                        .replace('.', ',')
+                    "$base ($liters L)"
+                } else {
+                    base
+                }
+            }
+            IngredientCategory.SOLID -> {
+                val u = cleanUsage.lowercase(Locale.ROOT)
+                if ((u == "g" || u == "gr" || u == "gram") && currentStock >= 1000) {
+                    val kg = BigDecimal.valueOf(currentStock.toLong())
+                        .divide(BigDecimal.valueOf(1000), 2, RoundingMode.HALF_UP)
+                        .stripTrailingZeros()
+                        .toPlainString()
+                        .replace('.', ',')
+                    "$base ($kg kg)"
+                } else {
+                    base
+                }
+            }
+            IngredientCategory.UNIT_ITEM -> base
         }
     }
 
-    /** Formats minimum stock, e.g., "min. 3 kotak". */
-    fun formatMinimumLabel(): String = "min. ${formatNumber(minimumStockPackages)} $purchaseUnit"
+    /**
+     * Formats breakdown relevant to item type:
+     * - UNIT_ITEM (cup, pcs, dll): emphasizes total pieces/units and package count clearly.
+     * - LIQUID & SOLID: shows full packages + remainder in usage unit.
+     */
+    fun formatPackageBreakdown(): String {
+        val cleanPurchase = purchaseUnit.trim()
+        val cleanUsage = usageUnit.trim()
 
-    /** Formats unit cost, e.g., "Rp 20,11" or "Rp 120". */
-    fun formatUnitCost(): String = formatUnitCostValue(unitCostDecimal)
+        if (category == IngredientCategory.UNIT_ITEM) {
+            return if (packageSize > 1 && fullPackages > 0) {
+                "${formatNumber(fullPackages)} $cleanPurchase (${formatNumber(currentStock)} $cleanUsage)"
+            } else {
+                "${formatNumber(currentStock)} $cleanUsage"
+            }
+        }
+
+        return when {
+            currentStock <= 0 -> "0 $cleanPurchase"
+            fullPackages > 0 && remainderUsage > 0 ->
+                "${formatNumber(fullPackages)} $cleanPurchase + ${formatNumber(remainderUsage)} $cleanUsage"
+            fullPackages > 0 ->
+                "${formatNumber(fullPackages)} $cleanPurchase"
+            else ->
+                "${formatNumber(remainderUsage)} $cleanUsage"
+        }
+    }
+
+    /** Formats minimum stock clearly for both package and usage unit. */
+    fun formatMinimumLabel(): String {
+        val cleanPurchase = purchaseUnit.trim()
+        val cleanUsage = usageUnit.trim()
+        return if (category == IngredientCategory.UNIT_ITEM && minimumStockUsage > 0) {
+            "min. ${formatNumber(minimumStockUsage)} $cleanUsage"
+        } else {
+            "min. ${formatNumber(minimumStockPackages)} $cleanPurchase"
+        }
+    }
+
+    /** Formats unit cost per usage unit, e.g., "Rp 150/g" or "Rp 13,33/ml". */
+    fun formatUnitCost(): String = "${formatUnitCostValue(unitCostDecimal)}/${usageUnit.trim()}"
 
     /** Progress percentage relative to 2x minimum stock (capped 0..100) for visual bar. */
     fun stockProgressPercent(): Int {
@@ -133,15 +198,38 @@ data class Ingredient(
         private val intFormatter = DecimalFormat("#,##0", idSymbols)
         private val decFormatter = DecimalFormat("#,##0.##", idSymbols)
 
+        fun classifyUnit(usageUnit: String, purchaseUnit: String = ""): IngredientCategory {
+            val u = usageUnit.trim().lowercase(Locale.ROOT)
+            val p = purchaseUnit.trim().lowercase(Locale.ROOT)
+
+            val liquidUnits = setOf("ml", "milliliter", "l", "liter", "cc")
+            val solidUnits = setOf("g", "gr", "gram", "kg", "kilogram", "ons")
+            val itemUnits = setOf("cup", "pcs", "pc", "buah", "lembar", "pack", "pak", "box", "kotak", "botol", "sachet", "pouch", "kaleng")
+
+            return when {
+                u in liquidUnits -> IngredientCategory.LIQUID
+                u in solidUnits -> IngredientCategory.SOLID
+                u in itemUnits || p in itemUnits -> IngredientCategory.UNIT_ITEM
+                else -> IngredientCategory.SOLID
+            }
+        }
+
         fun formatNumber(value: Int): String = intFormatter.format(value)
 
         fun formatUnitCostValue(cost: BigDecimal): String {
-            val rounded = cost.setScale(2, RoundingMode.HALF_UP)
-            val stripped = rounded.stripTrailingZeros()
-            return if (stripped.scale() <= 0) {
-                "Rp ${intFormatter.format(rounded.toLong())}"
+            if (cost.compareTo(BigDecimal.ZERO) <= 0) return "Rp 0"
+            val rounded = if (cost.compareTo(BigDecimal.ONE) < 0) {
+                cost.round(MathContext(3, RoundingMode.HALF_UP)).stripTrailingZeros()
             } else {
-                "Rp ${decFormatter.format(rounded.toDouble())}"
+                cost.setScale(2, RoundingMode.HALF_UP).stripTrailingZeros()
+            }
+            val plain = rounded.toPlainString()
+            return if (!plain.contains('.')) {
+                "Rp ${intFormatter.format(plain.toLongOrNull() ?: 0L)}"
+            } else {
+                val parts = plain.split('.')
+                val intPart = intFormatter.format(parts[0].toLongOrNull() ?: 0L)
+                "Rp $intPart,${parts[1]}"
             }
         }
     }
