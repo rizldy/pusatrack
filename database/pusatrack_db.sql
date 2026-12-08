@@ -52,15 +52,6 @@ CREATE TABLE IF NOT EXISTS `expenses` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table pusatrack_db.expense_categories
-CREATE TABLE IF NOT EXISTS `expense_categories` (
-  `category_id` int NOT NULL AUTO_INCREMENT,
-  `category_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  PRIMARY KEY (`category_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Data exporting was unselected.
-
 -- Dumping structure for table pusatrack_db.ingredients
 CREATE TABLE IF NOT EXISTS `ingredients` (
   `ingredient_id` int NOT NULL AUTO_INCREMENT,
