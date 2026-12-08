@@ -54,10 +54,10 @@ interface ApiService {
     ): Response<ApiResponse<LoginResponseData>>
 
     @POST("auth/logout")
-    suspend fun logout(): Response<ApiResponse<Unit>>
+    suspend fun logout(): Response<ApiResponse<Any?>>
 
     @GET("auth/me")
-    suspend fun getMe(): Response<ApiResponse<LoginResponseData>>
+    suspend fun getMe(): Response<ApiResponse<User>>
 
     // M2 — Dashboard Summary
     @GET("dashboard/summary")
@@ -219,12 +219,12 @@ interface ApiService {
     suspend fun getNotifications(): Response<ApiResponse<List<AppNotification>>>
 
     @POST("notifications/read")
-    suspend fun markNotificationsRead(): Response<ApiResponse<Unit>>
+    suspend fun markNotificationsRead(): Response<ApiResponse<Any?>>
 
     @POST("devices")
     suspend fun registerDeviceToken(
         @Body request: DeviceTokenRequest
-    ): Response<ApiResponse<Unit>>
+    ): Response<ApiResponse<Any?>>
 
     // M12 — Account Management (L33-L39)
     @GET("users")
@@ -245,7 +245,7 @@ interface ApiService {
     suspend fun resetUserPassword(
         @Path("id") id: Int,
         @Body request: ResetPasswordRequest
-    ): Response<ApiResponse<Unit>>
+    ): Response<ApiResponse<Any?>>
 
     @PATCH("users/{id}/status")
     suspend fun updateUserStatus(

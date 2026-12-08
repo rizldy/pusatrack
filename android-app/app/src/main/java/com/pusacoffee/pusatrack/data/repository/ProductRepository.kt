@@ -23,6 +23,23 @@ object ProductRepository {
     fun getProductById(id: Int): Product? =
         _products.value.find { it.productId == id }
 
+    suspend fun fetchProductsFromApi(): RepoResult<List<Product>> {
+        val apiService = com.pusacoffee.pusatrack.data.api.RetrofitClient.getInstance()
+            ?: return RepoResult.Success(_products.value)
+        return try {
+            val response = apiService.getProducts()
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
+                _products.value = body.data
+                RepoResult.Success(body.data)
+            } else {
+                RepoResult.Success(_products.value)
+            }
+        } catch (_: Exception) {
+            RepoResult.Success(_products.value)
+        }
+    }
+
     fun calculateProductCost(product: Product): ProductCostSummary {
         return RecipeCalculator.calculate(
             sellingPrice = product.sellingPrice,
@@ -117,30 +134,5 @@ object ProductRepository {
         nextProductId = 3
     }
 
-    private fun seedProducts(): List<Product> = listOf(
-        Product(
-            productId = 1,
-            productName = "Kopi Susu",
-            sellingPrice = 10_000L,
-            isActive = true,
-            recipes = listOf(
-                RecipeItem(ingredientId = 2, quantityRequired = 18),  // 18 g Bubuk Kopi
-                RecipeItem(ingredientId = 3, quantityRequired = 150), // 150 ml Susu UHT
-                RecipeItem(ingredientId = 4, quantityRequired = 1)    // 1 pcs Cup Plastik 12 oz
-            ),
-            imagePath = "img_menu_kopi_susu"
-        ),
-        Product(
-            productId = 2,
-            productName = "Strawberry",
-            sellingPrice = 10_000L,
-            isActive = true,
-            recipes = listOf(
-                RecipeItem(ingredientId = 1, quantityRequired = 15),  // 15 g Bubuk Strawberry
-                RecipeItem(ingredientId = 3, quantityRequired = 150), // 150 ml Susu UHT
-                RecipeItem(ingredientId = 4, quantityRequired = 1)    // 1 pcs Cup Plastik 12 oz
-            ),
-            imagePath = "img_menu_strawberry"
-        )
-    )
+    private fun seedProducts(): List<Product> = emptyList()
 }

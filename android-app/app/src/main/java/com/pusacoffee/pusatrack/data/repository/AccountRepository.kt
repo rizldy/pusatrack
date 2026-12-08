@@ -33,6 +33,23 @@ object AccountRepository {
 
     fun getUserById(userId: Int): User? = _users.value.find { it.userId == userId }
 
+    suspend fun fetchUsersFromApi(): RepoResult<List<User>> {
+        val apiService = com.pusacoffee.pusatrack.data.api.RetrofitClient.getInstance()
+            ?: return RepoResult.Success(_users.value)
+        return try {
+            val response = apiService.getUsers()
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
+                _users.value = body.data
+                RepoResult.Success(body.data)
+            } else {
+                RepoResult.Success(_users.value)
+            }
+        } catch (_: Exception) {
+            RepoResult.Success(_users.value)
+        }
+    }
+
     fun authenticate(username: String, password: String): User? {
         val cleanUsername = username.trim()
         val matched = accountsStore.find {
@@ -201,27 +218,7 @@ object AccountRepository {
 
     private fun seedInitialAccounts() {
         accountsStore.clear()
-        accountsStore.addAll(
-            listOf(
-                StoredAccount(
-                    user = User(1, "natashya", "Natashya Rosario", isActive = true, createdAtLabel = "1 Nov 2026"),
-                    password = DEFAULT_SEED_PASSWORD
-                ),
-                StoredAccount(
-                    user = User(2, "afdal", "Afdal Rizaldy", isActive = true, createdAtLabel = "1 Nov 2026"),
-                    password = DEFAULT_SEED_PASSWORD
-                ),
-                StoredAccount(
-                    user = User(3, "raidah", "Raidah Syahirah", isActive = true, createdAtLabel = "1 Nov 2026"),
-                    password = DEFAULT_SEED_PASSWORD
-                ),
-                StoredAccount(
-                    user = User(4, "rizky", "Rizky Pratama", isActive = false, createdAtLabel = "1 Nov 2026"),
-                    password = DEFAULT_SEED_PASSWORD
-                )
-            )
-        )
-        nextUserId = 5
+        nextUserId = 1
         publishUsers()
     }
 

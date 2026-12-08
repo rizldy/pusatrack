@@ -22,6 +22,8 @@ object RetrofitClient {
         }
     }
 
+    fun getInstance(): ApiService? = apiServiceInstance
+
     private fun buildRetrofit(context: Context): Retrofit {
         val sessionManager = SessionManager(context)
         val loggingInterceptor = HttpLoggingInterceptor().apply {

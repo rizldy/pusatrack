@@ -34,6 +34,22 @@ object ExpenseRepository {
 
     fun getAllBatches(): List<ExpenseBatch> = _batches.value
 
+    suspend fun fetchCategoriesFromApi(): RepoResult<List<ExpenseCategory>> {
+        val apiService = com.pusacoffee.pusatrack.data.api.RetrofitClient.getInstance()
+            ?: return RepoResult.Success(categories)
+        return try {
+            val response = apiService.getExpenseCategories()
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
+                RepoResult.Success(body.data)
+            } else {
+                RepoResult.Success(categories)
+            }
+        } catch (_: Exception) {
+            RepoResult.Success(categories)
+        }
+    }
+
     fun getTodaySummary(): TodayExpenseSummary {
         val todayLabel = DateFormatter.formatDate(Date())
         val todayBatches = _batches.value.filter { it.dateLabel == todayLabel }
@@ -113,29 +129,5 @@ object ExpenseRepository {
         val itemCount: Int
     )
 
-    private fun seedBatches(): List<ExpenseBatch> {
-        val millis = Calendar.getInstance(DateFormatter.WITA_TIMEZONE).apply {
-            set(Calendar.HOUR_OF_DAY, 8)
-            set(Calendar.MINUTE, 50)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-        val date = Date(millis)
-        return listOf(
-            ExpenseBatch(
-                batchId = 1,
-                userId = 1,
-                userName = "Natashya Rosario",
-                paymentMethod = PaymentMethod.CASH,
-                expenseDateMillis = millis,
-                dateLabel = DateFormatter.formatDate(date),
-                timeLabel = "08:50",
-                items = listOf(
-                    ExpenseItem(1, "Es Batu", 25_000L, "2 kantong"),
-                    ExpenseItem(2, "Konsumsi", 15_000L, "Air galon")
-                ),
-                status = "SAVED"
-            )
-        )
-    }
+    private fun seedBatches(): List<ExpenseBatch> = emptyList()
 }

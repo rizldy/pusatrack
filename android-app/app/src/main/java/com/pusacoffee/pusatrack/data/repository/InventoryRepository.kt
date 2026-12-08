@@ -52,6 +52,24 @@ object InventoryRepository {
             it.isActive && (it.stockStatus == StockStatus.LOW || it.stockStatus == StockStatus.OUT)
         }
 
+    suspend fun fetchIngredientsFromApi(): RepoResult<List<Ingredient>> {
+        val apiService = com.pusacoffee.pusatrack.data.api.RetrofitClient.getInstance()
+            ?: return RepoResult.Success(_ingredients.value)
+        return try {
+            val response = apiService.getIngredients()
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
+                _ingredients.value = body.data
+                NotificationRepository.refresh()
+                RepoResult.Success(body.data)
+            } else {
+                RepoResult.Success(_ingredients.value)
+            }
+        } catch (_: Exception) {
+            RepoResult.Success(_ingredients.value)
+        }
+    }
+
     fun addIngredient(
         name: String,
         purchaseUnit: String,
@@ -164,8 +182,8 @@ object InventoryRepository {
         }
         val duplicate = _ingredients.value.any {
             it.isActive &&
-                it.ingredientId != ingredientId &&
-                it.ingredientName.equals(trimmedName, ignoreCase = true)
+                    it.ingredientId != ingredientId &&
+                    it.ingredientName.equals(trimmedName, ignoreCase = true)
         }
         if (duplicate) {
             return RepoResult.Error("Nama bahan baku sudah digunakan.")
@@ -471,146 +489,7 @@ object InventoryRepository {
         nextMovementId = 10
     }
 
-    private fun seedIngredients(): List<Ingredient> = listOf(
-        Ingredient(
-            ingredientId = 1,
-            ingredientName = "Bubuk Strawberry",
-            purchaseUnit = "bungkus",
-            packageSize = 500,
-            usageUnit = "g",
-            currentStock = 2985,
-            minimumStockPackages = 2,
-            packagePrice = 85_000L,
-            procurementType = ProcurementType.SUPPLIED,
-            imagePath = "img_ing_bubuk_strawberry"
-        ),
-        Ingredient(
-            ingredientId = 2,
-            ingredientName = "Bubuk Kopi",
-            purchaseUnit = "pak",
-            packageSize = 1000,
-            usageUnit = "g",
-            currentStock = 17964,
-            minimumStockPackages = 3,
-            packagePrice = 120_000L,
-            procurementType = ProcurementType.SUPPLIED,
-            imagePath = "img_ing_bubuk_kopi"
-        ),
-        Ingredient(
-            ingredientId = 3,
-            ingredientName = "Susu UHT Full Cream",
-            purchaseUnit = "kotak",
-            packageSize = 920,
-            usageUnit = "ml",
-            currentStock = 2140,
-            minimumStockPackages = 3,
-            packagePrice = 18_500L,
-            procurementType = ProcurementType.DIRECT,
-            imagePath = "img_ing_susu_uht"
-        ),
-        Ingredient(
-            ingredientId = 4,
-            ingredientName = "Cup Plastik 12 oz",
-            purchaseUnit = "pak",
-            packageSize = 50,
-            usageUnit = "pcs",
-            currentStock = 57,
-            minimumStockPackages = 2,
-            packagePrice = 25_000L,
-            procurementType = ProcurementType.SUPPLIED,
-            imagePath = "img_ing_cup_plastik"
-        )
-    )
+    private fun seedIngredients(): List<Ingredient> = emptyList()
 
-    private fun seedMovements(): List<StockMovement> = listOf(
-        // Most recent first (TRX-0015 from PRD TC-02)
-        StockMovement(
-            movementId = 8,
-            ingredientId = 3,
-            movementType = StockMovementType.SALE,
-            quantity = -450,
-            stockBefore = 2590,
-            stockAfter = 2140,
-            referenceLabel = "TRX-0015",
-            userName = "Natashya Rosario",
-            dateTimeLabel = "Rab, 18 Nov 2026 · 09:38"
-        ),
-        StockMovement(
-            movementId = 7,
-            ingredientId = 4,
-            movementType = StockMovementType.SALE,
-            quantity = -3,
-            stockBefore = 60,
-            stockAfter = 57,
-            referenceLabel = "TRX-0015",
-            userName = "Natashya Rosario",
-            dateTimeLabel = "Rab, 18 Nov 2026 · 09:38"
-        ),
-        StockMovement(
-            movementId = 6,
-            ingredientId = 2,
-            movementType = StockMovementType.SALE,
-            quantity = -36,
-            stockBefore = 18000,
-            stockAfter = 17964,
-            referenceLabel = "TRX-0015",
-            userName = "Natashya Rosario",
-            dateTimeLabel = "Rab, 18 Nov 2026 · 09:38"
-        ),
-        StockMovement(
-            movementId = 5,
-            ingredientId = 1,
-            movementType = StockMovementType.SALE,
-            quantity = -15,
-            stockBefore = 3000,
-            stockAfter = 2985,
-            referenceLabel = "TRX-0015",
-            userName = "Natashya Rosario",
-            dateTimeLabel = "Rab, 18 Nov 2026 · 09:38"
-        ),
-        StockMovement(
-            movementId = 4,
-            ingredientId = 3,
-            movementType = StockMovementType.DIRECT_PURCHASE,
-            quantity = 2760,
-            stockBefore = 750,
-            stockAfter = 3510,
-            referenceLabel = "Indomaret BTP (+3 kotak)",
-            userName = "Afdal Rizaldy",
-            dateTimeLabel = "Sen, 16 Nov 2026 · 08:20"
-        ),
-        StockMovement(
-            movementId = 3,
-            ingredientId = 2,
-            movementType = StockMovementType.PURCHASE,
-            quantity = 8000,
-            stockBefore = 10000,
-            stockAfter = 18000,
-            referenceLabel = "PSN-013",
-            userName = "Raidah Syahirah",
-            dateTimeLabel = "Sab, 14 Nov 2026 · 11:15"
-        ),
-        StockMovement(
-            movementId = 2,
-            ingredientId = 1,
-            movementType = StockMovementType.PURCHASE,
-            quantity = 3000,
-            stockBefore = 0,
-            stockAfter = 3000,
-            referenceLabel = "PSN-013",
-            userName = "Raidah Syahirah",
-            dateTimeLabel = "Sab, 14 Nov 2026 · 11:15"
-        ),
-        StockMovement(
-            movementId = 1,
-            ingredientId = 4,
-            movementType = StockMovementType.OPENING_STOCK,
-            quantity = 100,
-            stockBefore = 0,
-            stockAfter = 100,
-            referenceLabel = "Stok awal (2 pak)",
-            userName = "Natashya Rosario",
-            dateTimeLabel = "Jum, 13 Nov 2026 · 07:45"
-        )
-    )
+    private fun seedMovements(): List<StockMovement> = emptyList()
 }

@@ -79,8 +79,9 @@ class HomeFragment : Fragment() {
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
-                delay(300L)
+                binding.swipeRefresh.isRefreshing = true
+                InventoryRepository.fetchIngredientsFromApi()
+                ProductRepository.fetchProductsFromApi()
                 if (_binding == null) return@launch
                 NotificationRepository.refresh()
                 bindHeader()

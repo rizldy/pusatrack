@@ -10,13 +10,13 @@ class AuthInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
-        val username = sessionManager.getUsername()
+        val token = sessionManager.getAuthToken()
 
         val requestBuilder = originalRequest.newBuilder()
             .header("Accept", "application/json")
 
-        if (!username.isNullOrBlank()) {
-            requestBuilder.header("Authorization", username)
+        if (!token.isNullOrBlank()) {
+            requestBuilder.header("Authorization", "Bearer $token")
         }
 
         return chain.proceed(requestBuilder.build())

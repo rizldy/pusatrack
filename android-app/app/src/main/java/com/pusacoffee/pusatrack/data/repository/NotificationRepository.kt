@@ -119,6 +119,24 @@ object NotificationRepository {
         refresh()
     }
 
+    suspend fun fetchNotificationsFromApi(): RepoResult<List<AppNotification>> {
+        val apiService = com.pusacoffee.pusatrack.data.api.RetrofitClient.getInstance()
+            ?: return RepoResult.Success(_notifications.value)
+        return try {
+            val response = apiService.getNotifications()
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
+                _notifications.value = body.data
+                _unreadCount.value = body.data.count { !it.isRead }
+                RepoResult.Success(body.data)
+            } else {
+                RepoResult.Success(_notifications.value)
+            }
+        } catch (_: Exception) {
+            RepoResult.Success(_notifications.value)
+        }
+    }
+
     fun resetForTesting() {
         readIds.clear()
         refresh()

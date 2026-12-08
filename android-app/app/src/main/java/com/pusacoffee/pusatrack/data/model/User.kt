@@ -23,9 +23,26 @@ data class LoginRequest(
 )
 
 data class LoginResponseData(
-    @SerializedName("user")
-    val user: User
-)
+    @SerializedName("user_id")
+    val userId: Int,
+    @SerializedName("username")
+    val username: String,
+    @SerializedName("full_name")
+    val fullName: String,
+    @SerializedName("is_active")
+    val isActive: Int = 1,
+    @SerializedName("token")
+    val token: String
+) {
+    fun toUser(): User {
+        return User(
+            userId = userId,
+            username = username,
+            fullName = fullName,
+            isActive = isActive == 1
+        )
+    }
+}
 
 data class CreateUserRequest(
     @SerializedName("full_name")
