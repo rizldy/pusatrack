@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -20,13 +21,13 @@ import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
+import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentInventoryBinding
 import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class InventoryFragment : Fragment() {
@@ -60,6 +61,7 @@ class InventoryFragment : Fragment() {
         setupRecyclerView()
         setupControls()
         observeIngredients()
+        fetchIngredientsInitial()
     }
 
     private fun setupRecyclerView() {
@@ -149,6 +151,24 @@ class InventoryFragment : Fragment() {
         }
     }
 
+    private fun fetchIngredientsInitial() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            binding.swipeRefresh.isRefreshing = true
+            try {
+                when (val result = InventoryRepository.fetchIngredientsFromApi(requireContext())) {
+                    is RepoResult.Success -> Unit
+                    is RepoResult.Error -> {
+                        if (_binding != null) {
+                            Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            } finally {
+                _binding?.swipeRefresh?.isRefreshing = false
+            }
+        }
+    }
+
     private fun updateCountsAndBanner() {
         val total = allIngredients.size
         val safeCount = allIngredients.count { it.stockStatus == StockStatus.SAFE }
@@ -178,7 +198,7 @@ class InventoryFragment : Fragment() {
         val filtered = allIngredients.filter { item ->
             val matchesStatus = selectedFilter == null || item.stockStatus == selectedFilter
             val matchesQuery = searchQuery.isEmpty() ||
-                item.ingredientName.contains(searchQuery, ignoreCase = true)
+                    item.ingredientName.contains(searchQuery, ignoreCase = true)
             matchesStatus && matchesQuery
         }
         adapter.submitList(filtered)
@@ -190,8 +210,14 @@ class InventoryFragment : Fragment() {
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
-                delay(300L)
+                when (val result = InventoryRepository.fetchIngredientsFromApi(requireContext())) {
+                    is RepoResult.Success -> Unit
+                    is RepoResult.Error -> {
+                        if (_binding != null) {
+                            Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
                 if (_binding == null) return@launch
                 NotificationRepository.refresh()
                 allIngredients = InventoryRepository.ingredients.value.filter { it.isActive }

@@ -1,8 +1,10 @@
 package com.pusacoffee.pusatrack.data.api
 
 import android.content.Context
+import com.google.gson.GsonBuilder
 import com.pusacoffee.pusatrack.BuildConfig
 import com.pusacoffee.pusatrack.data.local.SessionManager
+import com.pusacoffee.pusatrack.data.model.Ingredient
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -42,10 +44,17 @@ object RetrofitClient {
             .writeTimeout(20, TimeUnit.SECONDS)
             .build()
 
+        val gson = GsonBuilder()
+            .registerTypeAdapter(
+                Ingredient::class.java,
+                IngredientJsonDeserializer()
+            )
+            .create()
+
         return Retrofit.Builder()
             .baseUrl(BuildConfig.BASE_URL)
             .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
     }
 }

@@ -9,7 +9,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pusacoffee.pusatrack.MainActivity
@@ -36,7 +35,6 @@ import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
@@ -80,8 +78,7 @@ class HomeFragment : Fragment() {
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 binding.swipeRefresh.isRefreshing = true
-                InventoryRepository.fetchIngredientsFromApi()
-                ProductRepository.fetchProductsFromApi()
+                InventoryRepository.fetchIngredientsFromApi(requireContext())
                 if (_binding == null) return@launch
                 NotificationRepository.refresh()
                 bindHeader()
@@ -167,7 +164,7 @@ class HomeFragment : Fragment() {
     private fun bindLowStock(ingredients: List<Ingredient>) {
         val lowOrOut = ingredients.filter {
             it.isActive &&
-                (it.stockStatus == StockStatus.LOW || it.stockStatus == StockStatus.OUT)
+                    (it.stockStatus == StockStatus.LOW || it.stockStatus == StockStatus.OUT)
         }
         val count = lowOrOut.size
         binding.bannerLowStock.isVisible = count > 0

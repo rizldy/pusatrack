@@ -1,5 +1,8 @@
 package com.pusacoffee.pusatrack.data.repository
 
+import android.content.Context
+import android.util.Log
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.ActivityType
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.ProcurementType
@@ -21,10 +24,12 @@ sealed class RepoResult<out T> {
 }
 
 /**
- * Shared in-memory repository for MS-1 Inventory (L10-L14).
+ * Shared repository for MS-1 Inventory (L10-L14).
  * Uses singleton state so changes propagate immediately across Inventory, Products (HPP), and Home.
  */
 object InventoryRepository {
+
+    private const val TAG = "PUSATRACK_API"
 
     private val _ingredients = MutableStateFlow(seedIngredients())
     val ingredients: StateFlow<List<Ingredient>> = _ingredients.asStateFlow()
@@ -52,21 +57,51 @@ object InventoryRepository {
             it.isActive && (it.stockStatus == StockStatus.LOW || it.stockStatus == StockStatus.OUT)
         }
 
-    suspend fun fetchIngredientsFromApi(): RepoResult<List<Ingredient>> {
-        val apiService = com.pusacoffee.pusatrack.data.api.RetrofitClient.getInstance()
-            ?: return RepoResult.Success(_ingredients.value)
+    suspend fun fetchIngredientsFromApi(
+        context: Context? = null,
+        status: String? = null,
+        query: String? = null
+    ): RepoResult<List<Ingredient>> {
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+
+        if (apiService == null) {
+            val msg = "RetrofitClient belum terinisialisasi"
+            Log.e(TAG, "GET ingredients gagal -> $msg")
+            return RepoResult.Error(msg)
+        }
+
         return try {
-            val response = apiService.getIngredients()
-            val body = response.body()
-            if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
-                _ingredients.value = body.data
-                NotificationRepository.refresh()
-                RepoResult.Success(body.data)
-            } else {
-                RepoResult.Success(_ingredients.value)
+            val response = apiService.getIngredients(status = status, query = query)
+            if (!response.isSuccessful) {
+                val errBody = response.errorBody()?.string()
+                val msg = "HTTP ${response.code()}: ${errBody ?: response.message()}"
+                Log.e(TAG, "GET ingredients gagal -> $msg")
+                return RepoResult.Error(msg)
             }
-        } catch (_: Exception) {
-            RepoResult.Success(_ingredients.value)
+
+            val body = response.body()
+            if (body == null) {
+                val msg = "Response body null saat GET ingredients (cek struktur JSON / deserialisasi)"
+                Log.e(TAG, "GET ingredients gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            if (!body.isSuccess) {
+                val msg = body.message ?: "API mengembalikan status bukan success"
+                Log.e(TAG, "GET ingredients gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            val items = body.data.orEmpty()
+            _ingredients.value = items
+            NotificationRepository.refresh()
+            Log.d(TAG, "GET ingredients sukses, jumlah item: ${items.size}")
+            RepoResult.Success(items)
+        } catch (e: Exception) {
+            val msg = "Error GET ingredients: ${e.javaClass.simpleName} - ${e.message}"
+            Log.e(TAG, msg, e)
+            RepoResult.Error(msg)
         }
     }
 
@@ -216,7 +251,6 @@ object InventoryRepository {
         _ingredients.value = _ingredients.value.map {
             if (it.ingredientId == ingredientId) updated else it
         }
-        NotificationRepository.refresh()
         NotificationRepository.refresh()
         return RepoResult.Success(updated)
     }
