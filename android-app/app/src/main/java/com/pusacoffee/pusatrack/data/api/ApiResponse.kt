@@ -16,6 +16,41 @@ data class ApiResponse<T>(
 ) {
     val isSuccess: Boolean
         get() = status.equals("success", ignoreCase = true)
+
+    companion object {
+        fun parseError(
+            code: Int,
+            bodyMessage: String?,
+            rawErrorBody: String?,
+            fallback: String = "Terjadi kesalahan"
+        ): String {
+            val candidate = bodyMessage?.trim().takeUnless { it.isNullOrEmpty() }
+                ?: rawErrorBody?.trim().orEmpty()
+
+            val looksLikeRawCode = candidate.isEmpty() ||
+                    candidate.startsWith("<") ||
+                    (candidate.startsWith("{") && candidate.contains("\"trace\"", ignoreCase = true)) ||
+                    candidate.contains("<html>", ignoreCase = true) ||
+                    candidate.contains("<!doctype", ignoreCase = true) ||
+                    candidate.contains("SQLSTATE", ignoreCase = true) ||
+                    candidate.contains("Cannot delete or update a parent row", ignoreCase = true) ||
+                    candidate.contains("a foreign key constraint fails", ignoreCase = true) ||
+                    candidate.contains("CodeIgniter\\", ignoreCase = true) ||
+                    candidate.contains("Exception", ignoreCase = true)
+
+            if (looksLikeRawCode) {
+                return when (code) {
+                    400, 409, 422 -> "Data tidak dapat dihapus karena masih digunakan pada data lain."
+                    401 -> "Sesi berakhir. Silakan login ulang."
+                    403 -> "Anda tidak memiliki izin untuk melakukan aksi ini."
+                    404 -> "Data tidak ditemukan."
+                    else -> "$fallback (Kode $code)"
+                }
+            }
+
+            return if (candidate.length <= 180) candidate else "$fallback (Kode $code)"
+        }
+    }
 }
 
 data class ApiMeta(

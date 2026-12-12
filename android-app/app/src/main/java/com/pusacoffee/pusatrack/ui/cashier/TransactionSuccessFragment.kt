@@ -9,10 +9,12 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.navigation.NavOptions
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.Ingredient
+import com.pusacoffee.pusatrack.data.model.Sale
 import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentTransactionSuccessBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
@@ -20,11 +22,14 @@ import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.launch
 
 class TransactionSuccessFragment : Fragment() {
 
     private var _binding: FragmentTransactionSuccessBinding? = null
     private val binding get() = _binding!!
+
+    private var currentSale: Sale? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,12 +49,51 @@ class TransactionSuccessFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val saleId = arguments?.getInt("saleId", -1) ?: -1
-        val sale = SalesRepository.getSaleById(saleId)
-        if (sale == null) {
+        if (saleId <= 0) {
             findNavController().navigateUp()
             return
         }
 
+        val cachedSale = SalesRepository.getSaleById(saleId)
+        if (cachedSale != null) {
+            bindSale(cachedSale)
+        } else {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val apiService = RetrofitClient.getInstance() ?: RetrofitClient.getApiService(requireContext())
+                val fetched = runCatching {
+                    val res = apiService.getSaleDetail(saleId)
+                    if (res.isSuccessful && res.body()?.isSuccess == true) res.body()?.data else null
+                }.getOrNull()
+
+                if (_binding == null) return@launch
+                if (fetched != null) {
+                    bindSale(fetched)
+                } else {
+                    findNavController().navigateUp()
+                }
+            }
+        }
+
+        binding.btnNewTransaction.setOnClickListener {
+            val navOptions = MotionHelper.fadeNavOptions(
+                popUpToId = R.id.cashierFragment,
+                inclusive = false,
+                launchSingleTop = true
+            )
+            findNavController().navigate(R.id.cashierFragment, null, navOptions)
+        }
+
+        binding.btnViewSaleDetail.setOnClickListener {
+            val targetId = currentSale?.saleId ?: saleId
+            findNavController().navigatePush(
+                R.id.transactionDetailFragment,
+                bundleOf("saleId" to targetId)
+            )
+        }
+    }
+
+    private fun bindSale(sale: Sale) {
+        currentSale = sale
         binding.tvSuccessSubtitle.text =
             "${sale.saleNumber} · ${CurrencyFormatter.format(sale.totalAmount)} · ${sale.paymentMethod.displayLabel}"
 
@@ -85,22 +129,6 @@ class TransactionSuccessFragment : Fragment() {
                 row.addView(deltaTv)
                 binding.containerStockEffects.addView(row)
             }
-        }
-
-        binding.btnNewTransaction.setOnClickListener {
-            val navOptions = MotionHelper.fadeNavOptions(
-                popUpToId = R.id.cashierFragment,
-                inclusive = false,
-                launchSingleTop = true
-            )
-            findNavController().navigate(R.id.cashierFragment, null, navOptions)
-        }
-
-        binding.btnViewSaleDetail.setOnClickListener {
-            findNavController().navigatePush(
-                R.id.transactionDetailFragment,
-                bundleOf("saleId" to sale.saleId)
-            )
         }
     }
 

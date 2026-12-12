@@ -1,7 +1,6 @@
 package com.pusacoffee.pusatrack.utils
 
 import com.pusacoffee.pusatrack.data.model.FinancePeriod
-import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.StockMovementType
 import com.pusacoffee.pusatrack.data.repository.ExpenseRepository
 import com.pusacoffee.pusatrack.data.repository.FinanceRepository
@@ -245,7 +244,7 @@ object XlsxReportGenerator {
 
             ReportSheetOption.OPERATIONAL_EXPENSES -> {
                 val rows = mutableListOf(
-                    listOf("Tanggal", "Jam", "Pengguna", "Metode", "Kategori", "Nominal", "Keterangan")
+                    listOf("Tanggal", "Jam", "Pengguna", "Metode", "Nama Pengeluaran", "Nominal", "Keterangan")
                 )
                 for (batch in ExpenseRepository.getAllBatches()) {
                     for (item in batch.items) {
@@ -255,7 +254,7 @@ object XlsxReportGenerator {
                                 batch.timeLabel,
                                 batch.userName,
                                 batch.paymentMethod.displayLabel,
-                                item.categoryName,
+                                item.expenseName ?: item.categoryName.orEmpty(),
                                 CurrencyFormatter.format(item.amount),
                                 item.description ?: "-"
                             )
@@ -269,7 +268,7 @@ object XlsxReportGenerator {
                 val summary = FinanceRepository.getSummary(FinancePeriod.MONTHLY)
                 listOf(
                     listOf("Komponen Keuangan", "Nilai", "Catatan"),
-                    listOf("Periode", summary.periodLabel, "Dibuat $generatedAt"),
+                    listOf("Periode", summary.safePeriodLabel.ifBlank { FinancePeriod.MONTHLY.displayLabel }, "Dibuat $generatedAt"),
                     listOf("Total Penjualan", CurrencyFormatter.format(summary.totalSales), "Tunai + QRIS"),
                     listOf("HPP (Bahan Baku)", CurrencyFormatter.format(summary.totalHpp), "Snapshot resep"),
                     listOf("Laba Kotor", CurrencyFormatter.format(summary.grossProfit), "Penjualan - HPP"),

@@ -25,7 +25,7 @@ data class Product(
     val isActive: Boolean = true,
     @SerializedName("recipes")
     val recipes: List<RecipeItem> = emptyList(),
-    @SerializedName("image_path")
+    @SerializedName(value = "image_url", alternate = ["image_path"])
     val imagePath: String? = null
 )
 
@@ -51,7 +51,9 @@ data class ProductUpsertRequest(
     @SerializedName("is_active")
     val isActive: Boolean,
     @SerializedName("recipes")
-    val recipes: List<RecipeItem>
+    val recipes: List<RecipeItem>,
+    @SerializedName("image_url")
+    val imageUrl: String? = null
 )
 
 object RecipeCalculator {

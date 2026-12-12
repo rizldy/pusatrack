@@ -2,9 +2,11 @@ package com.pusacoffee.pusatrack.ui.inventory
 
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -14,12 +16,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pusacoffee.pusatrack.R
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.IngredientCategory
 import com.pusacoffee.pusatrack.data.model.ProcurementType
 import com.pusacoffee.pusatrack.data.model.StockStatus
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
+import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentIngredientDetailBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.ImageLoader
@@ -53,7 +58,12 @@ class IngredientDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        RetrofitClient.getApiService(requireContext())
         ingredientId = arguments?.getInt("ingredientId", -1) ?: -1
+        if (ingredientId <= 0) {
+            findNavController().navigateUp()
+            return
+        }
 
         binding.btnBack.setOnClickListener {
             findNavController().navigateUp()
@@ -69,14 +79,65 @@ class IngredientDetailFragment : Fragment() {
             )
         }
 
-        binding.btnAddStock.setOnClickListener {
-            findNavController().navigatePush(
-                R.id.addStockFragment,
-                bundleOf("ingredientId" to ingredientId)
-            )
+        binding.btnDeleteIngredient.setOnClickListener {
+            val currentIngredient = InventoryRepository.getIngredientById(ingredientId)
+            val labelName = currentIngredient?.ingredientName ?: "bahan baku ini"
+
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Hapus Bahan Baku")
+                .setMessage("Yakin ingin menghapus \"$labelName\"?")
+                .setNegativeButton("Batal", null)
+                .setPositiveButton("Hapus") { _, _ ->
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        binding.btnDeleteIngredient.isEnabled = false
+                        try {
+                            when (
+                                val res = InventoryRepository.deleteIngredientFromApi(
+                                    ingredientId = ingredientId,
+                                    context = requireContext()
+                                )
+                            ) {
+                                is RepoResult.Success -> {
+                                    if (_binding != null && isAdded) {
+                                        Toast.makeText(
+                                            requireContext(),
+                                            "Bahan baku berhasil dihapus",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                        findNavController().navigateUp()
+                                    }
+                                }
+
+                                is RepoResult.Error -> {
+                                    if (_binding != null && isAdded) {
+                                        Toast.makeText(
+                                            requireContext(),
+                                            res.message,
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                }
+                            }
+                        } finally {
+                            _binding?.btnDeleteIngredient?.isEnabled = true
+                        }
+                    }
+                }
+                .show()
         }
 
         observeData()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = context ?: return@launch
+            InventoryRepository.fetchIngredientsFromApi(ctx)
+            if (isAdded && _binding != null) {
+                InventoryRepository.fetchIngredientMovementsFromApi(
+                    ingredientId = ingredientId,
+                    context = ctx
+                )
+            }
+        }
     }
 
     private fun observeData() {
@@ -90,24 +151,32 @@ class IngredientDetailFragment : Fragment() {
                     val history = movements.filter { it.ingredientId == ingredientId }
                     ingredient to history
                 }.collect { (ingredient, history) ->
+                    if (!isAdded || _binding == null) return@collect
                     if (ingredient == null) {
-                        findNavController().navigateUp()
+                        if (InventoryRepository.getAllIngredients().isNotEmpty()) {
+                            findNavController().navigateUp()
+                        }
                         return@collect
                     }
-                    bindIngredient(ingredient)
-                    movementAdapter.updateUnit(ingredient.usageUnit)
-                    movementAdapter.submitList(history)
-                    binding.tvEmptyMovements.isVisible = history.isEmpty()
-                    binding.rvMovements.isVisible = history.isNotEmpty()
+
+                    try {
+                        bindIngredient(ingredient)
+                        movementAdapter.updateUnit(ingredient.usageUnit)
+                        movementAdapter.submitList(history)
+                        binding.tvEmptyMovements.isVisible = history.isEmpty()
+                        binding.rvMovements.isVisible = history.isNotEmpty()
+                    } catch (e: Exception) {
+                        Log.e("IngredientDetailFrag", "Gagal bind detail bahan: ${e.message}", e)
+                    }
                 }
             }
         }
     }
 
     private fun bindIngredient(item: Ingredient) {
-        val ctx = requireContext()
-        val cleanPurchase = item.purchaseUnit.trim()
-        val cleanUsage = item.usageUnit.trim()
+        val ctx = context ?: return
+        val cleanPurchase = item.purchaseUnit.trim().ifEmpty { "kemasan" }
+        val cleanUsage = item.usageUnit.trim().ifEmpty { "unit" }
 
         binding.tvIngredientInitial.text = buildInitials(item.ingredientName)
         ImageLoader.loadPhoto(
@@ -194,9 +263,7 @@ class IngredientDetailFragment : Fragment() {
             }
         }
 
-        // Tambah stok (Beli langsung) only for DIRECT procurement.
         val isDirect = item.procurementType == ProcurementType.DIRECT
-        binding.btnAddStock.isVisible = isDirect
         binding.bannerSuppliedNote.isVisible = !isDirect
     }
 

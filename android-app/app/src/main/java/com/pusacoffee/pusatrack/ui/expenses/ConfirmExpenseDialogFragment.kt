@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.ExpenseItem
@@ -22,11 +23,12 @@ import com.pusacoffee.pusatrack.data.repository.ExpenseRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.DialogConfirmExpenseBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
-import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import java.util.Date
+import kotlinx.coroutines.launch
 
 class ConfirmExpenseDialogFragment : DialogFragment() {
 
@@ -70,17 +72,21 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
         expenseDateMillis = arguments?.getLong(ARG_DATE_MILLIS, System.currentTimeMillis())
             ?: System.currentTimeMillis()
 
-        val catIds = arguments?.getIntArray(ARG_CAT_IDS) ?: IntArray(0)
+        val expNames = arguments?.getStringArray(ARG_EXP_NAMES) ?: emptyArray()
         val catNames = arguments?.getStringArray(ARG_CAT_NAMES) ?: emptyArray()
         val amounts = arguments?.getLongArray(ARG_AMOUNTS) ?: LongArray(0)
         val descs = arguments?.getStringArray(ARG_DESCS) ?: emptyArray()
 
         items.clear()
-        for (i in catIds.indices) {
+        val maxSize = maxOf(expNames.size, catNames.size, amounts.size)
+        for (i in 0 until maxSize) {
+            val label = expNames.getOrNull(i)?.ifBlank { null }
+                ?: catNames.getOrNull(i).orEmpty()
             items.add(
                 ExpenseItem(
-                    categoryId = catIds[i],
-                    categoryName = catNames.getOrNull(i).orEmpty(),
+                    categoryId = 0,
+                    expenseName = label,
+                    categoryName = label,
                     amount = amounts.getOrNull(i) ?: 0L,
                     description = descs.getOrNull(i)?.ifEmpty { null }
                 )
@@ -98,11 +104,7 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, 4, 0, 4)
             }
-            val label = if (!item.description.isNullOrBlank()) {
-                "${item.categoryName} (${item.description})"
-            } else {
-                item.categoryName
-            }
+            val label = item.expenseName.ifBlank { item.categoryName }
             val left = TextView(ctx).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 text = label
@@ -128,27 +130,33 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
     }
 
     private fun saveExpenses() {
-        val session = SessionManager(requireContext())
+        val ctx = context ?: return
+        val session = SessionManager(ctx)
         val userId = session.getUserId().takeIf { it > 0 } ?: 1
         val userName = session.getFullName().orEmpty().ifBlank { "Karyawan" }
 
-        when (
-            val result = ExpenseRepository.recordExpenses(
-                paymentMethod = paymentMethod,
-                expenseDateMillis = expenseDateMillis,
-                items = items,
-                userId = userId,
-                userName = userName
-            )
-        ) {
-            is RepoResult.Success -> {
-                val bundle = Bundle().apply { putBoolean(KEY_SAVED, true) }
-                setFragmentResult(RESULT_KEY, bundle)
-                dismiss()
-            }
+        binding.btnConfirmSaveExpense.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            when (
+                val result = ExpenseRepository.recordExpensesToApi(
+                    paymentMethod = paymentMethod,
+                    expenseDateMillis = expenseDateMillis,
+                    items = items,
+                    userId = userId,
+                    userName = userName,
+                    context = ctx
+                )
+            ) {
+                is RepoResult.Success -> {
+                    val bundle = Bundle().apply { putBoolean(KEY_SAVED, true) }
+                    setFragmentResult(RESULT_KEY, bundle)
+                    dismiss()
+                }
 
-            is RepoResult.Error -> {
-                Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show()
+                is RepoResult.Error -> {
+                    _binding?.btnConfirmSaveExpense?.isEnabled = true
+                    Toast.makeText(ctx, result.message, Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
@@ -165,7 +173,7 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
 
         private const val ARG_METHOD = "arg_method"
         private const val ARG_DATE_MILLIS = "arg_date_millis"
-        private const val ARG_CAT_IDS = "arg_cat_ids"
+        private const val ARG_EXP_NAMES = "arg_exp_names"
         private const val ARG_CAT_NAMES = "arg_cat_names"
         private const val ARG_AMOUNTS = "arg_amounts"
         private const val ARG_DESCS = "arg_descs"
@@ -179,8 +187,14 @@ class ConfirmExpenseDialogFragment : DialogFragment() {
                 arguments = Bundle().apply {
                     putString(ARG_METHOD, paymentMethod.name)
                     putLong(ARG_DATE_MILLIS, expenseDateMillis)
-                    putIntArray(ARG_CAT_IDS, items.map { it.categoryId }.toIntArray())
-                    putStringArray(ARG_CAT_NAMES, items.map { it.categoryName }.toTypedArray())
+                    putStringArray(
+                        ARG_EXP_NAMES,
+                        items.map { it.expenseName.ifBlank { it.categoryName } }.toTypedArray()
+                    )
+                    putStringArray(
+                        ARG_CAT_NAMES,
+                        items.map { it.categoryName.ifBlank { it.expenseName } }.toTypedArray()
+                    )
                     putLongArray(ARG_AMOUNTS, items.map { it.amount }.toLongArray())
                     putStringArray(ARG_DESCS, items.map { it.description.orEmpty() }.toTypedArray())
                 }

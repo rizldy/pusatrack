@@ -6,8 +6,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -16,7 +14,6 @@ import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.ExpenseItem
 import com.pusacoffee.pusatrack.data.model.PaymentMethod
-import com.pusacoffee.pusatrack.data.repository.ExpenseRepository
 import com.pusacoffee.pusatrack.databinding.FragmentRecordExpenseBinding
 import com.pusacoffee.pusatrack.databinding.ItemExpenseRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
@@ -35,7 +32,7 @@ class RecordExpenseFragment : Fragment() {
     private val expenseCalendar: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
 
     private data class DraftRow(
-        var categoryIndex: Int = 0,
+        var expenseName: String = "",
         var amountText: String = "",
         var description: String = ""
     )
@@ -95,7 +92,7 @@ class RecordExpenseFragment : Fragment() {
     }
 
     private fun updateMethodUi() {
-        val ctx = requireContext()
+        val ctx = context ?: return
         val isCash = selectedMethod == PaymentMethod.CASH
         binding.btnMethodCash.setBackgroundResource(if (isCash) R.drawable.bg_chip_selected else 0)
         binding.btnMethodCash.setTextColor(
@@ -108,14 +105,15 @@ class RecordExpenseFragment : Fragment() {
     }
 
     private fun pickDateTime() {
+        val ctx = context ?: return
         DatePickerDialog(
-            requireContext(),
+            ctx,
             { _, year, month, dayOfMonth ->
                 expenseCalendar.set(Calendar.YEAR, year)
                 expenseCalendar.set(Calendar.MONTH, month)
                 expenseCalendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
                 TimePickerDialog(
-                    requireContext(),
+                    ctx,
                     { _, hourOfDay, minute ->
                         expenseCalendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
                         expenseCalendar.set(Calendar.MINUTE, minute)
@@ -134,13 +132,11 @@ class RecordExpenseFragment : Fragment() {
 
     private fun updateDateTimeLabel() {
         val date = expenseCalendar.time
-        binding.tvExpenseDateTime.text = "${DateFormatter.formatDate(date)} · ${DateFormatter.formatTime(date)}"
+        binding.tvExpenseDateTime.text =
+            "${DateFormatter.formatDate(date)} · ${DateFormatter.formatTime(date)}"
     }
 
     private fun renderRows() {
-        val categories = ExpenseRepository.categories
-        val categoryNames = categories.map { it.categoryName }
-
         binding.containerExpenseRows.removeAllViews()
         draftRows.forEachIndexed { index, row ->
             val rowBinding = ItemExpenseRowBinding.inflate(
@@ -155,30 +151,14 @@ class RecordExpenseFragment : Fragment() {
                 renderRows()
             }
 
-            val spinnerAdapter = ArrayAdapter(
-                requireContext(),
-                android.R.layout.simple_spinner_dropdown_item,
-                categoryNames
-            )
-            rowBinding.spinnerCategory.adapter = spinnerAdapter
-            rowBinding.spinnerCategory.setSelection(row.categoryIndex.coerceIn(0, categories.lastIndex))
-            rowBinding.spinnerCategory.onItemSelectedListener =
-                object : AdapterView.OnItemSelectedListener {
-                    override fun onItemSelected(
-                        parent: AdapterView<*>?,
-                        view: View?,
-                        position: Int,
-                        id: Long
-                    ) {
-                        row.categoryIndex = position
-                    }
-
-                    override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-                }
-
+            rowBinding.etExpenseName.setText(row.expenseName)
             rowBinding.etAmount.setText(row.amountText)
             rowBinding.etDescription.setText(row.description)
 
+            rowBinding.etExpenseName.doAfterTextChanged { editable ->
+                row.expenseName = editable?.toString().orEmpty()
+                binding.layoutErrorBanner.isVisible = false
+            }
             rowBinding.etAmount.doAfterTextChanged { editable ->
                 row.amountText = editable?.toString().orEmpty()
                 binding.layoutErrorBanner.isVisible = false
@@ -200,20 +180,26 @@ class RecordExpenseFragment : Fragment() {
     }
 
     private fun openConfirmDialog() {
-        val categories = ExpenseRepository.categories
         val validatedItems = mutableListOf<ExpenseItem>()
 
         for ((index, row) in draftRows.withIndex()) {
+            val name = row.expenseName.trim()
+            if (name.isEmpty()) {
+                showError("Nama pengeluaran pada baris #${index + 1} wajib diisi.")
+                return
+            }
+
             val amount = row.amountText.trim().toLongOrNull() ?: 0L
             if (amount <= 0L) {
                 showError("Nominal pada baris #${index + 1} harus lebih dari Rp 0.")
                 return
             }
-            val cat = categories[row.categoryIndex.coerceIn(0, categories.lastIndex)]
+
             validatedItems.add(
                 ExpenseItem(
-                    categoryId = cat.categoryId,
-                    categoryName = cat.categoryName,
+                    categoryId = 0,
+                    expenseName = name,
+                    categoryName = name,
                     amount = amount,
                     description = row.description.trim().ifEmpty { null }
                 )

@@ -18,27 +18,28 @@ enum class ActivityType(val apiValue: String, val displayLabel: String) {
 
 data class ActivityHistoryItem(
     @SerializedName("activity_id")
-    val activityId: Int,
+    val activityId: Int = 0,
     @SerializedName("user_id")
-    val userId: Int,
-    @SerializedName("user_name")
-    val userName: String,
+    val userId: Int = 0,
+    @SerializedName(value = "user_name", alternate = ["full_name", "username"])
+    val userName: String = "",
     @SerializedName("activity_type")
-    val activityType: ActivityType,
+    val rawActivityType: String = "",
+    val activityType: ActivityType = ActivityType.STOCK,
     @SerializedName("title")
-    val title: String,
-    @SerializedName("subtitle")
-    val subtitle: String,
+    val title: String = "",
+    @SerializedName(value = "subtitle", alternate = ["description"])
+    val subtitle: String = "",
     @SerializedName("amount_or_delta")
-    val amountOrDelta: String,
+    val amountOrDelta: String = "",
     @SerializedName("is_negative_delta")
     val isNegativeDelta: Boolean = false,
     @SerializedName("timestamp_millis")
-    val timestampMillis: Long,
-    @SerializedName("date_label")
-    val dateLabel: String,
+    val timestampMillis: Long = 0L,
+    @SerializedName(value = "date_label", alternate = ["activity_date"])
+    val dateLabel: String = "",
     @SerializedName("time_label")
-    val timeLabel: String,
+    val timeLabel: String = "",
     @SerializedName("reference_sale_id")
     val referenceSaleId: Int? = null
 )

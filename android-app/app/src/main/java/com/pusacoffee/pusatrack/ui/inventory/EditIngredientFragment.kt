@@ -292,6 +292,8 @@ class EditIngredientFragment : Fragment() {
                     packagePrice = pkgPrice,
                     minimumStockPackages = minPkg,
                     procurementType = selectedProcurement,
+                    imagePath = selectedPhotoPath,
+                    updateImage = photoModified,
                     context = appContext
                 )
                 if (_binding == null) return@launch

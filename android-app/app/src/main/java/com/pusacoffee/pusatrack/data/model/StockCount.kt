@@ -33,21 +33,33 @@ data class StockCountEntry(
 }
 
 data class StockCountAdjustment(
-    val ingredientId: Int,
-    val ingredientName: String,
-    val usageUnit: String,
-    val stockBefore: Int,
-    val stockAfter: Int,
-    val delta: Int
+    @SerializedName("ingredient_id")
+    val ingredientId: Int = 0,
+    @SerializedName("ingredient_name")
+    val ingredientName: String = "",
+    @SerializedName("usage_unit")
+    val usageUnit: String = "",
+    @SerializedName("stock_before")
+    val stockBefore: Int = 0,
+    @SerializedName("stock_after")
+    val stockAfter: Int = 0,
+    @SerializedName(value = "delta", alternate = ["diff"])
+    val delta: Int = 0
 )
 
 data class StockCountRecord(
-    val countId: Int,
-    val userName: String,
-    val dateTimeLabel: String,
-    val reason: String,
-    val description: String?,
-    val adjustments: List<StockCountAdjustment>
+    @SerializedName(value = "count_id", alternate = ["id"])
+    val countId: Int = 0,
+    @SerializedName("user_name")
+    val userName: String = "",
+    @SerializedName(value = "date_time_label", alternate = ["count_date"])
+    val dateTimeLabel: String = "",
+    @SerializedName(value = "reason", alternate = ["notes"])
+    val reason: String = "",
+    @SerializedName("description")
+    val description: String? = null,
+    @SerializedName("adjustments")
+    val adjustments: List<StockCountAdjustment> = emptyList()
 )
 
 data class StockCountItemRequest(
@@ -56,7 +68,11 @@ data class StockCountItemRequest(
     @SerializedName("counted_whole_packages")
     val countedWholePackages: Int,
     @SerializedName("has_open_package")
-    val hasOpenPackage: Boolean
+    val hasOpenPackage: Boolean,
+    @SerializedName("actual_stock")
+    val actualStock: Int? = null,
+    @SerializedName("reason")
+    val reason: String? = null
 )
 
 data class CreateStockCountRequest(
@@ -64,6 +80,8 @@ data class CreateStockCountRequest(
     val reason: String,
     @SerializedName("description")
     val description: String?,
+    @SerializedName("notes")
+    val notes: String? = reason,
     @SerializedName("items")
     val items: List<StockCountItemRequest>
 )

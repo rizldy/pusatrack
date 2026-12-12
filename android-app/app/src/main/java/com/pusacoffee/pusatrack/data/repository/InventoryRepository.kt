@@ -2,32 +2,36 @@ package com.pusacoffee.pusatrack.data.repository
 
 import android.content.Context
 import android.util.Log
+import com.pusacoffee.pusatrack.data.api.ApiResponse
 import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.ActivityType
+import com.pusacoffee.pusatrack.data.model.CreateStockCountRequest
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.IngredientUpsertRequest
 import com.pusacoffee.pusatrack.data.model.ProcurementType
 import com.pusacoffee.pusatrack.data.model.PurchaseOrderDetail
 import com.pusacoffee.pusatrack.data.model.StockCountAdjustment
 import com.pusacoffee.pusatrack.data.model.StockCountEntry
+import com.pusacoffee.pusatrack.data.model.StockCountItemRequest
 import com.pusacoffee.pusatrack.data.model.StockCountRecord
 import com.pusacoffee.pusatrack.data.model.StockEffect
+import com.pusacoffee.pusatrack.data.model.StockInRequest
 import com.pusacoffee.pusatrack.data.model.StockMovement
 import com.pusacoffee.pusatrack.data.model.StockMovementType
 import com.pusacoffee.pusatrack.data.model.StockStatus
+import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 
 sealed class RepoResult<out T> {
     data class Success<T>(val data: T) : RepoResult<T>()
     data class Error(val message: String) : RepoResult<Nothing>()
 }
 
-/**
- * Shared repository for MS-1 Inventory (L10-L14).
- * Uses singleton state so changes propagate immediately across Inventory, Products (HPP), and Home.
- */
 object InventoryRepository {
 
     private const val TAG = "PUSATRACK_API"
@@ -58,6 +62,94 @@ object InventoryRepository {
             it.isActive && (it.stockStatus == StockStatus.LOW || it.stockStatus == StockStatus.OUT)
         }
 
+    private fun resolveApiError(
+        code: Int,
+        bodyMessage: String?,
+        rawErrorBody: String?,
+        fallback: String
+    ): String {
+        return ApiResponse.parseError(
+            code = code,
+            bodyMessage = bodyMessage,
+            rawErrorBody = rawErrorBody,
+            fallback = fallback
+        )
+    }
+
+    private fun isHttpUrl(path: String?): Boolean {
+        if (path.isNullOrBlank()) return false
+        return path.startsWith("http://", ignoreCase = true) ||
+                path.startsWith("https://", ignoreCase = true)
+    }
+
+    private fun guessImageMimeType(file: File): String {
+        return when (file.extension.lowercase()) {
+            "png" -> "image/png"
+            "webp" -> "image/webp"
+            else -> "image/jpeg"
+        }
+    }
+
+    suspend fun uploadIngredientImage(
+        ingredientId: Int,
+        filePath: String,
+        context: Context? = null
+    ): RepoResult<Ingredient> {
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("Koneksi API belum siap. Silakan login ulang.")
+
+        val file = File(filePath)
+        if (!file.exists() || !file.isFile) {
+            return RepoResult.Error("File foto bahan tidak ditemukan.")
+        }
+
+        return try {
+            val requestBody = file.asRequestBody(guessImageMimeType(file).toMediaTypeOrNull())
+            val part = MultipartBody.Part.createFormData("image", file.name, requestBody)
+
+            val response = apiService.uploadIngredientImage(id = ingredientId, image = part)
+            val body = response.body()
+            if (!response.isSuccessful) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal mengunggah foto bahan"
+                )
+                Log.e(TAG, "POST ingredients/$ingredientId/image gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            if (body == null || !body.isSuccess) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = null,
+                    fallback = "Gagal mengunggah foto bahan"
+                )
+                Log.e(TAG, "POST ingredients/$ingredientId/image gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            fetchIngredientsFromApi(context)
+
+            val updated = body.data
+                ?: getIngredientById(ingredientId)
+                ?: return RepoResult.Error("Foto terunggah, tetapi data bahan kosong dari server.")
+
+            _ingredients.value = _ingredients.value.map {
+                if (it.ingredientId == ingredientId) updated else it
+            }
+            Log.d(TAG, "POST ingredients/$ingredientId/image sukses -> image=${updated.imagePath}")
+            RepoResult.Success(updated)
+        } catch (e: Exception) {
+            val msg = "Gagal terhubung ke server saat mengunggah foto bahan."
+            Log.e(TAG, "Error POST ingredients/$ingredientId/image: ${e.javaClass.simpleName} - ${e.message}", e)
+            RepoResult.Error(msg)
+        }
+    }
+
     suspend fun fetchIngredientsFromApi(
         context: Context? = null,
         status: String? = null,
@@ -67,29 +159,32 @@ object InventoryRepository {
             ?: context?.let { RetrofitClient.getApiService(it) }
 
         if (apiService == null) {
-            val msg = "RetrofitClient belum terinisialisasi"
+            val msg = "Koneksi API belum siap. Silakan login ulang."
             Log.e(TAG, "GET ingredients gagal -> $msg")
             return RepoResult.Error(msg)
         }
 
         return try {
             val response = apiService.getIngredients(status = status, query = query)
-            if (!response.isSuccessful) {
-                val errBody = response.errorBody()?.string()
-                val msg = "HTTP ${response.code()}: ${errBody ?: response.message()}"
-                Log.e(TAG, "GET ingredients gagal -> $msg")
-                return RepoResult.Error(msg)
-            }
-
             val body = response.body()
-            if (body == null) {
-                val msg = "Response body null saat GET ingredients (cek struktur JSON / deserialisasi)"
+            if (!response.isSuccessful) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal mengambil data bahan baku"
+                )
                 Log.e(TAG, "GET ingredients gagal -> $msg")
                 return RepoResult.Error(msg)
             }
 
-            if (!body.isSuccess) {
-                val msg = body.message ?: "API mengembalikan status bukan success"
+            if (body == null || !body.isSuccess) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = null,
+                    fallback = "Gagal memuat data bahan baku dari server"
+                )
                 Log.e(TAG, "GET ingredients gagal -> $msg")
                 return RepoResult.Error(msg)
             }
@@ -100,8 +195,72 @@ object InventoryRepository {
             Log.d(TAG, "GET ingredients sukses, jumlah item: ${items.size}")
             RepoResult.Success(items)
         } catch (e: Exception) {
-            val msg = "Error GET ingredients: ${e.javaClass.simpleName} - ${e.message}"
-            Log.e(TAG, msg, e)
+            val msg = "Gagal terhubung ke server. Periksa koneksi jaringan Anda."
+            Log.e(TAG, "Error GET ingredients: ${e.javaClass.simpleName} - ${e.message}", e)
+            RepoResult.Error(msg)
+        }
+    }
+
+    suspend fun fetchIngredientMovementsFromApi(
+        ingredientId: Int,
+        context: Context? = null
+    ): RepoResult<List<StockMovement>> {
+        if (ingredientId <= 0) {
+            return RepoResult.Error("ID bahan baku tidak valid.")
+        }
+
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("Koneksi API belum siap. Silakan login ulang.")
+
+        return try {
+            val response = apiService.getIngredientMovements(ingredientId)
+            val body = try {
+                response.body()
+            } catch (parseEx: Exception) {
+                Log.e(TAG, "Gagal parse body GET ingredients/$ingredientId/movements: ${parseEx.message}", parseEx)
+                return RepoResult.Error("Format data riwayat stok tidak sesuai.")
+            }
+
+            if (!response.isSuccessful || body == null || !body.isSuccess) {
+                val rawErr = try {
+                    response.errorBody()?.string()
+                } catch (_: Exception) {
+                    null
+                }
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = rawErr,
+                    fallback = "Gagal mengambil riwayat pergerakan stok"
+                )
+                Log.e(TAG, "GET ingredients/$ingredientId/movements gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            val safeRemoteList = mutableListOf<StockMovement>()
+            for (rawItem in body.data.orEmpty()) {
+                try {
+                    val normalized = if (rawItem.ingredientId == 0) {
+                        rawItem.copy(ingredientId = ingredientId)
+                    } else {
+                        rawItem
+                    }
+                    if (normalized.ingredientId == ingredientId) {
+                        safeRemoteList.add(normalized)
+                    }
+                } catch (itemEx: Exception) {
+                    Log.w(TAG, "Lewati 1 item movement bermasalah: ${itemEx.message}")
+                }
+            }
+
+            val others = _movements.value.filterNot { it.ingredientId == ingredientId }
+            _movements.value = (safeRemoteList + others).distinctBy { it.movementId }
+            Log.d(TAG, "GET ingredients/$ingredientId/movements sukses -> ${safeRemoteList.size} item")
+            RepoResult.Success(safeRemoteList)
+        } catch (e: Exception) {
+            val msg = "Gagal terhubung ke server saat memuat riwayat stok."
+            Log.e(TAG, "Error GET ingredients/$ingredientId/movements: ${e.localizedMessage}", e)
             RepoResult.Error(msg)
         }
     }
@@ -115,13 +274,12 @@ object InventoryRepository {
         packagePrice: Long,
         minimumStockPackages: Int,
         procurementType: ProcurementType,
+        imagePath: String? = null,
         context: Context? = null
     ): RepoResult<Ingredient> {
         val apiService = RetrofitClient.getInstance()
             ?: context?.let { RetrofitClient.getApiService(it) }
-            ?: return RepoResult.Error("RetrofitClient belum terinisialisasi").also {
-                Log.e(TAG, "POST ingredients gagal -> RetrofitClient null")
-            }
+            ?: return RepoResult.Error("Koneksi API belum siap. Silakan login ulang.")
 
         val trimmedName = name.trim()
         val request = IngredientUpsertRequest(
@@ -132,43 +290,53 @@ object InventoryRepository {
             packagePrice = packagePrice,
             minimumStockPackages = minimumStockPackages,
             procurementType = procurementType,
-            openingStockPackages = openingStockPackages
+            openingStockPackages = openingStockPackages,
+            imageUrl = if (isHttpUrl(imagePath)) imagePath else null
         )
 
         return try {
             val response = apiService.createIngredient(request)
-            if (!response.isSuccessful) {
-                val errBody = response.errorBody()?.string()
-                val msg = "HTTP ${response.code()}: ${errBody ?: response.message()}"
-                Log.e(TAG, "POST ingredients gagal -> $msg")
-                return RepoResult.Error(msg)
-            }
-
             val body = response.body()
-            if (body == null || !body.isSuccess) {
-                val msg = body?.message ?: "Response POST ingredients tidak valid"
-                Log.e(TAG, "POST ingredients gagal -> $msg")
+            if (!response.isSuccessful) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal menambahkan bahan baku"
+                )
                 return RepoResult.Error(msg)
             }
 
-            // Sinkronkan ulang dari GET agar current_stock, minimum_stock, dan unit_cost sesuai DB
+            if (body == null || !body.isSuccess) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = null,
+                    fallback = "Gagal menambahkan bahan baku"
+                )
+                return RepoResult.Error(msg)
+            }
+
             fetchIngredientsFromApi(context)
 
-            val created = body.data
+            val createdBase = body.data
                 ?: _ingredients.value.lastOrNull {
                     it.ingredientName.equals(trimmedName, ignoreCase = true)
                 }
                 ?: return RepoResult.Error("Data bahan tersimpan, tetapi respons data kosong dari server.")
 
-            Log.d(
-                TAG,
-                "POST ingredients sukses -> id=${created.ingredientId}, name=${created.ingredientName}, stock=${created.currentStock}, minPkg=${created.minimumStockPackages}, price=${created.packagePrice}"
-            )
-            RepoResult.Success(created)
+            val finalIngredient = if (!imagePath.isNullOrBlank() && !isHttpUrl(imagePath)) {
+                when (val uploadRes = uploadIngredientImage(createdBase.ingredientId, imagePath, context)) {
+                    is RepoResult.Success -> uploadRes.data
+                    is RepoResult.Error -> return RepoResult.Error(uploadRes.message)
+                }
+            } else {
+                createdBase
+            }
+
+            RepoResult.Success(finalIngredient)
         } catch (e: Exception) {
-            val msg = "Error POST ingredients: ${e.javaClass.simpleName} - ${e.message}"
-            Log.e(TAG, msg, e)
-            RepoResult.Error(msg)
+            RepoResult.Error("Gagal terhubung ke server. Periksa koneksi jaringan Anda.")
         }
     }
 
@@ -181,15 +349,26 @@ object InventoryRepository {
         packagePrice: Long,
         minimumStockPackages: Int,
         procurementType: ProcurementType,
+        imagePath: String? = null,
+        updateImage: Boolean = false,
         context: Context? = null
     ): RepoResult<Ingredient> {
         val apiService = RetrofitClient.getInstance()
             ?: context?.let { RetrofitClient.getApiService(it) }
-            ?: return RepoResult.Error("RetrofitClient belum terinisialisasi").also {
-                Log.e(TAG, "PUT ingredients/$ingredientId gagal -> RetrofitClient null")
-            }
+            ?: return RepoResult.Error("Koneksi API belum siap. Silakan login ulang.")
 
+        val existing = getIngredientById(ingredientId)
         val trimmedName = name.trim()
+
+        val shouldRemovePhoto = updateImage && imagePath.isNullOrBlank()
+        val shouldUploadNewPhoto = updateImage && !imagePath.isNullOrBlank() && !isHttpUrl(imagePath)
+
+        val imageUrlToSend: String? = when {
+            shouldRemovePhoto -> null
+            isHttpUrl(imagePath) -> imagePath
+            else -> existing?.imagePath
+        }
+
         val request = IngredientUpsertRequest(
             ingredientName = trimmedName,
             purchaseUnit = purchaseUnit.trim(),
@@ -198,40 +377,277 @@ object InventoryRepository {
             packagePrice = packagePrice,
             minimumStockPackages = minimumStockPackages,
             procurementType = procurementType,
-            openingStockPackages = 0
+            openingStockPackages = 0,
+            imageUrl = imageUrlToSend
         )
 
         return try {
             val response = apiService.updateIngredient(ingredientId, request)
-            if (!response.isSuccessful) {
-                val errBody = response.errorBody()?.string()
-                val msg = "HTTP ${response.code()}: ${errBody ?: response.message()}"
-                Log.e(TAG, "PUT ingredients/$ingredientId gagal -> $msg")
-                return RepoResult.Error(msg)
-            }
-
             val body = response.body()
-            if (body == null || !body.isSuccess) {
-                val msg = body?.message ?: "Response PUT ingredients tidak valid"
-                Log.e(TAG, "PUT ingredients/$ingredientId gagal -> $msg")
+            if (!response.isSuccessful) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal memperbarui bahan baku"
+                )
                 return RepoResult.Error(msg)
             }
 
-            // Sinkronkan ulang dari GET agar nilai terbaru di DB langsung terbaca
+            if (body == null || !body.isSuccess) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = null,
+                    fallback = "Gagal memperbarui bahan baku"
+                )
+                return RepoResult.Error(msg)
+            }
+
+            val finalIngredient = if (shouldUploadNewPhoto && imagePath != null) {
+                when (val uploadRes = uploadIngredientImage(ingredientId, imagePath, context)) {
+                    is RepoResult.Success -> uploadRes.data
+                    is RepoResult.Error -> return RepoResult.Error(uploadRes.message)
+                }
+            } else {
+                fetchIngredientsFromApi(context)
+                val base = body.data
+                    ?: getIngredientById(ingredientId)
+                    ?: return RepoResult.Error("Perubahan tersimpan, tetapi respons data kosong dari server.")
+
+                if (shouldRemovePhoto && !base.imagePath.isNullOrBlank()) {
+                    base.copy(imagePath = null).also { cleared ->
+                        _ingredients.value = _ingredients.value.map {
+                            if (it.ingredientId == ingredientId) cleared else it
+                        }
+                    }
+                } else {
+                    base
+                }
+            }
+
+            RepoResult.Success(finalIngredient)
+        } catch (e: Exception) {
+            RepoResult.Error("Gagal terhubung ke server. Periksa koneksi jaringan Anda.")
+        }
+    }
+
+    suspend fun deleteIngredientFromApi(
+        ingredientId: Int,
+        context: Context? = null
+    ): RepoResult<Unit> {
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("Koneksi API belum siap. Silakan login ulang.")
+
+        return try {
+            val response = apiService.deleteIngredient(ingredientId)
+            val body = response.body()
+            if (!response.isSuccessful) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal menghapus bahan baku"
+                )
+                return RepoResult.Error(msg)
+            }
+
+            if (body != null && !body.isSuccess) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body.message,
+                    rawErrorBody = null,
+                    fallback = "Gagal menghapus bahan baku"
+                )
+                return RepoResult.Error(msg)
+            }
+
+            _ingredients.value = _ingredients.value.filterNot { it.ingredientId == ingredientId }
+            _movements.value = _movements.value.filterNot { it.ingredientId == ingredientId }
+            NotificationRepository.refresh()
+            RepoResult.Success(Unit)
+        } catch (e: Exception) {
+            RepoResult.Error("Gagal terhubung ke server. Periksa koneksi jaringan Anda.")
+        }
+    }
+
+    suspend fun addDirectStockToApi(
+        ingredientId: Int,
+        packageQuantity: Int,
+        packagePrice: Long,
+        purchasePlace: String?,
+        userName: String,
+        dateTimeLabel: String,
+        isFutureDate: Boolean = false,
+        context: Context? = null
+    ): RepoResult<Ingredient> {
+        val existing = getIngredientById(ingredientId)
+            ?: return RepoResult.Error("Bahan baku tidak ditemukan.")
+
+        if (isFutureDate) {
+            return RepoResult.Error("Tanggal pembelian tidak boleh di masa depan.")
+        }
+        if (packageQuantity <= 0) {
+            return RepoResult.Error("Jumlah kemasan harus lebih dari 0.")
+        }
+        if (packagePrice < 0L) {
+            return RepoResult.Error("Harga per kemasan tidak boleh negatif.")
+        }
+
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("Koneksi API belum siap. Silakan login ulang.")
+
+        val placeText = purchasePlace?.trim().takeUnless { it.isNullOrEmpty() } ?: "Beli langsung"
+        val request = StockInRequest(
+            packageQuantity = packageQuantity,
+            packagePrice = packagePrice,
+            purchasePlace = placeText,
+            dateTime = dateTimeLabel
+        )
+
+        return try {
+            val response = apiService.addDirectStock(ingredientId, request)
+            val body = response.body()
+            if (!response.isSuccessful || body == null || !body.isSuccess) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal menambah stok bahan baku"
+                )
+                Log.e(TAG, "POST ingredients/$ingredientId/stock-in gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
             fetchIngredientsFromApi(context)
+            fetchIngredientMovementsFromApi(ingredientId, context)
 
-            val updated = body.data
-                ?: getIngredientById(ingredientId)
-                ?: return RepoResult.Error("Perubahan tersimpan, tetapi respons data kosong dari server.")
-
-            Log.d(
-                TAG,
-                "PUT ingredients/$ingredientId sukses -> name=${updated.ingredientName}, stock=${updated.currentStock}, minPkg=${updated.minimumStockPackages}, price=${updated.packagePrice}"
+            val updated = body.data ?: getIngredientById(ingredientId) ?: existing.copy(
+                currentStock = existing.currentStock + (packageQuantity * existing.packageSize),
+                packagePrice = packagePrice
             )
+
+            val addedUsage = packageQuantity * existing.packageSize
+            ActivityHistoryRepository.record(
+                userId = 0,
+                userName = userName,
+                activityType = ActivityType.STOCK,
+                title = "Stok ditambah",
+                subtitle = "${existing.ingredientName} · $placeText (+$packageQuantity ${existing.purchaseUnit})",
+                amountOrDelta = "+${Ingredient.formatNumber(addedUsage)} ${existing.usageUnit}",
+                isNegativeDelta = false
+            )
+
             RepoResult.Success(updated)
         } catch (e: Exception) {
-            val msg = "Error PUT ingredients/$ingredientId: ${e.javaClass.simpleName} - ${e.message}"
-            Log.e(TAG, msg, e)
+            val msg = "Gagal terhubung ke server saat menambah stok."
+            Log.e(TAG, "Error POST ingredients/$ingredientId/stock-in: ${e.localizedMessage}", e)
+            RepoResult.Error(msg)
+        }
+    }
+
+    suspend fun submitStockCountToApi(
+        entries: List<StockCountEntry>,
+        reason: String,
+        description: String?,
+        userId: Int,
+        userName: String,
+        dateTimeLabel: String,
+        context: Context? = null
+    ): RepoResult<StockCountRecord> {
+        if (entries.any { it.countedWholePackages < 0 }) {
+            return RepoResult.Error("Jumlah kemasan fisik tidak boleh negatif.")
+        }
+
+        val discrepancies = entries.filter { it.isDiscrepancy }
+        if (discrepancies.isEmpty()) {
+            return RepoResult.Error("Tidak ada selisih stok yang perlu disesuaikan.")
+        }
+
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("Koneksi API belum siap. Silakan login ulang.")
+
+        val cleanReason = reason.trim().ifEmpty { "Selisih pemeriksaan fisik" }
+        val cleanDesc = description?.trim()?.ifEmpty { null }
+
+        val request = CreateStockCountRequest(
+            reason = cleanReason,
+            description = cleanDesc,
+            notes = cleanDesc ?: cleanReason,
+            items = discrepancies.map { entry ->
+                StockCountItemRequest(
+                    ingredientId = entry.ingredient.ingredientId,
+                    countedWholePackages = entry.countedWholePackages,
+                    hasOpenPackage = entry.hasOpenPackage,
+                    actualStock = entry.physicalStock.coerceAtLeast(0),
+                    reason = cleanReason
+                )
+            }
+        )
+
+        return try {
+            val response = apiService.submitStockCount(request)
+            val body = response.body()
+            if (!response.isSuccessful || body == null || !body.isSuccess) {
+                val msg = resolveApiError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal menyimpan stock opname"
+                )
+                Log.e(TAG, "POST stock-counts gagal -> $msg")
+                return RepoResult.Error(msg)
+            }
+
+            fetchIngredientsFromApi(context)
+            for (entry in discrepancies) {
+                fetchIngredientMovementsFromApi(entry.ingredient.ingredientId, context)
+            }
+
+            val record = body.data ?: StockCountRecord(
+                countId = nextStockCountId++,
+                userName = userName,
+                dateTimeLabel = dateTimeLabel,
+                reason = cleanReason,
+                description = cleanDesc,
+                adjustments = discrepancies.map { entry ->
+                    val after = entry.physicalStock.coerceAtLeast(0)
+                    val before = entry.ingredient.currentStock
+                    StockCountAdjustment(
+                        ingredientId = entry.ingredient.ingredientId,
+                        ingredientName = entry.ingredient.ingredientName,
+                        usageUnit = entry.ingredient.usageUnit,
+                        stockBefore = before,
+                        stockAfter = after,
+                        delta = after - before
+                    )
+                }
+            )
+
+            for (entry in discrepancies) {
+                val after = entry.physicalStock.coerceAtLeast(0)
+                val diff = after - entry.ingredient.currentStock
+                val sign = if (diff >= 0) "+" else "-"
+                val absDelta = kotlin.math.abs(diff)
+                ActivityHistoryRepository.record(
+                    userId = userId,
+                    userName = userName,
+                    activityType = ActivityType.STOCK,
+                    title = "Stok disesuaikan",
+                    subtitle = "${entry.ingredient.ingredientName} · $cleanReason",
+                    amountOrDelta = "$sign${Ingredient.formatNumber(absDelta)} ${entry.ingredient.usageUnit}",
+                    isNegativeDelta = diff < 0
+                )
+            }
+
+            Log.d(TAG, "POST stock-counts sukses -> countId=${record.countId}")
+            RepoResult.Success(record)
+        } catch (e: Exception) {
+            val msg = "Gagal terhubung ke server saat menyimpan stock opname."
+            Log.e(TAG, "Error POST stock-counts: ${e.localizedMessage}", e)
             RepoResult.Error(msg)
         }
     }
@@ -367,7 +783,6 @@ object InventoryRepository {
             return RepoResult.Error("Batas minimum tidak boleh negatif.")
         }
 
-        // Current stock is NEVER changed in Edit Bahan (L14 rule).
         val updated = existing.copy(
             ingredientName = trimmedName,
             purchaseUnit = trimmedPurchaseUnit,
@@ -449,9 +864,6 @@ object InventoryRepository {
         return RepoResult.Success(updated)
     }
 
-    /**
-     * Atomically deducts ingredient stock for a confirmed sale (R-02) and writes SALE StockMovements.
-     */
     fun deductStockForSale(
         deductions: Map<Int, Int>,
         saleNumber: String,
@@ -504,10 +916,6 @@ object InventoryRepository {
         return effects
     }
 
-    /**
-     * Atomically receives a purchase order: increases currentStock by quantity * packageSizeSnapshot,
-     * updates packagePrice (HPP) from snapshot, and records PURCHASE StockMovements.
-     */
     fun receivePurchaseOrderStock(
         details: List<PurchaseOrderDetail>,
         orderNumber: String,
@@ -554,10 +962,6 @@ object InventoryRepository {
         NotificationRepository.refresh()
     }
 
-    /**
-     * Applies physical stock count (M6d, L15-L16).
-     * Only ingredients with delta != 0 are updated, recorded as ADJUSTMENT movements, and logged to ActivityHistory.
-     */
     fun applyStockCount(
         entries: List<StockCountEntry>,
         reason: String,

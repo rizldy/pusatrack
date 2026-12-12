@@ -36,6 +36,7 @@ import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class HomeFragment : Fragment() {
 
@@ -67,25 +68,66 @@ class HomeFragment : Fragment() {
         sessionManager = SessionManager(requireContext())
         authRepository = AuthRepository(requireContext())
 
-        bindHeader()
+        bindAllFromCurrentState()
         binding.swipeRefresh.applyPusaTheme { refreshData() }
         observeLiveSummaries()
         setupClickListeners()
+        fetchInitialHomeData()
+    }
+
+    private suspend fun syncRemoteHomeSummaries() {
+        val ctx = context ?: return
+
+        withTimeoutOrNull(6_000L) {
+            InventoryRepository.fetchIngredientsFromApi(ctx)
+        }
+        if (_binding == null || !isAdded) return
+
+        withTimeoutOrNull(6_000L) {
+            ExpenseRepository.syncExpensesFromApi(ctx)
+        }
+        if (_binding == null || !isAdded) return
+
+        withTimeoutOrNull(6_000L) {
+            SalesRepository.syncSalesFromApi(ctx)
+        }
+        if (_binding == null || !isAdded) return
+
+        withTimeoutOrNull(6_000L) {
+            NotificationRepository.refresh()
+        }
+    }
+
+    private fun fetchInitialHomeData() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                syncRemoteHomeSummaries()
+                if (_binding == null || !isAdded) return@launch
+                bindAllFromCurrentState()
+            } catch (_: Exception) {
+                // Tetap gunakan state lokal yang sudah ada jika fetch awal gagal
+            }
+        }
+    }
+
+    private fun bindAllFromCurrentState() {
+        if (_binding == null || !isAdded) return
+        bindHeader()
+        bindTodaySales()
+        bindLowStock(InventoryRepository.ingredients.value)
+        bindTodayExpenses()
+        bindActiveOrders(PurchaseOrderRepository.orders.value)
     }
 
     private fun refreshData() {
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                binding.swipeRefresh.isRefreshing = true
-                InventoryRepository.fetchIngredientsFromApi(requireContext())
-                if (_binding == null) return@launch
-                NotificationRepository.refresh()
-                bindHeader()
-                bindTodaySales()
-                bindLowStock(InventoryRepository.ingredients.value)
-                bindTodayExpenses()
-                bindActiveOrders(PurchaseOrderRepository.orders.value)
+                _binding?.swipeRefresh?.isRefreshing = true
+                bindAllFromCurrentState()
+                syncRemoteHomeSummaries()
+                if (_binding == null || !isAdded) return@launch
+                bindAllFromCurrentState()
             } finally {
                 _binding?.swipeRefresh?.isRefreshing = false
             }
@@ -93,13 +135,14 @@ class HomeFragment : Fragment() {
     }
 
     private fun bindHeader() {
+        val currentBinding = _binding ?: return
         val fullName = sessionManager.getFullName().orEmpty().ifBlank { "Karyawan" }
-        binding.tvGreeting.text = DateFormatter.getGreeting()
-        binding.tvUserName.text = fullName
-        binding.tvHeroDate.text = DateFormatter.formatDate()
+        currentBinding.tvGreeting.text = DateFormatter.getGreeting()
+        currentBinding.tvUserName.text = fullName
+        currentBinding.tvHeroDate.text = DateFormatter.formatDate()
 
         val words = fullName.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        binding.tvProfileInitials.text = when {
+        currentBinding.tvProfileInitials.text = when {
             words.size >= 2 -> "${words[0][0]}${words[1][0]}".uppercase()
             words.size == 1 -> words[0].take(2).uppercase()
             else -> "KR"
@@ -111,32 +154,42 @@ class HomeFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     SalesRepository.sales.collect {
-                        bindTodaySales()
+                        if (_binding != null && isAdded) {
+                            bindTodaySales()
+                        }
                     }
                 }
 
                 launch {
                     NotificationRepository.unreadCount.collect { unread ->
-                        binding.tvNotificationBadge.isVisible = unread > 0
-                        binding.tvNotificationBadge.text = unread.toString()
+                        val currentBinding = _binding ?: return@collect
+                        if (!isAdded) return@collect
+                        currentBinding.tvNotificationBadge.isVisible = unread > 0
+                        currentBinding.tvNotificationBadge.text = unread.toString()
                     }
                 }
 
                 launch {
                     InventoryRepository.ingredients.collect { ingredients ->
-                        bindLowStock(ingredients)
+                        if (_binding != null && isAdded) {
+                            bindLowStock(ingredients)
+                        }
                     }
                 }
 
                 launch {
                     ExpenseRepository.batches.collect {
-                        bindTodayExpenses()
+                        if (_binding != null && isAdded) {
+                            bindTodayExpenses()
+                        }
                     }
                 }
 
                 launch {
                     PurchaseOrderRepository.orders.collect { orders ->
-                        bindActiveOrders(orders)
+                        if (_binding != null && isAdded) {
+                            bindActiveOrders(orders)
+                        }
                     }
                 }
             }
@@ -144,60 +197,64 @@ class HomeFragment : Fragment() {
     }
 
     private fun bindTodaySales() {
+        val currentBinding = _binding ?: return
         val summary = SalesRepository.getTodaySummary()
-        binding.tvTodaySales.text = CurrencyFormatter.format(summary.totalAmount)
-        binding.tvSalesBreakdown.text =
+        currentBinding.tvTodaySales.text = CurrencyFormatter.format(summary.totalAmount)
+        currentBinding.tvSalesBreakdown.text =
             "${summary.transactionCount} transaksi · Tunai ${CurrencyFormatter.format(summary.cashAmount)} · QRIS ${CurrencyFormatter.format(summary.qrisAmount)}"
 
         val latest = summary.latestSale
         latestSaleId = latest?.saleId
         if (latest != null) {
-            binding.tvLastTrxCode.text = latest.saleNumber
-            binding.tvLastTrxMeta.text =
+            currentBinding.tvLastTrxCode.text = latest.saleNumber
+            currentBinding.tvLastTrxMeta.text =
                 "${latest.confirmedTimeLabel} · ${CurrencyFormatter.format(latest.totalAmount)}"
         } else {
-            binding.tvLastTrxCode.text = "-"
-            binding.tvLastTrxMeta.text = "Belum ada transaksi"
+            currentBinding.tvLastTrxCode.text = "-"
+            currentBinding.tvLastTrxMeta.text = "Belum ada transaksi"
         }
     }
 
     private fun bindLowStock(ingredients: List<Ingredient>) {
+        val currentBinding = _binding ?: return
         val lowOrOut = ingredients.filter {
             it.isActive &&
                     (it.stockStatus == StockStatus.LOW || it.stockStatus == StockStatus.OUT)
         }
         val count = lowOrOut.size
-        binding.bannerLowStock.isVisible = count > 0
+        currentBinding.bannerLowStock.isVisible = count > 0
         if (count > 0) {
             val names = lowOrOut.joinToString(", ") { it.ingredientName }
-            binding.tvLowStockDesc.text =
+            currentBinding.tvLowStockDesc.text =
                 "$count bahan baku di bawah batas minimum ($names)"
-            binding.tvLowStockCount.text = "$count bahan"
-            binding.tvLowStockNames.text = names
+            currentBinding.tvLowStockCount.text = "$count bahan"
+            currentBinding.tvLowStockNames.text = names
         } else {
-            binding.tvLowStockCount.text = "0 bahan"
-            binding.tvLowStockNames.text = "Semua stok aman"
+            currentBinding.tvLowStockCount.text = "0 bahan"
+            currentBinding.tvLowStockNames.text = "Semua stok aman"
         }
     }
 
     private fun bindTodayExpenses() {
+        val currentBinding = _binding ?: return
         val todayExp = ExpenseRepository.getTodaySummary()
-        binding.tvExpenseTodayValue.text = CurrencyFormatter.format(todayExp.totalAmount)
-        binding.tvExpenseTodayMeta.text = "${todayExp.itemCount} catatan hari ini"
+        currentBinding.tvExpenseTodayValue.text = CurrencyFormatter.format(todayExp.totalAmount)
+        currentBinding.tvExpenseTodayMeta.text = "${todayExp.itemCount} catatan hari ini"
     }
 
     private fun bindActiveOrders(orders: List<PurchaseOrder>) {
+        val currentBinding = _binding ?: return
         val active = orders.filter { it.status == OrderStatus.ORDERED }
         val firstActive = active.firstOrNull()
         if (firstActive != null) {
             val elapsedSec = ((System.currentTimeMillis() - firstActive.orderDateMillis) / 1000L)
                 .coerceAtLeast(60L)
-            binding.tvActiveOrderCode.text = firstActive.orderNumber
-            binding.tvActiveOrderMeta.text =
+            currentBinding.tvActiveOrderCode.text = firstActive.orderNumber
+            currentBinding.tvActiveOrderMeta.text =
                 "${active.size} aktif · ${LeadTimeFormatter.formatShort(elapsedSec)}"
         } else {
-            binding.tvActiveOrderCode.text = "0 pesanan"
-            binding.tvActiveOrderMeta.text = "Semua pesanan diterima"
+            currentBinding.tvActiveOrderCode.text = "0 pesanan"
+            currentBinding.tvActiveOrderMeta.text = "Semua pesanan diterima"
         }
     }
 

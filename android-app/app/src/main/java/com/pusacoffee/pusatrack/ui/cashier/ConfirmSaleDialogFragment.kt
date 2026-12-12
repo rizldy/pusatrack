@@ -17,6 +17,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.PaymentMethod
@@ -28,6 +29,7 @@ import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import kotlinx.coroutines.launch
 
 class ConfirmSaleDialogFragment : DialogFragment() {
 
@@ -35,6 +37,7 @@ class ConfirmSaleDialogFragment : DialogFragment() {
     private val binding get() = _binding!!
 
     private val cashierViewModel: CashierViewModel by activityViewModels()
+    private var isSubmitting = false
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
@@ -105,39 +108,61 @@ class ConfirmSaleDialogFragment : DialogFragment() {
             binding.tvConfirmChange.text = CurrencyFormatter.format((received - total).coerceAtLeast(0L))
         }
 
-        binding.btnBackToCheck.setOnClickListener { dismiss() }
+        binding.btnBackToCheck.setOnClickListener {
+            if (!isSubmitting) dismiss()
+        }
 
         binding.btnConfirmSale.setOnSafeClickListener {
+            if (isSubmitting) return@setOnSafeClickListener
             it.performLightHaptic()
             confirmAtomicSale()
         }
     }
 
     private fun confirmAtomicSale() {
-        val session = SessionManager(requireContext())
+        val ctx = requireContext()
+        val session = SessionManager(ctx)
         val userId = session.getUserId().takeIf { it > 0 } ?: 1
         val userName = session.getFullName().orEmpty().ifBlank { "Karyawan" }
+        val originalButtonText = binding.btnConfirmSale.text
 
-        when (
-            val result = SalesRepository.confirmSale(
-                cartItems = cashierViewModel.cart.value,
-                paymentMethod = cashierViewModel.selectedPaymentMethod,
-                amountReceived = cashierViewModel.cashAmountReceived,
-                userId = userId,
-                userName = userName
-            )
-        ) {
-            is RepoResult.Success -> {
-                cashierViewModel.clearCart()
-                setFragmentResult(
-                    RESULT_KEY,
-                    bundleOf(KEY_SALE_ID to result.data.saleId)
-                )
-                dismiss()
-            }
+        isSubmitting = true
+        binding.btnConfirmSale.isEnabled = false
+        binding.btnBackToCheck.isEnabled = false
+        binding.btnConfirmSale.text = "Memproses..."
 
-            is RepoResult.Error -> {
-                Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show()
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                when (
+                    val result = SalesRepository.confirmSaleToApi(
+                        cartItems = cashierViewModel.cart.value,
+                        paymentMethod = cashierViewModel.selectedPaymentMethod,
+                        amountReceived = cashierViewModel.cashAmountReceived,
+                        userId = userId,
+                        userName = userName,
+                        context = ctx
+                    )
+                ) {
+                    is RepoResult.Success -> {
+                        cashierViewModel.clearCart()
+                        setFragmentResult(
+                            RESULT_KEY,
+                            bundleOf(KEY_SALE_ID to result.data.saleId)
+                        )
+                        dismiss()
+                    }
+
+                    is RepoResult.Error -> {
+                        if (_binding != null) {
+                            Toast.makeText(ctx, result.message, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            } finally {
+                isSubmitting = false
+                _binding?.btnConfirmSale?.isEnabled = true
+                _binding?.btnBackToCheck?.isEnabled = true
+                _binding?.btnConfirmSale?.text = originalButtonText
             }
         }
     }

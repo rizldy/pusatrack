@@ -66,7 +66,7 @@ data class Ingredient(
     val procurementType: ProcurementType,
     @SerializedName("is_active")
     val isActive: Boolean = true,
-    @SerializedName("image_path")
+    @SerializedName(value = "image_url", alternate = ["image_path"])
     val imagePath: String? = null
 ) {
     val category: IngredientCategory
@@ -285,5 +285,7 @@ data class IngredientUpsertRequest(
     @SerializedName("procurement_type")
     val procurementType: ProcurementType,
     @SerializedName("opening_stock_packages")
-    val openingStockPackages: Int = 0
+    val openingStockPackages: Int = 0,
+    @SerializedName("image_url")
+    val imageUrl: String? = null
 )

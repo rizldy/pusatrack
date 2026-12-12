@@ -148,7 +148,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        ensureAuthenticatedOrRedirect(navController.currentDestination?.id)
+        if (::navController.isInitialized) {
+            ensureAuthenticatedOrRedirect(navController.currentDestination?.id)
+        }
     }
 
     private fun setupWindowInsets() {
@@ -156,17 +158,12 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
 
-            // Background layers (ivBgWave, ivBgBotanical) stay unpadded full-bleed behind system bars.
-            // Content container (navHostFragment) receives top inset except on full-bleed dark-header screens
-            // that apply top inset inside their own header.
             val navTopPadding = if (currentDestinationId in fullBleedTopDestinations) {
                 0
             } else {
                 systemBars.top
             }
 
-            // Bottom Navigation bar keeps its white surface full-bleed to the bottom edge while
-            // padding its tab row cleanly above the gesture bar.
             binding.bottomNavWrapper.updatePadding(bottom = systemBars.bottom)
 
             val navBottomPadding = when {
@@ -215,10 +212,13 @@ class MainActivity : AppCompatActivity() {
             if (isRootTab) {
                 updateSelectedTabUi(destination.id)
             }
-            ViewCompat.requestApplyInsets(binding.main)
+            binding.main.post {
+                if (!isFinishing && !isDestroyed) {
+                    ViewCompat.requestApplyInsets(binding.main)
+                }
+            }
         }
 
-        // Session Guard: block restored back stack from savedInstanceState after process death
         ensureAuthenticatedOrRedirect(navController.currentDestination?.id)
     }
 
@@ -252,11 +252,6 @@ class MainActivity : AppCompatActivity() {
         controller.isAppearanceLightNavigationBars = !isDarkNavBar
     }
 
-    /**
-     * Background Hoisting: keeps static background bitmaps pinned in MainActivity.
-     * - Same theme group: no animation or reload (zero overdraw / zero stutter).
-     * - Different theme group (Wave <-> Botanical / Splash / Login): smooth 220ms FastOutSlowIn cross-fade.
-     */
     private fun updateCanvasBackground(destinationId: Int) {
         val targetTheme = when (destinationId) {
             R.id.splashFragment, R.id.loginFragment -> CanvasTheme.NONE
@@ -282,7 +277,6 @@ class MainActivity : AppCompatActivity() {
         waveView.animate().cancel()
         botanicalView.animate().cancel()
 
-        // First destination render: snap cleanly without transition flicker
         if (previousTheme == null) {
             waveView.isVisible = targetTheme == CanvasTheme.WAVE
             waveView.alpha = if (targetTheme == CanvasTheme.WAVE) 1f else 0f
@@ -292,7 +286,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // Cross-fade Wave layer
         if (targetTheme == CanvasTheme.WAVE) {
             waveView.isVisible = true
             waveView.animate()
@@ -313,7 +306,6 @@ class MainActivity : AppCompatActivity() {
                 .start()
         }
 
-        // Cross-fade Botanical layer
         if (targetTheme == CanvasTheme.BOTANICAL) {
             botanicalView.isVisible = true
             botanicalView.animate()
@@ -368,7 +360,11 @@ class MainActivity : AppCompatActivity() {
                     if (!isRootTabVisible) {
                         wrapper.isVisible = false
                         wrapper.translationY = 0f
-                        ViewCompat.requestApplyInsets(binding.main)
+                        binding.main.post {
+                            if (!isFinishing && !isDestroyed) {
+                                ViewCompat.requestApplyInsets(binding.main)
+                            }
+                        }
                     }
                 }
                 .start()
@@ -404,20 +400,26 @@ class MainActivity : AppCompatActivity() {
         MotionHelper.attachPressScale(binding.tabCashierFab, scaleDown = 0.94f)
     }
 
-    /**
-     * Tab navigation driven by MaterialFadeThrough in each root Fragment.
-     * Deliberately omits XML enter/exit anims to avoid double-animation clashes.
-     */
     fun navigateToTab(destinationId: Int) {
+        if (!::navController.isInitialized) return
         if (navController.currentDestination?.id == destinationId) return
 
-        val navOptions = NavOptions.Builder()
-            .setLaunchSingleTop(true)
-            .setRestoreState(true)
-            .setPopUpTo(R.id.homeFragment, inclusive = false, saveState = true)
-            .build()
+        val popped = if (destinationId == R.id.homeFragment) {
+            navController.popBackStack(R.id.homeFragment, inclusive = false)
+        } else {
+            false
+        }
 
-        navController.navigate(destinationId, null, navOptions)
+        if (!popped) {
+            val navOptions = NavOptions.Builder()
+                .setLaunchSingleTop(true)
+                .setPopUpTo(R.id.homeFragment, inclusive = false, saveState = false)
+                .build()
+
+            runCatching {
+                navController.navigate(destinationId, null, navOptions)
+            }
+        }
     }
 
     private fun updateSelectedTabUi(activeId: Int) {

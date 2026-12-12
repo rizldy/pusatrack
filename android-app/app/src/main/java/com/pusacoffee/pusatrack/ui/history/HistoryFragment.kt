@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -17,20 +18,21 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pusacoffee.pusatrack.R
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.ActivityType
 import com.pusacoffee.pusatrack.data.repository.ActivityHistoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
+import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentHistoryBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
 import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupTabTransition
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class HistoryFragment : Fragment() {
 
@@ -64,6 +66,8 @@ class HistoryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        RetrofitClient.getApiService(requireContext())
+
         adapter = ActivityHistoryAdapter { saleId ->
             findNavController().navigatePush(
                 R.id.transactionDetailFragment,
@@ -76,6 +80,7 @@ class HistoryFragment : Fragment() {
 
         setupControls()
         observeHistory()
+        refreshData()
     }
 
     private fun setupControls() {
@@ -262,9 +267,14 @@ class HistoryFragment : Fragment() {
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
-                delay(300L)
+                binding.swipeRefresh.isRefreshing = true
+                RetrofitClient.getApiService(requireContext())
+                val syncResult = ActivityHistoryRepository.fetchHistoryFromApi()
                 if (_binding == null) return@launch
+
+                if (syncResult is RepoResult.Error && ActivityHistoryRepository.items.value.isEmpty()) {
+                    Toast.makeText(requireContext(), syncResult.message, Toast.LENGTH_SHORT).show()
+                }
                 NotificationRepository.refresh()
                 updateTypeChipStyles()
                 applyFilterAndRender()

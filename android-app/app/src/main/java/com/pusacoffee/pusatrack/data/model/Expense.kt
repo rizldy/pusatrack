@@ -11,9 +11,11 @@ data class ExpenseCategory(
 
 data class ExpenseItem(
     @SerializedName("category_id")
-    val categoryId: Int,
+    val categoryId: Int = 0,
+    @SerializedName("expense_name")
+    val expenseName: String = "",
     @SerializedName("category_name")
-    val categoryName: String,
+    val categoryName: String = expenseName,
     @SerializedName("amount")
     val amount: Long,
     @SerializedName("description")
@@ -45,8 +47,8 @@ data class ExpenseBatch(
 }
 
 data class CreateExpenseItemRequest(
-    @SerializedName("category_id")
-    val categoryId: Int,
+    @SerializedName("expense_name")
+    val expenseName: String,
     @SerializedName("amount")
     val amount: Long,
     @SerializedName("description")
@@ -60,4 +62,23 @@ data class CreateExpensesRequest(
     val expenseDate: String,
     @SerializedName("items")
     val items: List<CreateExpenseItemRequest>
+)
+
+data class ExpenseRecord(
+    @SerializedName("expense_id")
+    val expenseId: Int = 0,
+    @SerializedName("user_id")
+    val userId: Int = 0,
+    @SerializedName("expense_name")
+    val expenseName: String = "",
+    @SerializedName("amount")
+    val amount: Double = 0.0,
+    @SerializedName("payment_method")
+    val paymentMethod: String = "CASH",
+    @SerializedName("description")
+    val description: String? = null,
+    @SerializedName("expense_date")
+    val expenseDate: String? = null,
+    @SerializedName("status")
+    val status: String = "PAID"
 )

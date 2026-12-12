@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
@@ -62,7 +61,6 @@ class StockCheckFragment : Fragment() {
         binding.tvSubtitle.text = "${DateFormatter.formatDate()} · $fullName"
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
 
-        // Initialize drafts from current active ingredients
         drafts.clear()
         InventoryRepository.getAllIngredients()
             .filter { it.isActive }
@@ -112,7 +110,8 @@ class StockCheckFragment : Fragment() {
     }
 
     private fun renderCards() {
-        val ctx = requireContext()
+        val ctx = context ?: return
+        val binding = _binding ?: return
         binding.containerStockCheckItems.removeAllViews()
 
         for (draft in drafts) {
@@ -188,6 +187,7 @@ class StockCheckFragment : Fragment() {
     }
 
     private fun updateFooterSummary() {
+        val binding = _binding ?: return
         val entries = drafts.map { it.toEntry() }
         val diffCount = entries.count { it.isDiscrepancy }
         val matchCount = entries.size - diffCount

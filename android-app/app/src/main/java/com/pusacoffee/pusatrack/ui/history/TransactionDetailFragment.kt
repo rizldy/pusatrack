@@ -6,19 +6,24 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.MainActivity
 import com.pusacoffee.pusatrack.R
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.PaymentMethod
+import com.pusacoffee.pusatrack.data.model.Sale
 import com.pusacoffee.pusatrack.data.repository.SalesRepository
 import com.pusacoffee.pusatrack.databinding.FragmentTransactionDetailBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.launch
 
 class TransactionDetailFragment : Fragment() {
 
@@ -42,22 +47,53 @@ class TransactionDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val saleId = arguments?.getInt("saleId", -1) ?: -1
-        val sale = SalesRepository.getSaleById(saleId)
-        if (sale == null) {
-            findNavController().navigateUp()
-            return
-        }
-
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.btnBackToHistory.setOnClickListener {
             (activity as? MainActivity)?.navigateToTab(R.id.historyFragment)
                 ?: findNavController().navigateUp()
         }
 
-        binding.tvSaleNumber.text = sale.saleNumber
-        binding.tvSaleMeta.text =
-            "${sale.confirmedDateLabel} · ${sale.confirmedTimeLabel} · ${sale.userName}"
+        val saleId = arguments?.getInt("saleId", -1) ?: -1
+        if (saleId <= 0) {
+            findNavController().navigateUp()
+            return
+        }
+
+        val cachedSale = SalesRepository.getSaleById(saleId)
+        if (cachedSale != null) {
+            bindSale(cachedSale)
+        } else {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val apiService = RetrofitClient.getInstance()
+                    ?: RetrofitClient.getApiService(requireContext())
+                val fetched = runCatching {
+                    val res = apiService.getSaleDetail(saleId)
+                    if (res.isSuccessful && res.body()?.isSuccess == true) res.body()?.data else null
+                }.getOrNull()
+
+                if (_binding == null) return@launch
+                if (fetched != null) {
+                    bindSale(fetched)
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Detail transaksi tidak ditemukan.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    findNavController().navigateUp()
+                }
+            }
+        }
+    }
+
+    private fun bindSale(sale: Sale) {
+        binding.tvSaleNumber.text = sale.saleNumber.ifBlank { "TRX-${sale.saleId}" }
+        val metaParts = listOfNotNull(
+            sale.confirmedDateLabel.takeIf { it.isNotBlank() } ?: sale.saleDate,
+            sale.confirmedTimeLabel.takeIf { it.isNotBlank() },
+            sale.userName.takeIf { it.isNotBlank() }
+        )
+        binding.tvSaleMeta.text = metaParts.joinToString(" · ")
 
         val ctx = requireContext()
         binding.containerOrderDetails.removeAllViews()
@@ -71,7 +107,7 @@ class TransactionDetailFragment : Fragment() {
                 orientation = LinearLayout.VERTICAL
             }
             val nameTv = TextView(ctx).apply {
-                text = detail.productName
+                text = detail.productName.ifBlank { "Produk #${detail.productId}" }
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 textSize = 14f
                 applyPusaFont(R.font.plus_jakarta_sans_medium)
@@ -100,9 +136,9 @@ class TransactionDetailFragment : Fragment() {
         binding.tvPaymentMethod.text = sale.paymentMethod.displayLabel
 
         val isCash = sale.paymentMethod == PaymentMethod.CASH
-        binding.rowReceived.isVisible = isCash
-        binding.rowChange.isVisible = isCash
-        if (isCash) {
+        binding.rowReceived.isVisible = isCash && sale.amountReceived > 0L
+        binding.rowChange.isVisible = isCash && sale.amountReceived > 0L
+        if (isCash && sale.amountReceived > 0L) {
             binding.tvAmountReceived.text = CurrencyFormatter.format(sale.amountReceived)
             binding.tvChangeAmount.text = CurrencyFormatter.format(sale.changeAmount)
         }

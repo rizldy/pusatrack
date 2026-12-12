@@ -213,11 +213,11 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/primary_on_container"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        tools:text="Rp 5.676"
-                        android:fontFeatureSettings="tnum" />
+                        tools:text="Rp 5.676" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -240,11 +240,11 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/primary_on_container"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        tools:text="Rp 4.324 (43,2%)"
-                        android:fontFeatureSettings="tnum" />
+                        tools:text="Rp 4.324 (43,2%)" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -277,20 +277,38 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom Action -->
+    <!-- Bottom Action Bar (Edit Resep + Hapus Merah) -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/outline_divider" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_bottom_bar"
         android:elevation="10dp"
+        android:orientation="horizontal"
         android:paddingHorizontal="20dp"
         android:paddingVertical="14dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEditRecipe"
-            style="@style/Widget.PusaTrack.Button.Primary"
-            android:layout_width="match_parent"
+            style="@style/Widget.PusaTrack.Button.Secondary"
+            android:layout_width="0dp"
             android:layout_height="52dp"
+            android:layout_weight="1"
             android:text="Edit Resep" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDeleteProduct"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1.25"
+            android:backgroundTint="#BA1A1A"
+            android:text="Hapus"
+            android:textColor="@android:color/white"
+            app:cornerRadius="14dp" />
     </LinearLayout>
 </LinearLayout>

@@ -11,8 +11,8 @@ import com.pusacoffee.pusatrack.data.model.CreateStockCountRequest
 import com.pusacoffee.pusatrack.data.model.CreateUserRequest
 import com.pusacoffee.pusatrack.data.model.DashboardSummary
 import com.pusacoffee.pusatrack.data.model.DeviceTokenRequest
-import com.pusacoffee.pusatrack.data.model.ExpenseBatch
 import com.pusacoffee.pusatrack.data.model.ExpenseCategory
+import com.pusacoffee.pusatrack.data.model.ExpenseRecord
 import com.pusacoffee.pusatrack.data.model.FinanceSummary
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.IngredientUpsertRequest
@@ -36,6 +36,7 @@ import com.pusacoffee.pusatrack.data.model.User
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
@@ -70,6 +71,9 @@ interface ApiService {
     suspend fun createSale(
         @Body request: CreateSaleRequest
     ): Response<ApiResponse<Sale>>
+
+    @GET("sales")
+    suspend fun getSales(): Response<ApiResponse<List<Sale>>>
 
     @GET("sales/{id}")
     suspend fun getSaleDetail(
@@ -112,6 +116,11 @@ interface ApiService {
         @Body request: IngredientUpsertRequest
     ): Response<ApiResponse<Ingredient>>
 
+    @DELETE("ingredients/{id}")
+    suspend fun deleteIngredient(
+        @Path("id") id: Int
+    ): Response<ApiResponse<Any?>>
+
     @POST("ingredients/{id}/stock-in")
     suspend fun addDirectStock(
         @Path("id") id: Int,
@@ -142,6 +151,18 @@ interface ApiService {
         @Path("id") id: Int,
         @Body request: ProductUpsertRequest
     ): Response<ApiResponse<Product>>
+
+    @Multipart
+    @POST("products/{id}/image")
+    suspend fun uploadProductImage(
+        @Path("id") id: Int,
+        @Part image: MultipartBody.Part
+    ): Response<ApiResponse<Product>>
+
+    @DELETE("products/{id}")
+    suspend fun deleteProduct(
+        @Path("id") id: Int
+    ): Response<ApiResponse<Any?>>
 
     // M7 — Purchase Orders & Lead Time
     @GET("purchase-orders")
@@ -175,7 +196,10 @@ interface ApiService {
     @POST("expenses")
     suspend fun createExpenses(
         @Body request: CreateExpensesRequest
-    ): Response<ApiResponse<ExpenseBatch>>
+    ): Response<ApiResponse<Any?>>
+
+    @GET("expenses")
+    suspend fun getExpenses(): Response<ApiResponse<List<ExpenseRecord>>>
 
     // M9 — Finance Summary & Cash Balances
     @GET("finance/summary")

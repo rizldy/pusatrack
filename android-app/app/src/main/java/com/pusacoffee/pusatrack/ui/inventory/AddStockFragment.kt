@@ -9,7 +9,9 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
@@ -22,6 +24,7 @@ import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Calendar
+import kotlinx.coroutines.launch
 
 class AddStockFragment : Fragment() {
 
@@ -29,6 +32,7 @@ class AddStockFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var ingredient: Ingredient? = null
+    private var isSaving = false
     private val selectedCalendar: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +52,8 @@ class AddStockFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        RetrofitClient.getApiService(requireContext())
+
         val ingredientId = arguments?.getInt("ingredientId", -1) ?: -1
         ingredient = InventoryRepository.getIngredientById(ingredientId)
         val item = ingredient
@@ -56,7 +62,9 @@ class AddStockFragment : Fragment() {
             return
         }
 
-        binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        binding.btnBack.setOnClickListener {
+            if (!isSaving) findNavController().navigateUp()
+        }
         binding.tvIngredientSubtitle.text =
             "${item.ingredientName} · 1 ${item.purchaseUnit} = ${Ingredient.formatNumber(item.packageSize)} ${item.usageUnit}"
         binding.tvPackageQtyLabel.text = "Jumlah kemasan (${item.purchaseUnit})"
@@ -66,7 +74,9 @@ class AddStockFragment : Fragment() {
         updateDateTimeLabel()
         updateLivePreview()
 
-        binding.btnPickDateTime.setOnClickListener { openDateTimePicker() }
+        binding.btnPickDateTime.setOnClickListener {
+            if (!isSaving) openDateTimePicker()
+        }
 
         binding.etPackageQty.doAfterTextChanged {
             binding.layoutErrorBanner.isVisible = false
@@ -78,6 +88,7 @@ class AddStockFragment : Fragment() {
         }
 
         binding.btnSaveStock.setOnSafeClickListener {
+            if (isSaving) return@setOnSafeClickListener
             hideKeyboard()
             saveStock()
         }
@@ -150,24 +161,48 @@ class AddStockFragment : Fragment() {
             return
         }
 
-        val nowMillis = System.currentTimeMillis() + 60_000L // 1 min tolerance
+        val nowMillis = System.currentTimeMillis() + 60_000L
         val isFuture = selectedCalendar.timeInMillis > nowMillis
         val userName = SessionManager(requireContext()).getFullName().orEmpty().ifBlank { "Karyawan" }
         val dateTimeLabel = binding.tvDateTime.text.toString()
+        val purchasePlace = binding.etPurchasePlace.text?.toString()
+        val originalText = binding.btnSaveStock.text
 
-        when (
-            val result = InventoryRepository.addDirectStock(
-                ingredientId = item.ingredientId,
-                packageQuantity = qty,
-                packagePrice = price,
-                purchasePlace = binding.etPurchasePlace.text?.toString(),
-                userName = userName,
-                dateTimeLabel = dateTimeLabel,
-                isFutureDate = isFuture
-            )
-        ) {
-            is RepoResult.Success -> findNavController().navigateUp()
-            is RepoResult.Error -> showError(result.message)
+        isSaving = true
+        binding.btnSaveStock.isEnabled = false
+        binding.btnSaveStock.text = "Menyimpan..."
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                when (
+                    val result = InventoryRepository.addDirectStockToApi(
+                        ingredientId = item.ingredientId,
+                        packageQuantity = qty,
+                        packagePrice = price,
+                        purchasePlace = purchasePlace,
+                        userName = userName,
+                        dateTimeLabel = dateTimeLabel,
+                        isFutureDate = isFuture,
+                        context = requireContext()
+                    )
+                ) {
+                    is RepoResult.Success -> {
+                        if (_binding != null) {
+                            findNavController().navigateUp()
+                        }
+                    }
+
+                    is RepoResult.Error -> {
+                        if (_binding != null) {
+                            showError(result.message)
+                        }
+                    }
+                }
+            } finally {
+                isSaving = false
+                _binding?.btnSaveStock?.isEnabled = true
+                _binding?.btnSaveStock?.text = originalText
+            }
         }
     }
 

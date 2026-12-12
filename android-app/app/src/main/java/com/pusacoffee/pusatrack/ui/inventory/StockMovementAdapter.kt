@@ -10,13 +10,14 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.StockMovement
 import com.pusacoffee.pusatrack.databinding.ItemStockMovementBinding
+import java.util.Locale
 
 class StockMovementAdapter(
     private var usageUnit: String = ""
 ) : ListAdapter<StockMovement, StockMovementAdapter.ViewHolder>(DiffCallback) {
 
     fun updateUnit(unit: String) {
-        usageUnit = unit
+        usageUnit = unit.trim()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -38,22 +39,52 @@ class StockMovementAdapter(
 
         fun bind(item: StockMovement) {
             val ctx = binding.root.context
-            binding.tvMovementTitle.text =
-                "${item.movementType.displayLabel} · ${item.referenceLabel}"
-            binding.tvMovementMeta.text = "${item.dateTimeLabel} · ${item.userName}"
+            val safeTypeLabel = item.movementType?.displayLabel?.takeIf { it.isNotBlank() }
+                ?: item.movementType?.name
+                ?: "Penyesuaian Stok"
+            val safeReference = item.referenceLabel?.takeIf { it.isNotBlank() }
+                ?: item.description?.takeIf { it.isNotBlank() }
+                ?: "-"
+            val safeDateTime = item.dateTimeLabel?.takeIf { it.isNotBlank() } ?: "-"
+            val safeUser = item.userName?.takeIf { it.isNotBlank() } ?: "Sistem"
+            val unitLabel = usageUnit.trim()
 
-            val isPositive = item.quantity >= 0
+            binding.tvMovementTitle.text = "$safeTypeLabel · $safeReference"
+            binding.tvMovementMeta.text = "$safeDateTime · $safeUser"
+
+            val typeKey = item.movementType?.name?.uppercase(Locale.US).orEmpty()
+            val labelKey = safeTypeLabel.uppercase(Locale.US)
+            val isOutgoingByType = listOf(
+                "OUT", "SALE", "USAGE", "DEDUCT", "USED", "CONSUME", "PENJUALAN", "PEMAKAIAN", "KELUAR"
+            ).any { key -> typeKey.contains(key) || labelKey.contains(key) }
+
+            val isDecreasedByStock = item.stockAfter < item.stockBefore
+            val isPositive = when {
+                item.quantity < 0.0 -> false
+                isOutgoingByType -> false
+                isDecreasedByStock && item.quantity > 0.0 -> false
+                else -> true
+            }
+
             val sign = if (isPositive) "+" else "-"
             val absQty = kotlin.math.abs(item.quantity)
-            binding.tvDeltaQty.text = "$sign${Ingredient.formatNumber(absQty)} $usageUnit"
+
+            binding.tvDeltaQty.text = if (unitLabel.isNotBlank()) {
+                "$sign${Ingredient.formatNumber(absQty)} $unitLabel"
+            } else {
+                "$sign${Ingredient.formatNumber(absQty)}"
+            }
             binding.tvDeltaQty.setTextColor(
                 ContextCompat.getColor(
                     ctx,
                     if (isPositive) R.color.primary_forest else R.color.tertiary_berry
                 )
             )
-            binding.tvStockAfter.text =
-                "Stok: ${Ingredient.formatNumber(item.stockAfter)} $usageUnit"
+            binding.tvStockAfter.text = if (unitLabel.isNotBlank()) {
+                "Stok: ${Ingredient.formatNumber(item.stockAfter)} $unitLabel"
+            } else {
+                "Stok: ${Ingredient.formatNumber(item.stockAfter)}"
+            }
         }
     }
 

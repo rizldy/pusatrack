@@ -83,6 +83,16 @@ class CashierFragment : Fragment() {
         }
 
         observeMenuAndCart()
+        refreshProductsIfNeeded()
+    }
+
+    private fun refreshProductsIfNeeded() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = context ?: return@launch
+            runCatching {
+                ProductRepository.fetchProductsFromApi(ctx)
+            }
+        }
     }
 
     private fun observeMenuAndCart() {
@@ -99,6 +109,7 @@ class CashierFragment : Fragment() {
                         }
                         menuItems to cartMap
                     }.collect { (menuItems, _) ->
+                        if (_binding == null || !isAdded) return@collect
                         menuAdapter.submitList(menuItems)
                         binding.tvEmptyMenu.isVisible = menuItems.isEmpty()
                         binding.rvMenuProducts.isVisible = menuItems.isNotEmpty()
@@ -107,6 +118,7 @@ class CashierFragment : Fragment() {
                 }
                 launch {
                     NotificationRepository.unreadCount.collect { unread ->
+                        if (_binding == null || !isAdded) return@collect
                         binding.tvNotificationBadge.isVisible = unread > 0
                         binding.tvNotificationBadge.text = unread.toString()
                     }
@@ -116,26 +128,28 @@ class CashierFragment : Fragment() {
     }
 
     private fun renderCartSection() {
+        val ctx = context ?: return
+        val currentBinding = _binding ?: return
+
         val lines = cashierViewModel.getCartLines()
         val hasItems = lines.isNotEmpty()
 
-        val ctx = requireContext()
-        binding.btnClearCart.isVisible = hasItems
-        binding.tvEmptyCart.isVisible = !hasItems
-        binding.btnProceedPayment.isEnabled = hasItems
-        binding.btnProceedPayment.alpha = 1.0f
-        binding.btnProceedPayment.backgroundTintList = ColorStateList.valueOf(
+        currentBinding.btnClearCart.isVisible = hasItems
+        currentBinding.tvEmptyCart.isVisible = !hasItems
+        currentBinding.btnProceedPayment.isEnabled = hasItems
+        currentBinding.btnProceedPayment.alpha = 1.0f
+        currentBinding.btnProceedPayment.backgroundTintList = ColorStateList.valueOf(
             ContextCompat.getColor(
                 ctx,
                 if (hasItems) R.color.primary_forest else R.color.btn_disabled_bg
             )
         )
 
-        binding.containerCartItems.removeAllViews()
+        currentBinding.containerCartItems.removeAllViews()
         for (line in lines) {
             val rowBinding = ItemCartRowBinding.inflate(
                 layoutInflater,
-                binding.containerCartItems,
+                currentBinding.containerCartItems,
                 false
             )
             rowBinding.tvItemName.text = line.product.productName
@@ -151,13 +165,13 @@ class CashierFragment : Fragment() {
                 it.performLightHaptic()
                 cashierViewModel.addItem(line.product.productId)
             }
-            binding.containerCartItems.addView(rowBinding.root)
+            currentBinding.containerCartItems.addView(rowBinding.root)
         }
 
         val totalItems = lines.sumOf { it.quantity }
         val totalAmount = lines.sumOf { it.subtotal }
-        binding.tvCartTotalLabel.text = "Total · $totalItems item"
-        binding.tvCartTotalAmount.text = CurrencyFormatter.format(totalAmount)
+        currentBinding.tvCartTotalLabel.text = "Total · $totalItems item"
+        currentBinding.tvCartTotalAmount.text = CurrencyFormatter.format(totalAmount)
     }
 
     override fun onDestroyView() {

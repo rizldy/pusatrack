@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -12,21 +13,25 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.Product
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.ProductRepository
+import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentProductDetailBinding
 import com.pusacoffee.pusatrack.databinding.ItemRecipeRowBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.ImageLoader
 import com.pusacoffee.pusatrack.utils.navigatePush
+import com.pusacoffee.pusatrack.utils.performLightHaptic
+import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 class ProductDetailFragment : Fragment() {
 
@@ -34,6 +39,9 @@ class ProductDetailFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var productId: Int = -1
+    private var currentProduct: Product? = null
+    private var isFetchingDetail: Boolean = false
+    private var isDeleting: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +69,25 @@ class ProductDetailFragment : Fragment() {
                 bundleOf("productId" to productId)
             )
         }
+        binding.btnDeleteProduct.setOnSafeClickListener { btn ->
+            btn.performLightHaptic()
+            confirmDeleteProduct()
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (productId > 0) {
+                isFetchingDetail = true
+                InventoryRepository.fetchIngredientsFromApi()
+                val res = ProductRepository.fetchProductDetailFromApi(productId)
+                isFetchingDetail = false
+                if (res is RepoResult.Error && ProductRepository.getProductById(productId) == null) {
+                    Toast.makeText(requireContext(), res.message, Toast.LENGTH_SHORT).show()
+                    findNavController().navigateUp()
+                }
+            } else {
+                findNavController().navigateUp()
+            }
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -73,11 +100,63 @@ class ProductDetailFragment : Fragment() {
                     product to map
                 }.collect { (product, ingredientsMap) ->
                     if (product == null) {
-                        findNavController().navigateUp()
+                        if (!isFetchingDetail && !isDeleting && ProductRepository.getAllProducts().isNotEmpty()) {
+                            findNavController().navigateUp()
+                        }
                         return@collect
                     }
+                    currentProduct = product
                     bindProduct(product, ingredientsMap)
                 }
+            }
+        }
+    }
+
+    private fun confirmDeleteProduct() {
+        if (isDeleting || productId <= 0) return
+        val productName = currentProduct?.productName ?: "produk ini"
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Hapus Produk")
+            .setMessage("Yakin ingin menghapus \"$productName\" beserta resepnya?")
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Hapus") { _, _ ->
+                deleteProduct()
+            }
+            .show()
+    }
+
+    private fun deleteProduct() {
+        if (isDeleting || productId <= 0) return
+
+        isDeleting = true
+        binding.btnDeleteProduct.isEnabled = false
+        binding.btnEditRecipe.isEnabled = false
+        binding.btnDeleteProduct.text = "Menghapus..."
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val result = ProductRepository.deleteProduct(productId)
+                if (_binding == null) return@launch
+
+                when (result) {
+                    is RepoResult.Success -> {
+                        Toast.makeText(
+                            requireContext(),
+                            "Produk berhasil dihapus.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        findNavController().navigateUp()
+                    }
+                    is RepoResult.Error -> {
+                        Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } finally {
+                isDeleting = false
+                _binding?.btnDeleteProduct?.isEnabled = true
+                _binding?.btnEditRecipe?.isEnabled = true
+                _binding?.btnDeleteProduct?.text = "Hapus"
             }
         }
     }

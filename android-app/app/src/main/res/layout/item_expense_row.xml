@@ -43,13 +43,16 @@
                 app:tint="@color/tertiary_berry" />
         </LinearLayout>
 
-        <Spinner
-            android:id="@+id/spinnerCategory"
+        <EditText
+            android:id="@+id/etExpenseName"
+            style="@style/Widget.PusaTrack.EditText.Tonal"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="6dp"
-            android:background="@drawable/bg_input_tonal"
-            android:paddingHorizontal="12dp" />
+            android:hint="Nama pengeluaran, contoh: Beli es batu 2 bal"
+            android:imeOptions="actionNext"
+            android:inputType="textCapSentences"
+            android:maxLines="1" />
 
         <EditText
             android:id="@+id/etAmount"

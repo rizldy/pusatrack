@@ -113,6 +113,7 @@ class InventoryFragment : Fragment() {
     }
 
     private fun updateChipStyles() {
+        if (_binding == null || !isAdded) return
         styleChip(binding.chipAll, selectedFilter == null)
         styleChip(binding.chipSafe, selectedFilter == StockStatus.SAFE)
         styleChip(binding.chipLow, selectedFilter == StockStatus.LOW)
@@ -120,7 +121,7 @@ class InventoryFragment : Fragment() {
     }
 
     private fun styleChip(chip: TextView, selected: Boolean) {
-        val ctx = requireContext()
+        val ctx = context ?: return
         if (selected) {
             chip.setBackgroundResource(R.drawable.bg_chip_selected)
             chip.setTextColor(ContextCompat.getColor(ctx, R.color.bg_white))
@@ -135,6 +136,7 @@ class InventoryFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     InventoryRepository.ingredients.collect { list ->
+                        if (_binding == null || !isAdded) return@collect
                         allIngredients = list.filter { it.isActive }
                         updateCountsAndBanner()
                         updateChipStyles()
@@ -143,6 +145,7 @@ class InventoryFragment : Fragment() {
                 }
                 launch {
                     NotificationRepository.unreadCount.collect { unread ->
+                        if (_binding == null || !isAdded) return@collect
                         binding.tvNotificationBadge.isVisible = unread > 0
                         binding.tvNotificationBadge.text = unread.toString()
                     }
@@ -153,13 +156,14 @@ class InventoryFragment : Fragment() {
 
     private fun fetchIngredientsInitial() {
         viewLifecycleOwner.lifecycleScope.launch {
-            binding.swipeRefresh.isRefreshing = true
+            _binding?.swipeRefresh?.isRefreshing = true
             try {
-                when (val result = InventoryRepository.fetchIngredientsFromApi(requireContext())) {
+                when (val result = InventoryRepository.fetchIngredientsFromApi(context)) {
                     is RepoResult.Success -> Unit
                     is RepoResult.Error -> {
-                        if (_binding != null) {
-                            Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                        val ctx = context
+                        if (_binding != null && isAdded && ctx != null) {
+                            Toast.makeText(ctx, result.message, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -170,20 +174,21 @@ class InventoryFragment : Fragment() {
     }
 
     private fun updateCountsAndBanner() {
+        val currentBinding = _binding ?: return
         val total = allIngredients.size
         val safeCount = allIngredients.count { it.stockStatus == StockStatus.SAFE }
         val lowCount = allIngredients.count { it.stockStatus == StockStatus.LOW }
         val outCount = allIngredients.count { it.stockStatus == StockStatus.OUT }
 
-        binding.chipAll.text = "Semua ($total)"
-        binding.chipSafe.text = "Aman ($safeCount)"
-        binding.chipLow.text = "Menipis ($lowCount)"
-        binding.chipOut.text = "Habis ($outCount)"
+        currentBinding.chipAll.text = "Semua ($total)"
+        currentBinding.chipSafe.text = "Aman ($safeCount)"
+        currentBinding.chipLow.text = "Menipis ($lowCount)"
+        currentBinding.chipOut.text = "Habis ($outCount)"
 
         val attentionCount = lowCount + outCount
-        binding.bannerLowStock.isVisible = attentionCount > 0
+        currentBinding.bannerLowStock.isVisible = attentionCount > 0
         if (attentionCount > 0) {
-            binding.tvLowStockBanner.text = when {
+            currentBinding.tvLowStockBanner.text = when {
                 outCount > 0 && lowCount > 0 ->
                     "$outCount bahan habis dan $lowCount bahan menipis — segera lakukan pengadaan."
                 outCount > 0 ->
@@ -195,6 +200,7 @@ class InventoryFragment : Fragment() {
     }
 
     private fun applyFilterAndRender() {
+        val currentBinding = _binding ?: return
         val filtered = allIngredients.filter { item ->
             val matchesStatus = selectedFilter == null || item.stockStatus == selectedFilter
             val matchesQuery = searchQuery.isEmpty() ||
@@ -202,23 +208,24 @@ class InventoryFragment : Fragment() {
             matchesStatus && matchesQuery
         }
         adapter.submitList(filtered)
-        binding.layoutEmpty.isVisible = filtered.isEmpty()
-        binding.rvIngredients.isVisible = filtered.isNotEmpty()
+        currentBinding.layoutEmpty.isVisible = filtered.isEmpty()
+        currentBinding.rvIngredients.isVisible = filtered.isNotEmpty()
     }
 
     private fun refreshData() {
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                when (val result = InventoryRepository.fetchIngredientsFromApi(requireContext())) {
+                when (val result = InventoryRepository.fetchIngredientsFromApi(context)) {
                     is RepoResult.Success -> Unit
                     is RepoResult.Error -> {
-                        if (_binding != null) {
-                            Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
+                        val ctx = context
+                        if (_binding != null && isAdded && ctx != null) {
+                            Toast.makeText(ctx, result.message, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
-                if (_binding == null) return@launch
+                if (_binding == null || !isAdded) return@launch
                 NotificationRepository.refresh()
                 allIngredients = InventoryRepository.ingredients.value.filter { it.isActive }
                 updateCountsAndBanner()
@@ -234,7 +241,7 @@ class InventoryFragment : Fragment() {
         refreshJob?.cancel()
         _binding?.swipeRefresh?.setOnRefreshListener(null)
         _binding?.swipeRefresh?.isRefreshing = false
-        super.onDestroyView()
         _binding = null
+        super.onDestroyView()
     }
 }

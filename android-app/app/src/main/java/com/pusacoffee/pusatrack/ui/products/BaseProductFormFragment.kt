@@ -32,7 +32,7 @@ import java.math.RoundingMode
 
 abstract class BaseProductFormFragment : Fragment() {
 
-    private var _binding: FragmentProductFormBinding? = null
+    protected var _binding: FragmentProductFormBinding? = null
     protected val binding get() = _binding!!
 
     protected val recipeItems = mutableListOf<RecipeItem>()

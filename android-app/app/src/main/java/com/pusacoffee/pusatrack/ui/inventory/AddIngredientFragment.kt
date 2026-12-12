@@ -85,7 +85,6 @@ class AddIngredientFragment : Fragment() {
         binding.layoutLockedStock.isVisible = false
         binding.layoutOpeningStock.isVisible = true
         binding.bannerOpeningStockInfo.isVisible = true
-
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
 
         binding.btnTakePhoto.setOnClickListener {
@@ -101,29 +100,29 @@ class AddIngredientFragment : Fragment() {
             updatePhotoPreview()
         }
 
-        binding.btnProcurementSupplied.setOnClickListener {
-            it.performLightHaptic()
+        binding.btnProcurementSupplied.setOnClickListener { btn ->
+            btn.performLightHaptic()
             selectedProcurement = ProcurementType.SUPPLIED
             updateProcurementUi()
         }
-        binding.btnProcurementDirect.setOnClickListener {
-            it.performLightHaptic()
+        binding.btnProcurementDirect.setOnClickListener { btn ->
+            btn.performLightHaptic()
             selectedProcurement = ProcurementType.DIRECT
             updateProcurementUi()
         }
 
-        val watcher = {
+        val watcher: (Any?) -> Unit = { _ ->
             binding.layoutErrorBanner.isVisible = false
             updateLivePreviews()
         }
-        binding.etUsageUnit.doAfterTextChanged { watcher() }
-        binding.etPackageSize.doAfterTextChanged { watcher() }
-        binding.etOpeningStock.doAfterTextChanged { watcher() }
-        binding.etPackagePrice.doAfterTextChanged { watcher() }
-        binding.etMinPackages.doAfterTextChanged { watcher() }
+        binding.etUsageUnit.doAfterTextChanged(watcher)
+        binding.etPackageSize.doAfterTextChanged(watcher)
+        binding.etOpeningStock.doAfterTextChanged(watcher)
+        binding.etPackagePrice.doAfterTextChanged(watcher)
+        binding.etMinPackages.doAfterTextChanged(watcher)
 
-        binding.btnSubmit.setOnSafeClickListener {
-            it.performLightHaptic()
+        binding.btnSubmit.setOnSafeClickListener { btn ->
+            btn.performLightHaptic()
             hideKeyboard()
             submitForm()
         }
@@ -258,6 +257,7 @@ class AddIngredientFragment : Fragment() {
                     packagePrice = pkgPrice,
                     minimumStockPackages = minPkg,
                     procurementType = selectedProcurement,
+                    imagePath = selectedPhotoPath,
                     context = appContext
                 )
                 if (_binding == null) return@launch

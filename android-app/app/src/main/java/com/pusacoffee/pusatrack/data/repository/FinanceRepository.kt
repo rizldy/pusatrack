@@ -1,24 +1,30 @@
 package com.pusacoffee.pusatrack.data.repository
 
+import android.content.Context
+import android.util.Log
+import com.pusacoffee.pusatrack.data.api.ApiResponse
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.DailySalesBar
 import com.pusacoffee.pusatrack.data.model.FinancePeriod
 import com.pusacoffee.pusatrack.data.model.FinanceSummary
 import com.pusacoffee.pusatrack.data.model.PaymentMethod
 import com.pusacoffee.pusatrack.utils.DateFormatter
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Date
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Shared repository for Financial Summary (M9, L23) & Opening Cash Balance (K-11 / R-05).
- */
 object FinanceRepository {
+
+    private const val TAG = "FinanceRepository"
 
     private val _openingCashBalance = MutableStateFlow(200_000L)
     val openingCashBalance: StateFlow<Long> = _openingCashBalance.asStateFlow()
+
+    private val _dailySummaryOverride = MutableStateFlow<FinanceSummary?>(null)
+    val dailySummaryOverride: StateFlow<FinanceSummary?> = _dailySummaryOverride.asStateFlow()
 
     fun setOpeningCashBalance(amount: Long): RepoResult<Long> {
         if (amount < 0L) {
@@ -29,7 +35,6 @@ object FinanceRepository {
     }
 
     fun getSummary(period: FinancePeriod): FinanceSummary {
-        // Compute live deltas beyond seeded sales (id > 15) and seeded expenses (batchId > 1)
         val newSales = SalesRepository.getAllSales().filter { it.saleId > 15 }
         val newSalesTotal = newSales.sumOf { it.totalAmount }
         val newSalesCash = newSales
@@ -59,9 +64,49 @@ object FinanceRepository {
         }
     }
 
+    suspend fun syncDailySummaryFromApi(
+        date: String? = null,
+        context: Context? = null
+    ): RepoResult<FinanceSummary> {
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("Koneksi API belum siap.")
+
+        return try {
+            val response = apiService.getFinanceSummary(
+                period = FinancePeriod.DAILY.name.lowercase(),
+                date = date
+            )
+            val body = response.body()
+            if (response.isSuccessful && body != null && body.isSuccess && body.data != null) {
+                val remote = body.data.copy(openingCashBalance = _openingCashBalance.value)
+                _dailySummaryOverride.value = remote
+                RepoResult.Success(remote)
+            } else {
+                val msg = ApiResponse.parseError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal memuat ringkasan keuangan harian"
+                )
+                RepoResult.Error(msg)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "syncDailySummaryFromApi error: ${e.localizedMessage}", e)
+            RepoResult.Error("Gagal terhubung ke server.")
+        }
+    }
+
     private fun buildDailySummary(): FinanceSummary {
         val todayLabel = DateFormatter.formatDate(Date())
         val todaySales = SalesRepository.getAllSales().filter { it.confirmedDateLabel == todayLabel }
+
+        if (todaySales.isEmpty()) {
+            _dailySummaryOverride.value?.let { override ->
+                return override.copy(openingCashBalance = _openingCashBalance.value)
+            }
+        }
+
         val totalSales = todaySales.sumOf { it.totalAmount }
         val cashSales = todaySales
             .filter { it.paymentMethod == PaymentMethod.CASH }
@@ -161,7 +206,6 @@ object FinanceRepository {
         extraExpenses: Long,
         extraCashExpenses: Long
     ): FinanceSummary {
-        // Exact TC-08 baseline: Sales 7.200.000, HPP 4.250.000, Gross 2.950.000, Expenses 1.350.000, Net 1.600.000 (22,2%)
         val totalSales = 7_200_000L + extraSales
         val totalHpp = 4_250_000L + extraHpp
         val grossProfit = totalSales - totalHpp
@@ -208,5 +252,6 @@ object FinanceRepository {
 
     fun resetForTesting() {
         _openingCashBalance.value = 200_000L
+        _dailySummaryOverride.value = null
     }
 }

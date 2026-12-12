@@ -14,23 +14,28 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
 import com.pusacoffee.pusatrack.R
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.StockCountEntry
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.DialogConfirmStockCheckBinding
-import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import kotlinx.coroutines.launch
 
 class ConfirmStockCheckDialogFragment : DialogFragment() {
 
     private var _binding: DialogConfirmStockCheckBinding? = null
     private val binding get() = _binding!!
+
+    private var isSubmitting = false
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
@@ -59,6 +64,8 @@ class ConfirmStockCheckDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        RetrofitClient.getApiService(requireContext())
 
         val entries = pendingEntries
         val discrepancies = entries.filter { it.isDiscrepancy }
@@ -110,36 +117,63 @@ class ConfirmStockCheckDialogFragment : DialogFragment() {
             binding.containerDiscrepancies.addView(itemBlock)
         }
 
-        binding.btnBackCheck.setOnClickListener { dismiss() }
+        binding.btnBackCheck.setOnClickListener {
+            if (!isSubmitting) dismiss()
+        }
+
         binding.btnConfirmAdjust.setOnSafeClickListener {
+            if (isSubmitting) return@setOnSafeClickListener
             hideKeyboard()
-            val session = SessionManager(requireContext())
-            val userId = session.getUserId().takeIf { it > 0 } ?: 1
-            val userName = session.getFullName().orEmpty().ifBlank { "Karyawan" }
-            val dateTimeLabel = "${DateFormatter.formatDate()} · ${DateFormatter.formatTime()}"
-            val reason = binding.etReason.text?.toString().orEmpty().ifBlank { "Selisih pemeriksaan fisik" }
-            val description = binding.etDescription.text?.toString()
+            submitStockCount()
+        }
+    }
 
-            when (
-                val result = InventoryRepository.applyStockCount(
-                    entries = entries,
-                    reason = reason,
-                    description = description,
-                    userId = userId,
-                    userName = userName,
-                    dateTimeLabel = dateTimeLabel
-                )
-            ) {
-                is RepoResult.Success -> {
-                    pendingEntries = emptyList()
-                    val bundle = Bundle().apply { putBoolean(KEY_ADJUSTED, true) }
-                    setFragmentResult(RESULT_KEY, bundle)
-                    dismiss()
-                }
+    private fun submitStockCount() {
+        val ctx = requireContext()
+        val session = SessionManager(ctx)
+        val userId = session.getUserId().takeIf { it > 0 } ?: 1
+        val userName = session.getFullName().orEmpty().ifBlank { "Karyawan" }
+        val dateTimeLabel = "${DateFormatter.formatDate()} · ${DateFormatter.formatTime()}"
+        val reason = binding.etReason.text?.toString().orEmpty().ifBlank { "Selisih pemeriksaan fisik" }
+        val description = binding.etDescription.text?.toString()
+        val originalBtnText = binding.btnConfirmAdjust.text
 
-                is RepoResult.Error -> {
-                    Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show()
+        isSubmitting = true
+        binding.btnConfirmAdjust.isEnabled = false
+        binding.btnBackCheck.isEnabled = false
+        binding.btnConfirmAdjust.text = "Menyimpan..."
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                when (
+                    val result = InventoryRepository.submitStockCountToApi(
+                        entries = pendingEntries,
+                        reason = reason,
+                        description = description,
+                        userId = userId,
+                        userName = userName,
+                        dateTimeLabel = dateTimeLabel,
+                        context = ctx
+                    )
+                ) {
+                    is RepoResult.Success -> {
+                        pendingEntries = emptyList()
+                        val bundle = Bundle().apply { putBoolean(KEY_ADJUSTED, true) }
+                        setFragmentResult(RESULT_KEY, bundle)
+                        dismiss()
+                    }
+
+                    is RepoResult.Error -> {
+                        if (_binding != null) {
+                            Toast.makeText(ctx, result.message, Toast.LENGTH_LONG).show()
+                        }
+                    }
                 }
+            } finally {
+                isSubmitting = false
+                _binding?.btnConfirmAdjust?.isEnabled = true
+                _binding?.btnBackCheck?.isEnabled = true
+                _binding?.btnConfirmAdjust?.text = originalBtnText
             }
         }
     }
