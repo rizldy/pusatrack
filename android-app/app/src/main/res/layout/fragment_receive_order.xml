@@ -274,7 +274,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:fontFamily="@font/plus_jakarta_sans_medium"
-                    android:text="Stok bahan akan bertambah otomatis dan harga bahan (HPP) diperbarui sesuai harga pesanan ini."
+                    android:text="Stok bahan akan bertambah otomatis."
                     android:textColor="@color/primary_on_container"
                     android:textSize="12sp" />
             </LinearLayout>

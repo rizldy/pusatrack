@@ -1,10 +1,12 @@
 package com.pusacoffee.pusatrack.data.repository
 
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.AppNotification
 import com.pusacoffee.pusatrack.data.model.LeadTimeFormatter
 import com.pusacoffee.pusatrack.data.model.NotificationType
-import com.pusacoffee.pusatrack.data.model.OrderStatus
 import com.pusacoffee.pusatrack.data.model.StockStatus
+import com.pusacoffee.pusatrack.utils.DateFormatter
+import java.util.Date
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +30,10 @@ object NotificationRepository {
     }
 
     fun refresh() {
+        val fallbackTimeLabel = runCatching { DateFormatter.formatDate(Date()) }
+            .getOrNull()
+            ?.takeIf { !it.isNullOrBlank() }
+            ?: "Hari ini"
         val list = mutableListOf<AppNotification>()
 
         // 1. Evaluate ingredient stock alerts (TC-12: currentStock <= minimumStock)
@@ -64,7 +70,6 @@ object NotificationRepository {
                 }
 
                 StockStatus.SAFE -> {
-                    // Clear read state if ingredient recovered to SAFE so future low-stock triggers as unread!
                     readIds.remove("stock_low_${ing.ingredientId}")
                     readIds.remove("stock_out_${ing.ingredientId}")
                 }
@@ -74,15 +79,34 @@ object NotificationRepository {
         // 2. Evaluate active purchase orders
         for (order in PurchaseOrderRepository.getActiveOrders()) {
             val id = "order_pending_${order.orderId}"
-            val elapsedSec = ((System.currentTimeMillis() - order.orderDateMillis) / 1000L)
+            val safeMillis = runCatching { order.orderDateMillis }.getOrDefault(0L)
+            val baseMillis = if (safeMillis > 0L) {
+                safeMillis
+            } else {
+                System.currentTimeMillis()
+            }
+            val elapsedSec = ((System.currentTimeMillis() - baseMillis) / 1000L)
                 .coerceAtLeast(60L)
+            val safeOrderTime = runCatching { order.orderDateLabel }
+                .getOrNull()
+                ?.takeIf { !it.isNullOrBlank() }
+                ?: fallbackTimeLabel
+            val orderCode = runCatching { order.orderNumber }
+                .getOrNull()
+                ?.takeIf { !it.isNullOrBlank() }
+                ?: "PSN-${order.orderId}"
+            val supplier = runCatching { order.supplierName }
+                .getOrNull()
+                ?.takeIf { !it.isNullOrBlank() }
+                ?: "Pemasok"
+
             list.add(
                 AppNotification(
                     id = id,
                     type = NotificationType.ORDER_PENDING,
-                    title = "Pesanan ${order.orderNumber} sedang berjalan",
-                    message = "${order.supplierName} · berjalan ${LeadTimeFormatter.formatShort(elapsedSec)}. Konfirmasi saat barang tiba.",
-                    timeLabel = order.orderDateLabel,
+                    title = "Pesanan $orderCode sedang berjalan",
+                    message = "$supplier · berjalan ${LeadTimeFormatter.formatShort(elapsedSec)}. Konfirmasi saat barang tiba.",
+                    timeLabel = safeOrderTime,
                     isRead = id in readIds,
                     targetOrderId = order.orderId
                 )
@@ -92,14 +116,26 @@ object NotificationRepository {
         // 3. Most recent received order (informational)
         PurchaseOrderRepository.getReceivedOrders().firstOrNull()?.let { recent ->
             val id = "order_received_${recent.orderId}"
+            val safeReceivedLabel = runCatching { recent.receivedDateLabel }
+                .getOrNull()
+                ?.takeIf { !it.isNullOrBlank() }
+                ?: runCatching { recent.orderDateLabel }
+                    .getOrNull()
+                    ?.takeIf { !it.isNullOrBlank() }
+                ?: fallbackTimeLabel
+            val orderCode = runCatching { recent.orderNumber }
+                .getOrNull()
+                ?.takeIf { !it.isNullOrBlank() }
+                ?: "PSN-${recent.orderId}"
+
             list.add(
                 AppNotification(
                     id = id,
                     type = NotificationType.ORDER_RECEIVED,
-                    title = "Pesanan ${recent.orderNumber} telah diterima",
+                    title = "Pesanan $orderCode telah diterima",
                     message = "Lead time ${LeadTimeFormatter.formatLong(recent.leadTimeSeconds ?: 0L)}. Stok telah diperbarui.",
-                    timeLabel = recent.receivedDateLabel ?: recent.orderDateLabel,
-                    isRead = true, // Historical received orders default to read
+                    timeLabel = safeReceivedLabel,
+                    isRead = true,
                     targetOrderId = recent.orderId
                 )
             )
@@ -120,15 +156,22 @@ object NotificationRepository {
     }
 
     suspend fun fetchNotificationsFromApi(): RepoResult<List<AppNotification>> {
-        val apiService = com.pusacoffee.pusatrack.data.api.RetrofitClient.getInstance()
+        val apiService = RetrofitClient.getInstance()
             ?: return RepoResult.Success(_notifications.value)
         return try {
             val response = apiService.getNotifications()
             val body = response.body()
             if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
-                _notifications.value = body.data
-                _unreadCount.value = body.data.count { !it.isRead }
-                RepoResult.Success(body.data)
+                val sanitized = body.data.map { item ->
+                    val safeTime = runCatching { item.timeLabel }
+                        .getOrNull()
+                        ?.takeIf { !it.isNullOrBlank() }
+                        ?: "Baru saja"
+                    item.copy(timeLabel = safeTime)
+                }
+                _notifications.value = sanitized
+                _unreadCount.value = sanitized.count { !it.isRead }
+                RepoResult.Success(sanitized)
             } else {
                 RepoResult.Success(_notifications.value)
             }

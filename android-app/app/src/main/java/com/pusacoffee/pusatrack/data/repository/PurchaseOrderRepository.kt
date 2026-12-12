@@ -1,23 +1,30 @@
 package com.pusacoffee.pusatrack.data.repository
 
+import android.content.Context
+import android.util.Log
+import com.pusacoffee.pusatrack.data.api.ApiResponse
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
 import com.pusacoffee.pusatrack.data.model.ActivityType
+import com.pusacoffee.pusatrack.data.model.CreatePurchaseOrderItemRequest
+import com.pusacoffee.pusatrack.data.model.CreatePurchaseOrderRequest
 import com.pusacoffee.pusatrack.data.model.LeadTimeFormatter
 import com.pusacoffee.pusatrack.data.model.LeadTimeStats
 import com.pusacoffee.pusatrack.data.model.OrderStatus
 import com.pusacoffee.pusatrack.data.model.ProcurementType
 import com.pusacoffee.pusatrack.data.model.PurchaseOrder
 import com.pusacoffee.pusatrack.data.model.PurchaseOrderDetail
+import com.pusacoffee.pusatrack.data.model.ReceiveOrderRequest
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Calendar
-import java.util.Date
 
-/**
- * Shared singleton repository for Purchase Orders & Lead Time Monitoring (M7, L17-L22).
- */
 object PurchaseOrderRepository {
+
+    private const val TAG = "PurchaseOrderRepository"
 
     private val _orders = MutableStateFlow(seedOrders())
     val orders: StateFlow<List<PurchaseOrder>> = _orders.asStateFlow()
@@ -50,11 +57,88 @@ object PurchaseOrderRepository {
         )
     }
 
-    /**
-     * Creates a new central purchase order.
-     * Validates: >= 1 item, qty >= 1, and ONLY SUPPLIED ingredients allowed.
-     * Stock is NOT increased yet until receiveOrder() is confirmed.
-     */
+    private fun parseDateMillis(raw: String?): Long {
+        if (raw.isNullOrBlank()) return 0L
+        val patterns = listOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd")
+        for (pattern in patterns) {
+            try {
+                val parsed = SimpleDateFormat(pattern, Locale.getDefault()).apply {
+                    timeZone = DateFormatter.WITA_TIMEZONE
+                }.parse(raw)
+                if (parsed != null) return parsed.time
+            } catch (_: Exception) {
+                // Coba format berikutnya
+            }
+        }
+        return 0L
+    }
+
+    private fun normalizeRemoteOrder(raw: PurchaseOrder, fallbackOrderDate: String? = null): PurchaseOrder {
+        val safeId = raw.orderId.takeIf { it > 0 } ?: (nextOrderId++)
+        val safeCode = runCatching { raw.orderNumber }.getOrNull()
+            ?.takeIf { !it.isNullOrBlank() }
+            ?: String.format("PSN-%03d", safeId)
+
+        val orderMillis = if (raw.orderDateMillis > 0L) {
+            raw.orderDateMillis
+        } else {
+            parseDateMillis(fallbackOrderDate).takeIf { it > 0L } ?: System.currentTimeMillis()
+        }
+        val orderDate = Date(orderMillis)
+
+        val safeOrderDateLabel = runCatching { raw.orderDateLabel }.getOrNull()
+            ?.takeIf { !it.isNullOrBlank() }
+            ?: DateFormatter.formatDate(orderDate)
+        val safeOrderTimeLabel = runCatching { raw.orderTimeLabel }.getOrNull()
+            ?.takeIf { !it.isNullOrBlank() }
+            ?: DateFormatter.formatTime(orderDate)
+
+        val safeDetails = runCatching { raw.details }.getOrNull().orEmpty()
+
+        return raw.copy(
+            orderId = safeId,
+            orderNumber = safeCode,
+            supplierName = raw.supplierName.ifBlank { "Pemasok" },
+            userName = runCatching { raw.userName }.getOrNull()?.takeIf { !it.isNullOrBlank() } ?: "Karyawan",
+            orderDateMillis = orderMillis,
+            orderDateLabel = safeOrderDateLabel,
+            orderTimeLabel = safeOrderTimeLabel,
+            details = safeDetails
+        )
+    }
+
+    suspend fun syncOrdersFromApi(context: Context? = null): RepoResult<List<PurchaseOrder>> {
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Error("Koneksi API belum siap.")
+
+        return try {
+            val response = apiService.getPurchaseOrders()
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
+                val normalized = body.data.map { normalizeRemoteOrder(it) }
+                _orders.value = normalized
+                val maxId = normalized.maxOfOrNull { it.orderId } ?: 14
+                if (maxId >= nextOrderId) {
+                    nextOrderId = maxId + 1
+                }
+                NotificationRepository.refresh()
+                RepoResult.Success(normalized)
+            } else {
+                val msg = ApiResponse.parseError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal memuat daftar purchase order"
+                )
+                RepoResult.Error(msg)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "syncOrdersFromApi error: ${e.localizedMessage}", e)
+            RepoResult.Error("Gagal terhubung ke server.")
+        }
+    }
+
     fun createOrder(
         supplierName: String,
         orderDateMillis: Long,
@@ -134,13 +218,52 @@ object PurchaseOrderRepository {
         return RepoResult.Success(order)
     }
 
-    /**
-     * Confirms receipt of an ordered purchase order:
-     * - Rejects already-RECEIVED orders (409 conflict rule)
-     * - Validates confirmedMatch == true and receivedAtMillis >= orderDateMillis
-     * - Computes leadTimeSeconds, increases stock & updates HPP in InventoryRepository
-     * - Records PURCHASE stock movements and ActivityHistory entry
-     */
+    suspend fun createOrderToApi(
+        supplierName: String,
+        orderDateMillis: Long,
+        items: Map<Int, Int>,
+        userId: Int,
+        userName: String,
+        context: Context? = null
+    ): RepoResult<PurchaseOrder> {
+        val localResult = createOrder(supplierName, orderDateMillis, items, userId, userName)
+        if (localResult !is RepoResult.Success) return localResult
+
+        val createdOrder = localResult.data
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Success(createdOrder)
+
+        val formattedDate = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).apply {
+            timeZone = DateFormatter.WITA_TIMEZONE
+        }.format(Date(orderDateMillis))
+
+        return try {
+            val request = CreatePurchaseOrderRequest(
+                supplierName = createdOrder.supplierName,
+                orderDate = formattedDate,
+                items = createdOrder.details.map {
+                    CreatePurchaseOrderItemRequest(
+                        ingredientId = it.ingredientId,
+                        quantity = it.quantity
+                    )
+                }
+            )
+            val response = apiService.createPurchaseOrder(request)
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true) {
+                syncOrdersFromApi(context)
+            }
+            val synced = getOrderById(createdOrder.orderId)
+                ?: _orders.value.firstOrNull { it.supplierName == createdOrder.supplierName }
+                ?: createdOrder
+            RepoResult.Success(synced)
+        } catch (e: Exception) {
+            Log.e(TAG, "createOrderToApi sync warning: ${e.localizedMessage}", e)
+            RepoResult.Success(createdOrder)
+        }
+    }
+
     fun receiveOrder(
         orderId: Int,
         receivedAtMillis: Long,
@@ -167,7 +290,6 @@ object PurchaseOrderRepository {
         val receivedTimeLabel = DateFormatter.formatTime(receivedDate)
         val dateTimeLabel = "$receivedDateLabel · $receivedTimeLabel"
 
-        // Update stock & HPP atomically
         InventoryRepository.receivePurchaseOrderStock(
             details = existing.details,
             orderNumber = existing.orderNumber,
@@ -199,6 +321,45 @@ object PurchaseOrderRepository {
         )
 
         return RepoResult.Success(updated)
+    }
+
+    suspend fun receiveOrderToApi(
+        orderId: Int,
+        receivedAtMillis: Long,
+        confirmedMatch: Boolean,
+        userId: Int,
+        userName: String,
+        context: Context? = null
+    ): RepoResult<PurchaseOrder> {
+        val localRes = receiveOrder(orderId, receivedAtMillis, confirmedMatch, userId, userName)
+        if (localRes !is RepoResult.Success) return localRes
+
+        val apiService = RetrofitClient.getInstance()
+            ?: context?.let { RetrofitClient.getApiService(it) }
+            ?: return RepoResult.Success(localRes.data)
+
+        val formattedReceivedAt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).apply {
+            timeZone = DateFormatter.WITA_TIMEZONE
+        }.format(Date(receivedAtMillis))
+
+        return try {
+            val response = apiService.receivePurchaseOrder(
+                id = orderId,
+                request = ReceiveOrderRequest(
+                    receivedAt = formattedReceivedAt,
+                    confirmedMatch = confirmedMatch
+                )
+            )
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true) {
+                InventoryRepository.fetchIngredientsFromApi(context)
+                syncOrdersFromApi(context)
+            }
+            RepoResult.Success(getOrderById(orderId) ?: localRes.data)
+        } catch (e: Exception) {
+            Log.e(TAG, "receiveOrderToApi sync warning: ${e.localizedMessage}", e)
+            RepoResult.Success(localRes.data)
+        }
     }
 
     fun resetForTesting() {

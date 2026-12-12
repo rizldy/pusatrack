@@ -1,7 +1,14 @@
 package com.pusacoffee.pusatrack.data.repository
 
+import android.content.Context
+import android.util.Log
+import com.pusacoffee.pusatrack.data.api.ApiResponse
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
+import com.pusacoffee.pusatrack.data.model.CreateUserRequest
+import com.pusacoffee.pusatrack.data.model.UpdateUserRequest
 import com.pusacoffee.pusatrack.data.model.User
 import com.pusacoffee.pusatrack.utils.DateFormatter
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,9 +18,13 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 object AccountRepository {
 
+    private const val TAG = "AccountRepository"
+    const val GENERIC_LOGIN_ERROR = "Username atau password salah."
+    const val GENERIC_NETWORK_ERROR = "Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi."
+
     private data class StoredAccount(
         val user: User,
-        val password: String
+        val password: String = ""
     )
 
     private val USERNAME_REGEX = Regex("^[a-z0-9_]+$")
@@ -23,30 +34,108 @@ object AccountRepository {
     private val _users = MutableStateFlow<List<User>>(emptyList())
     val users: StateFlow<List<User>> = _users.asStateFlow()
 
-    private var nextUserId = 5
+    private var nextUserId = 1
 
     init {
         seedInitialAccounts()
+    }
+
+    fun formatLoginFailure(
+        code: Int? = null,
+        bodyMessage: String? = null,
+        rawErrorBody: String? = null,
+        throwable: Throwable? = null
+    ): String {
+        if (throwable is IOException || code == null) {
+            return GENERIC_NETWORK_ERROR
+        }
+        return ApiResponse.parseError(
+            code = code,
+            bodyMessage = bodyMessage,
+            rawErrorBody = rawErrorBody,
+            fallback = GENERIC_LOGIN_ERROR,
+            genericAuthMessage = true
+        )
     }
 
     fun getAllUsers(): List<User> = _users.value
 
     fun getUserById(userId: Int): User? = _users.value.find { it.userId == userId }
 
-    suspend fun fetchUsersFromApi(): RepoResult<List<User>> {
-        val apiService = com.pusacoffee.pusatrack.data.api.RetrofitClient.getInstance()
-            ?: return RepoResult.Success(_users.value)
+    fun hasCachedPassword(userId: Int): Boolean =
+        accountsStore.any { it.user.userId == userId && it.password.isNotEmpty() }
+
+    private fun resolveApiService(context: Context? = null) =
+        RetrofitClient.getInstance() ?: context?.let { RetrofitClient.getApiService(it) }
+
+    private fun upsertLocalUser(user: User, password: String? = null) {
+        val idx = accountsStore.indexOfFirst { it.user.userId == user.userId }
+        if (idx >= 0) {
+            val prev = accountsStore[idx]
+            accountsStore[idx] = StoredAccount(
+                user = user,
+                password = password ?: prev.password
+            )
+        } else {
+            accountsStore.add(StoredAccount(user = user, password = password.orEmpty()))
+        }
+        if (user.userId >= nextUserId) {
+            nextUserId = user.userId + 1
+        }
+        publishUsers()
+    }
+
+    fun cacheAuthenticatedUser(user: User, password: String = "") {
+        val normalized = user.copy(
+            createdAtLabel = user.createdAtLabel.ifBlank { DateFormatter.formatDate() }
+        )
+        upsertLocalUser(normalized, password = password.ifEmpty { null })
+    }
+
+    suspend fun fetchUsersFromApi(context: Context? = null): RepoResult<List<User>> {
+        val apiService = resolveApiService(context)
+            ?: return RepoResult.Error("Koneksi API belum siap.")
         return try {
             val response = apiService.getUsers()
             val body = response.body()
+            Log.d(
+                TAG,
+                "fetchUsersFromApi -> code=${response.code()} status=${body?.status} success=${body?.isSuccess} count=${body?.data?.size}"
+            )
             if (response.isSuccessful && body?.isSuccess == true && body.data != null) {
-                _users.value = body.data
-                RepoResult.Success(body.data)
-            } else {
+                val existingPasswords = accountsStore.associate { it.user.userId to it.password }
+                val existingLabels = accountsStore.associate { it.user.userId to it.user.createdAtLabel }
+                accountsStore.clear()
+                body.data.forEach { remoteUser ->
+                    val normalized = remoteUser.copy(
+                        createdAtLabel = remoteUser.createdAtLabel.ifBlank {
+                            existingLabels[remoteUser.userId]?.ifBlank { null } ?: DateFormatter.formatDate()
+                        }
+                    )
+                    accountsStore.add(
+                        StoredAccount(
+                            user = normalized,
+                            password = existingPasswords[normalized.userId].orEmpty()
+                        )
+                    )
+                    if (normalized.userId >= nextUserId) {
+                        nextUserId = normalized.userId + 1
+                    }
+                }
+                publishUsers()
                 RepoResult.Success(_users.value)
+            } else {
+                val msg = ApiResponse.parseError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal memuat daftar akun"
+                )
+                RepoResult.Error(msg)
             }
-        } catch (_: Exception) {
-            RepoResult.Success(_users.value)
+        } catch (e: Exception) {
+            Log.e(TAG, "fetchUsersFromApi error: ${e.localizedMessage}", e)
+            RepoResult.Error(GENERIC_NETWORK_ERROR)
         }
     }
 
@@ -68,11 +157,12 @@ object AccountRepository {
         return matched.user.isActive && matched.password == password
     }
 
-    fun createAccount(
+    suspend fun createAccount(
         fullName: String,
         username: String,
         password: String,
-        confirmPassword: String
+        confirmPassword: String,
+        context: Context? = null
     ): RepoResult<User> {
         val cleanName = fullName.trim()
         val cleanUsername = username.trim()
@@ -86,26 +176,65 @@ object AccountRepository {
         val passwordError = validatePasswordPair(password, confirmPassword)
         if (passwordError != null) return RepoResult.Error(passwordError)
 
-        val newUser = User(
-            userId = nextUserId++,
-            username = cleanUsername,
-            fullName = cleanName,
-            isActive = true,
-            createdAtLabel = DateFormatter.formatDate()
-        )
-        accountsStore.add(StoredAccount(newUser, password))
-        publishUsers()
-        return RepoResult.Success(newUser)
+        val apiService = resolveApiService(context)
+            ?: return RepoResult.Error("Koneksi API belum siap.")
+
+        return try {
+            val response = apiService.createUser(
+                CreateUserRequest(
+                    fullName = cleanName,
+                    username = cleanUsername,
+                    password = password,
+                    isActive = 1
+                )
+            )
+            val body = response.body()
+            Log.d(
+                TAG,
+                "createAccount -> code=${response.code()} status=${body?.status} success=${body?.isSuccess} data=${body?.data}"
+            )
+            if (response.isSuccessful && body?.isSuccess == true) {
+                if (body.data != null) {
+                    val created = body.data.copy(
+                        createdAtLabel = body.data.createdAtLabel.ifBlank { DateFormatter.formatDate() }
+                    )
+                    upsertLocalUser(created, password = password)
+                    RepoResult.Success(created)
+                } else {
+                    fetchUsersFromApi(context)
+                    val synced = _users.value.find {
+                        it.username.equals(cleanUsername, ignoreCase = true)
+                    } ?: User(
+                        userId = nextUserId++,
+                        username = cleanUsername,
+                        fullName = cleanName,
+                        isActive = true,
+                        createdAtLabel = DateFormatter.formatDate()
+                    )
+                    upsertLocalUser(synced, password = password)
+                    RepoResult.Success(synced)
+                }
+            } else {
+                val msg = ApiResponse.parseError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal menambahkan akun baru"
+                )
+                RepoResult.Error(msg)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "createAccount error: ${e.localizedMessage}", e)
+            RepoResult.Error(GENERIC_NETWORK_ERROR)
+        }
     }
 
-    fun updateAccount(
+    suspend fun updateAccount(
         userId: Int,
         fullName: String,
-        username: String
+        username: String,
+        context: Context? = null
     ): RepoResult<User> {
-        val index = accountsStore.indexOfFirst { it.user.userId == userId }
-        if (index < 0) return RepoResult.Error("Akun tidak ditemukan.")
-
         val cleanName = fullName.trim()
         val cleanUsername = username.trim()
 
@@ -115,71 +244,222 @@ object AccountRepository {
         val usernameError = validateUsername(cleanUsername, excludeUserId = userId)
         if (usernameError != null) return RepoResult.Error(usernameError)
 
-        val existing = accountsStore[index]
-        val updatedUser = existing.user.copy(
-            fullName = cleanName,
-            username = cleanUsername
-        )
-        accountsStore[index] = existing.copy(user = updatedUser)
-        publishUsers()
-        return RepoResult.Success(updatedUser)
+        val apiService = resolveApiService(context)
+            ?: return RepoResult.Error("Koneksi API belum siap.")
+
+        return try {
+            val response = apiService.updateUser(
+                id = userId,
+                request = UpdateUserRequest(
+                    fullName = cleanName,
+                    username = cleanUsername
+                )
+            )
+            val body = response.body()
+            if (response.isSuccessful && body?.isSuccess == true) {
+                val existing = getUserById(userId)
+                val updated = body.data?.copy(
+                    createdAtLabel = body.data.createdAtLabel.ifBlank {
+                        existing?.createdAtLabel ?: DateFormatter.formatDate()
+                    }
+                ) ?: existing?.copy(
+                    fullName = cleanName,
+                    username = cleanUsername
+                ) ?: User(
+                    userId = userId,
+                    username = cleanUsername,
+                    fullName = cleanName,
+                    isActive = true,
+                    createdAtLabel = DateFormatter.formatDate()
+                )
+                upsertLocalUser(updated)
+                fetchUsersFromApi(context)
+                RepoResult.Success(updated)
+            } else {
+                val msg = ApiResponse.parseError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal memperbarui data akun"
+                )
+                RepoResult.Error(msg)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "updateAccount error: ${e.localizedMessage}", e)
+            RepoResult.Error(GENERIC_NETWORK_ERROR)
+        }
     }
 
-    fun resetPassword(
+    suspend fun resetPassword(
         targetUserId: Int,
         newPassword: String,
         confirmPassword: String,
         actingUserId: Int,
-        actingUserPassword: String
+        actingUserPassword: String,
+        context: Context? = null
     ): RepoResult<User> {
-        val index = accountsStore.indexOfFirst { it.user.userId == targetUserId }
-        if (index < 0) return RepoResult.Error("Akun tidak ditemukan.")
-
         val passwordError = validatePasswordPair(newPassword, confirmPassword)
         if (passwordError != null) return RepoResult.Error(passwordError)
 
-        if (!verifyCurrentUserPassword(actingUserId, actingUserPassword)) {
+        if (hasCachedPassword(actingUserId) &&
+            !verifyCurrentUserPassword(actingUserId, actingUserPassword)
+        ) {
             return RepoResult.Error("Password verifikasi akun aktif tidak sesuai.")
         }
 
-        val existing = accountsStore[index]
-        accountsStore[index] = existing.copy(password = newPassword)
-        publishUsers()
-        return RepoResult.Success(existing.user)
+        val apiService = resolveApiService(context)
+            ?: return RepoResult.Error("Koneksi API belum siap.")
+
+        return try {
+            val response = apiService.updateUser(
+                id = targetUserId,
+                request = UpdateUserRequest(password = newPassword)
+            )
+            val body = response.body()
+            Log.d(
+                TAG,
+                "resetPassword -> code=${response.code()} status=${body?.status} success=${body?.isSuccess} msg=${body?.message}"
+            )
+            if (response.isSuccessful && body?.isSuccess == true) {
+                val existing = getUserById(targetUserId)
+                val updated = body.data?.copy(
+                    createdAtLabel = body.data.createdAtLabel.ifBlank {
+                        existing?.createdAtLabel ?: DateFormatter.formatDate()
+                    }
+                ) ?: existing?.copy(
+                    createdAtLabel = existing.createdAtLabel.ifBlank { DateFormatter.formatDate() }
+                ) ?: User(
+                    userId = targetUserId,
+                    username = "",
+                    fullName = "",
+                    isActive = true,
+                    createdAtLabel = DateFormatter.formatDate()
+                )
+                upsertLocalUser(updated, password = newPassword)
+                RepoResult.Success(updated)
+            } else {
+                val msg = ApiResponse.parseError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal mereset password akun"
+                )
+                RepoResult.Error(msg)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "resetPassword error: ${e.localizedMessage}", e)
+            RepoResult.Error(GENERIC_NETWORK_ERROR)
+        }
     }
 
-    fun deactivateAccount(
+    suspend fun deactivateAccount(
         targetUserId: Int,
         actingUserId: Int,
-        actingUserPassword: String
+        actingUserPassword: String,
+        context: Context? = null
     ): RepoResult<User> {
         if (targetUserId == actingUserId) {
             return RepoResult.Error("Tidak bisa menonaktifkan akun yang sedang dipakai.")
         }
 
-        val index = accountsStore.indexOfFirst { it.user.userId == targetUserId }
-        if (index < 0) return RepoResult.Error("Akun tidak ditemukan.")
-
-        if (!verifyCurrentUserPassword(actingUserId, actingUserPassword)) {
+        if (hasCachedPassword(actingUserId) &&
+            !verifyCurrentUserPassword(actingUserId, actingUserPassword)
+        ) {
             return RepoResult.Error("Password verifikasi akun aktif tidak sesuai.")
         }
 
-        val existing = accountsStore[index]
-        val updated = existing.user.copy(isActive = false)
-        accountsStore[index] = existing.copy(user = updated)
-        publishUsers()
-        return RepoResult.Success(updated)
+        val apiService = resolveApiService(context)
+            ?: return RepoResult.Error("Koneksi API belum siap.")
+
+        return try {
+            val response = apiService.updateUser(
+                id = targetUserId,
+                request = UpdateUserRequest(isActive = 0)
+            )
+            val body = response.body()
+            Log.d(
+                TAG,
+                "deactivateAccount -> code=${response.code()} status=${body?.status} success=${body?.isSuccess} msg=${body?.message}"
+            )
+            if (response.isSuccessful && body?.isSuccess == true) {
+                val existing = getUserById(targetUserId)
+                val updated = (body.data ?: existing)?.copy(
+                    isActive = false,
+                    createdAtLabel = (body.data?.createdAtLabel ?: existing?.createdAtLabel)
+                        .orEmpty()
+                        .ifBlank { DateFormatter.formatDate() }
+                ) ?: User(
+                    userId = targetUserId,
+                    username = "",
+                    fullName = "",
+                    isActive = false,
+                    createdAtLabel = DateFormatter.formatDate()
+                )
+                upsertLocalUser(updated)
+                fetchUsersFromApi(context)
+                RepoResult.Success(updated)
+            } else {
+                val msg = ApiResponse.parseError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal menonaktifkan akun"
+                )
+                RepoResult.Error(msg)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "deactivateAccount error: ${e.localizedMessage}", e)
+            RepoResult.Error(GENERIC_NETWORK_ERROR)
+        }
     }
 
-    fun reactivateAccount(targetUserId: Int): RepoResult<User> {
-        val index = accountsStore.indexOfFirst { it.user.userId == targetUserId }
-        if (index < 0) return RepoResult.Error("Akun tidak ditemukan.")
+    suspend fun reactivateAccount(
+        targetUserId: Int,
+        context: Context? = null
+    ): RepoResult<User> {
+        val apiService = resolveApiService(context)
+            ?: return RepoResult.Error("Koneksi API belum siap.")
 
-        val existing = accountsStore[index]
-        val updated = existing.user.copy(isActive = true)
-        accountsStore[index] = existing.copy(user = updated)
-        publishUsers()
-        return RepoResult.Success(updated)
+        return try {
+            val response = apiService.updateUser(
+                id = targetUserId,
+                request = UpdateUserRequest(isActive = 1)
+            )
+            val body = response.body()
+            Log.d(
+                TAG,
+                "reactivateAccount -> code=${response.code()} status=${body?.status} success=${body?.isSuccess} msg=${body?.message}"
+            )
+            if (response.isSuccessful && body?.isSuccess == true) {
+                val existing = getUserById(targetUserId)
+                val updated = (body.data ?: existing)?.copy(
+                    isActive = true,
+                    createdAtLabel = (body.data?.createdAtLabel ?: existing?.createdAtLabel)
+                        .orEmpty()
+                        .ifBlank { DateFormatter.formatDate() }
+                ) ?: User(
+                    userId = targetUserId,
+                    username = "",
+                    fullName = "",
+                    isActive = true,
+                    createdAtLabel = DateFormatter.formatDate()
+                )
+                upsertLocalUser(updated)
+                fetchUsersFromApi(context)
+                RepoResult.Success(updated)
+            } else {
+                val msg = ApiResponse.parseError(
+                    code = response.code(),
+                    bodyMessage = body?.message,
+                    rawErrorBody = response.errorBody()?.string(),
+                    fallback = "Gagal mengaktifkan kembali akun"
+                )
+                RepoResult.Error(msg)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "reactivateAccount error: ${e.localizedMessage}", e)
+            RepoResult.Error(GENERIC_NETWORK_ERROR)
+        }
     }
 
     fun validateUsername(username: String, excludeUserId: Int?): String? {
@@ -194,7 +474,7 @@ object AccountRepository {
         }
         val duplicate = accountsStore.any {
             it.user.userId != excludeUserId &&
-                it.user.username.equals(username, ignoreCase = true)
+                    it.user.username.equals(username, ignoreCase = true)
         }
         if (duplicate) {
             return "Username \"$username\" sudah digunakan oleh karyawan lain."
@@ -224,7 +504,6 @@ object AccountRepository {
 
     private fun publishUsers() {
         _users.value = accountsStore.map { it.user }
+        Log.d(TAG, "publishUsers count=${_users.value.size}")
     }
-
-    private const val DEFAULT_SEED_PASSWORD = "pusa1234"
 }

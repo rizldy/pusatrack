@@ -16,6 +16,7 @@ import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.model.LeadTimeFormatter
 import com.pusacoffee.pusatrack.data.model.OrderStatus
 import com.pusacoffee.pusatrack.data.model.PurchaseOrder
+import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.NotificationRepository
 import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentOrdersBinding
@@ -25,7 +26,6 @@ import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.setupTabTransition
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class OrdersFragment : Fragment() {
@@ -76,6 +76,8 @@ class OrdersFragment : Fragment() {
                 }
             }
         }
+
+        refreshData()
     }
 
     private fun renderOrdersScreen(orders: List<PurchaseOrder>) {
@@ -162,14 +164,16 @@ class OrdersFragment : Fragment() {
     }
 
     private fun refreshData() {
+        val ctx = context ?: return
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
-                delay(300L)
-                if (_binding == null) return@launch
+                PurchaseOrderRepository.syncOrdersFromApi(ctx)
+                InventoryRepository.fetchIngredientsFromApi(ctx)
                 NotificationRepository.refresh()
-                renderOrdersScreen(PurchaseOrderRepository.orders.value)
+                if (_binding != null) {
+                    renderOrdersScreen(PurchaseOrderRepository.orders.value)
+                }
             } finally {
                 _binding?.swipeRefresh?.isRefreshing = false
             }

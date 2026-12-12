@@ -22,8 +22,13 @@ data class ApiResponse<T>(
             code: Int,
             bodyMessage: String?,
             rawErrorBody: String?,
-            fallback: String = "Terjadi kesalahan"
+            fallback: String = "Terjadi kesalahan",
+            genericAuthMessage: Boolean = false
         ): String {
+            if (genericAuthMessage && code in listOf(400, 401, 403, 404, 422)) {
+                return "Username atau password salah."
+            }
+
             val candidate = bodyMessage?.trim().takeUnless { it.isNullOrEmpty() }
                 ?: rawErrorBody?.trim().orEmpty()
 
@@ -36,19 +41,38 @@ data class ApiResponse<T>(
                     candidate.contains("Cannot delete or update a parent row", ignoreCase = true) ||
                     candidate.contains("a foreign key constraint fails", ignoreCase = true) ||
                     candidate.contains("CodeIgniter\\", ignoreCase = true) ||
-                    candidate.contains("Exception", ignoreCase = true)
+                    candidate.contains("Exception", ignoreCase = true) ||
+                    candidate.contains("http://", ignoreCase = true) ||
+                    candidate.contains("https://", ignoreCase = true)
 
             if (looksLikeRawCode) {
                 return when (code) {
-                    400, 409, 422 -> "Data tidak dapat dihapus karena masih digunakan pada data lain."
-                    401 -> "Sesi berakhir. Silakan login ulang."
-                    403 -> "Anda tidak memiliki izin untuk melakukan aksi ini."
-                    404 -> "Data tidak ditemukan."
+                    400, 409, 422 -> if (genericAuthMessage) {
+                        "Username atau password salah."
+                    } else {
+                        "Data tidak dapat dihapus karena masih digunakan pada data lain."
+                    }
+                    401 -> if (genericAuthMessage) {
+                        "Username atau password salah."
+                    } else {
+                        "Sesi berakhir. Silakan login ulang."
+                    }
+                    403 -> if (genericAuthMessage) {
+                        "Username atau password salah."
+                    } else {
+                        "Anda tidak memiliki izin untuk melakukan aksi ini."
+                    }
+                    404 -> if (genericAuthMessage) {
+                        "Username atau password salah."
+                    } else {
+                        "Data tidak ditemukan."
+                    }
+                    429 -> "Terlalu banyak percobaan. Silakan tunggu beberapa saat."
                     else -> "$fallback (Kode $code)"
                 }
             }
 
-            return if (candidate.length <= 180) candidate else "$fallback (Kode $code)"
+            return if (candidate.length <= 160) candidate else "$fallback (Kode $code)"
         }
     }
 }

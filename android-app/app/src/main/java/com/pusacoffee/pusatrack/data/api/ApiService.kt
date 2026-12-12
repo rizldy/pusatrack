@@ -25,13 +25,11 @@ import com.pusacoffee.pusatrack.data.model.PurchaseOrder
 import com.pusacoffee.pusatrack.data.model.ReceiveOrderRequest
 import com.pusacoffee.pusatrack.data.model.ReportExportRequest
 import com.pusacoffee.pusatrack.data.model.ReportExportResponse
-import com.pusacoffee.pusatrack.data.model.ResetPasswordRequest
 import com.pusacoffee.pusatrack.data.model.Sale
 import com.pusacoffee.pusatrack.data.model.StockCountRecord
 import com.pusacoffee.pusatrack.data.model.StockInRequest
 import com.pusacoffee.pusatrack.data.model.StockMovement
 import com.pusacoffee.pusatrack.data.model.UpdateUserRequest
-import com.pusacoffee.pusatrack.data.model.UpdateUserStatusRequest
 import com.pusacoffee.pusatrack.data.model.User
 import okhttp3.MultipartBody
 import retrofit2.Response
@@ -39,7 +37,6 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
-import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
@@ -263,17 +260,5 @@ interface ApiService {
     suspend fun updateUser(
         @Path("id") id: Int,
         @Body request: UpdateUserRequest
-    ): Response<ApiResponse<User>>
-
-    @POST("users/{id}/reset-password")
-    suspend fun resetUserPassword(
-        @Path("id") id: Int,
-        @Body request: ResetPasswordRequest
-    ): Response<ApiResponse<Any?>>
-
-    @PATCH("users/{id}/status")
-    suspend fun updateUserStatus(
-        @Path("id") id: Int,
-        @Body request: UpdateUserStatusRequest
     ): Response<ApiResponse<User>>
 }

@@ -11,12 +11,14 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.model.Ingredient
 import com.pusacoffee.pusatrack.data.model.LeadTimeFormatter
 import com.pusacoffee.pusatrack.data.model.PurchaseOrder
+import com.pusacoffee.pusatrack.data.repository.InventoryRepository
 import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.data.repository.RepoResult
 import com.pusacoffee.pusatrack.databinding.FragmentReceiveOrderBinding
@@ -25,6 +27,7 @@ import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
+import kotlinx.coroutines.launch
 
 class ReceiveOrderFragment : Fragment() {
 
@@ -150,21 +153,33 @@ class ReceiveOrderFragment : Fragment() {
 
     private fun submitReceipt() {
         val item = order ?: return
-        val session = SessionManager(requireContext())
+        val ctx = context ?: return
+        val session = SessionManager(ctx)
         val userId = session.getUserId().takeIf { it > 0 } ?: 1
         val userName = session.getFullName().orEmpty().ifBlank { "Karyawan" }
 
-        when (
-            val result = PurchaseOrderRepository.receiveOrder(
-                orderId = item.orderId,
-                receivedAtMillis = receiveCalendar.timeInMillis,
-                confirmedMatch = binding.cbConfirmMatch.isChecked,
-                userId = userId,
-                userName = userName
-            )
-        ) {
-            is RepoResult.Success -> findNavController().navigateUp()
-            is RepoResult.Error -> showError(result.message)
+        binding.btnSubmitReceive.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                when (
+                    val result = PurchaseOrderRepository.receiveOrderToApi(
+                        orderId = item.orderId,
+                        receivedAtMillis = receiveCalendar.timeInMillis,
+                        confirmedMatch = binding.cbConfirmMatch.isChecked,
+                        userId = userId,
+                        userName = userName,
+                        context = ctx
+                    )
+                ) {
+                    is RepoResult.Success -> {
+                        InventoryRepository.fetchIngredientsFromApi(ctx)
+                        findNavController().navigateUp()
+                    }
+                    is RepoResult.Error -> showError(result.message)
+                }
+            } finally {
+                _binding?.btnSubmitReceive?.isEnabled = true
+            }
         }
     }
 

@@ -34,6 +34,7 @@ class AccountDetailFragment : Fragment() {
 
     private var targetUserId: Int = -1
     private var currentUser: User? = null
+    private var isTogglingActive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,13 +53,14 @@ class AccountDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val ctx = context ?: return
         targetUserId = arguments?.getInt("userId", -1) ?: -1
-        val actingUserId = SessionManager(requireContext()).getUserId()
+        val actingUserId = SessionManager(ctx).getUserId()
 
         val baseHeaderTop = binding.layoutAccountProfileHeader.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.layoutAccountProfileHeader.updatePadding(top = baseHeaderTop + systemBars.top)
+            _binding?.layoutAccountProfileHeader?.updatePadding(top = baseHeaderTop + systemBars.top)
             insets
         }
         ViewCompat.requestApplyInsets(binding.root)
@@ -76,25 +78,45 @@ class AccountDetailFragment : Fragment() {
         }
 
         binding.btnToggleActive.setOnSafeClickListener {
+            if (isTogglingActive) return@setOnSafeClickListener
             val user = currentUser ?: return@setOnSafeClickListener
             if (user.userId == actingUserId) return@setOnSafeClickListener
 
             if (user.isActive) {
-                DeactivateAccountDialogFragment.newInstance(user.fullName, user.username)
-                    .show(childFragmentManager, DeactivateAccountDialogFragment.TAG)
+                if (childFragmentManager.findFragmentByTag(DeactivateAccountDialogFragment.TAG) == null) {
+                    DeactivateAccountDialogFragment.newInstance(user.fullName, user.username)
+                        .show(childFragmentManager, DeactivateAccountDialogFragment.TAG)
+                }
             } else {
-                when (val result = AccountRepository.reactivateAccount(user.userId)) {
-                    is RepoResult.Success -> Toast.makeText(
-                        requireContext(),
-                        "Akun ${user.fullName} diaktifkan kembali.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                isTogglingActive = true
+                _binding?.btnToggleActive?.isEnabled = false
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        when (val result = AccountRepository.reactivateAccount(user.userId, context)) {
+                            is RepoResult.Success -> {
+                                context?.let { appCtx ->
+                                    Toast.makeText(
+                                        appCtx,
+                                        "Akun ${result.data.fullName} diaktifkan kembali.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
 
-                    is RepoResult.Error -> Toast.makeText(
-                        requireContext(),
-                        result.message,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                            is RepoResult.Error -> {
+                                context?.let { appCtx ->
+                                    Toast.makeText(
+                                        appCtx,
+                                        result.message,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+                    } finally {
+                        isTogglingActive = false
+                        _binding?.btnToggleActive?.isEnabled = true
+                    }
                 }
             }
         }
@@ -105,8 +127,10 @@ class AccountDetailFragment : Fragment() {
             viewLifecycleOwner
         ) { _, bundle ->
             if (bundle.getBoolean(DeactivateAccountDialogFragment.KEY_PROCEED, false)) {
-                VerifyPasswordDialogFragment()
-                    .show(childFragmentManager, VerifyPasswordDialogFragment.TAG)
+                if (childFragmentManager.findFragmentByTag(VerifyPasswordDialogFragment.TAG) == null) {
+                    VerifyPasswordDialogFragment()
+                        .show(childFragmentManager, VerifyPasswordDialogFragment.TAG)
+                }
             }
         }
 
@@ -116,25 +140,43 @@ class AccountDetailFragment : Fragment() {
             viewLifecycleOwner
         ) { _, bundle ->
             val verifiedPassword = bundle.getString(VerifyPasswordDialogFragment.KEY_PASSWORD).orEmpty()
-            if (verifiedPassword.isNotEmpty()) {
-                when (
-                    val result = AccountRepository.deactivateAccount(
-                        targetUserId = targetUserId,
-                        actingUserId = actingUserId,
-                        actingUserPassword = verifiedPassword
-                    )
-                ) {
-                    is RepoResult.Success -> Toast.makeText(
-                        requireContext(),
-                        "Akun ${result.data.fullName} telah dinonaktifkan.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+            if (verifiedPassword.isNotEmpty() && !isTogglingActive) {
+                isTogglingActive = true
+                _binding?.btnToggleActive?.isEnabled = false
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        when (
+                            val result = AccountRepository.deactivateAccount(
+                                targetUserId = targetUserId,
+                                actingUserId = actingUserId,
+                                actingUserPassword = verifiedPassword,
+                                context = context
+                            )
+                        ) {
+                            is RepoResult.Success -> {
+                                context?.let { appCtx ->
+                                    Toast.makeText(
+                                        appCtx,
+                                        "Akun ${result.data.fullName} telah dinonaktifkan.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
 
-                    is RepoResult.Error -> Toast.makeText(
-                        requireContext(),
-                        result.message,
-                        Toast.LENGTH_LONG
-                    ).show()
+                            is RepoResult.Error -> {
+                                context?.let { appCtx ->
+                                    Toast.makeText(
+                                        appCtx,
+                                        result.message,
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
+                        }
+                    } finally {
+                        isTogglingActive = false
+                        _binding?.btnToggleActive?.isEnabled = true
+                    }
                 }
             }
         }
@@ -144,7 +186,9 @@ class AccountDetailFragment : Fragment() {
                 AccountRepository.users.collect { list ->
                     val user = list.find { it.userId == targetUserId }
                     if (user == null) {
-                        findNavController().navigateUp()
+                        if (_binding != null && isAdded) {
+                            findNavController().navigateUp()
+                        }
                         return@collect
                     }
                     currentUser = user
@@ -152,60 +196,65 @@ class AccountDetailFragment : Fragment() {
                 }
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            AccountRepository.fetchUsersFromApi(ctx)
+        }
     }
 
     private fun bindUser(user: User, actingUserId: Int) {
-        val ctx = requireContext()
+        val b = _binding ?: return
+        val appCtx = context ?: return
         val isSelf = user.userId == actingUserId
 
         val words = user.fullName.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        binding.tvInitials.text = when {
+        b.tvInitials.text = when {
             words.size >= 2 -> "${words[0][0]}${words[1][0]}".uppercase()
             words.size == 1 -> words[0].take(2).uppercase()
             else -> "KR"
         }
 
-        binding.tvFullName.text = user.fullName
-        binding.tvUsername.text = "@${user.username}"
-        binding.tvYouBadge.isVisible = isSelf
-        binding.tvInfoCreatedAt.text = user.createdAtLabel
+        b.tvFullName.text = user.fullName
+        b.tvUsername.text = "@${user.username}"
+        b.tvYouBadge.isVisible = isSelf
+        b.tvInfoCreatedAt.text = user.createdAtLabel
 
         if (user.isActive) {
-            binding.tvStatusBadge.text = "Aktif"
-            binding.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_safe)
-            binding.tvStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.primary_forest))
-            binding.tvInfoStatus.text = "Aktif · Bisa login"
+            b.tvStatusBadge.text = "Aktif"
+            b.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_safe)
+            b.tvStatusBadge.setTextColor(ContextCompat.getColor(appCtx, R.color.primary_forest))
+            b.tvInfoStatus.text = "Aktif · Bisa login"
         } else {
-            binding.tvStatusBadge.text = "Nonaktif"
-            binding.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_out)
-            binding.tvStatusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.tertiary_text))
-            binding.tvInfoStatus.text = "Nonaktif · Diblokir login"
+            b.tvStatusBadge.text = "Nonaktif"
+            b.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_out)
+            b.tvStatusBadge.setTextColor(ContextCompat.getColor(appCtx, R.color.tertiary_text))
+            b.tvInfoStatus.text = "Nonaktif · Diblokir login"
         }
 
         if (isSelf) {
-            binding.btnToggleActive.text = "Nonaktifkan Akun"
-            binding.btnToggleActive.isEnabled = false
-            binding.btnToggleActive.alpha = 0.45f
-            binding.btnToggleActive.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, R.color.tertiary_berry)
+            b.btnToggleActive.text = "Nonaktifkan Akun"
+            b.btnToggleActive.isEnabled = false
+            b.btnToggleActive.alpha = 0.45f
+            b.btnToggleActive.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(appCtx, R.color.tertiary_berry)
             )
-            binding.tvSelfProtectNote.isVisible = true
+            b.tvSelfProtectNote.isVisible = true
         } else if (user.isActive) {
-            binding.btnToggleActive.text = "Nonaktifkan Akun"
-            binding.btnToggleActive.isEnabled = true
-            binding.btnToggleActive.alpha = 1.0f
-            binding.btnToggleActive.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, R.color.tertiary_berry)
+            b.btnToggleActive.text = "Nonaktifkan Akun"
+            b.btnToggleActive.isEnabled = !isTogglingActive
+            b.btnToggleActive.alpha = 1.0f
+            b.btnToggleActive.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(appCtx, R.color.tertiary_berry)
             )
-            binding.tvSelfProtectNote.isVisible = false
+            b.tvSelfProtectNote.isVisible = false
         } else {
-            binding.btnToggleActive.text = "Aktifkan Kembali"
-            binding.btnToggleActive.isEnabled = true
-            binding.btnToggleActive.alpha = 1.0f
-            binding.btnToggleActive.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, R.color.primary_forest)
+            b.btnToggleActive.text = "Aktifkan Kembali"
+            b.btnToggleActive.isEnabled = !isTogglingActive
+            b.btnToggleActive.alpha = 1.0f
+            b.btnToggleActive.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(appCtx, R.color.primary_forest)
             )
-            binding.tvSelfProtectNote.isVisible = false
+            b.tvSelfProtectNote.isVisible = false
         }
     }
 

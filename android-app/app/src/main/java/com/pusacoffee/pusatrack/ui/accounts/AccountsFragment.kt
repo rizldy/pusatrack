@@ -24,7 +24,6 @@ import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class AccountsFragment : Fragment() {
@@ -57,14 +56,15 @@ class AccountsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val currentUserId = SessionManager(requireContext()).getUserId()
+        val ctx = context ?: return
+        val currentUserId = SessionManager(ctx).getUserId()
         adapter = AccountAdapter(currentUserId) { user ->
             val args = Bundle().apply { putInt("userId", user.userId) }
             findNavController().navigatePush(R.id.accountDetailFragment, args)
         }
 
         binding.rvAccounts.setHasFixedSize(true)
-        binding.rvAccounts.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvAccounts.layoutManager = LinearLayoutManager(ctx)
         binding.rvAccounts.adapter = adapter
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
@@ -74,7 +74,7 @@ class AccountsFragment : Fragment() {
         }
 
         binding.etSearch.setOnFocusChangeListener { _, hasFocus ->
-            binding.containerSearch.isActivated = hasFocus
+            _binding?.containerSearch?.isActivated = hasFocus
         }
         binding.etSearch.doAfterTextChanged { editable ->
             searchQuery = editable?.toString().orEmpty().trim()
@@ -95,6 +95,10 @@ class AccountsFragment : Fragment() {
                 }
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            AccountRepository.fetchUsersFromApi(ctx)
+        }
     }
 
     private fun selectFilter(filter: StatusFilter) {
@@ -104,29 +108,32 @@ class AccountsFragment : Fragment() {
     }
 
     private fun updateCountsAndSummary() {
+        val b = _binding ?: return
         val total = allUsers.size
         val activeCount = allUsers.count { it.isActive }
         val inactiveCount = total - activeCount
 
-        binding.tvSubtitleSummary.text = "$activeCount akun aktif · $inactiveCount nonaktif"
-        binding.chipAll.text = "Semua ($total)"
-        binding.chipActive.text = "Aktif ($activeCount)"
-        binding.chipInactive.text = "Nonaktif ($inactiveCount)"
+        b.tvSubtitleSummary.text = "$activeCount akun aktif · $inactiveCount nonaktif"
+        b.chipAll.text = "Semua ($total)"
+        b.chipActive.text = "Aktif ($activeCount)"
+        b.chipInactive.text = "Nonaktif ($inactiveCount)"
     }
 
     private fun updateChipStyles() {
-        styleChip(binding.chipAll, selectedFilter == StatusFilter.ALL)
-        styleChip(binding.chipActive, selectedFilter == StatusFilter.ACTIVE)
-        styleChip(binding.chipInactive, selectedFilter == StatusFilter.INACTIVE)
+        val b = _binding ?: return
+        styleChip(b.chipAll, selectedFilter == StatusFilter.ALL)
+        styleChip(b.chipActive, selectedFilter == StatusFilter.ACTIVE)
+        styleChip(b.chipInactive, selectedFilter == StatusFilter.INACTIVE)
     }
 
     private fun styleChip(chip: TextView, selected: Boolean) {
-        val ctx = requireContext()
+        val ctx = context ?: return
         chip.setBackgroundResource(if (selected) R.drawable.bg_chip_selected else R.drawable.bg_chip_unselected)
         chip.setTextColor(ContextCompat.getColor(ctx, if (selected) R.color.bg_white else R.color.text_chip_inactive))
     }
 
     private fun applyFilterAndRender() {
+        val b = _binding ?: return
         val filtered = allUsers.filter { user ->
             val matchesStatus = when (selectedFilter) {
                 StatusFilter.ALL -> true
@@ -134,21 +141,21 @@ class AccountsFragment : Fragment() {
                 StatusFilter.INACTIVE -> !user.isActive
             }
             val matchesQuery = searchQuery.isEmpty() ||
-                user.fullName.contains(searchQuery, ignoreCase = true) ||
-                user.username.contains(searchQuery, ignoreCase = true)
+                    user.fullName.contains(searchQuery, ignoreCase = true) ||
+                    user.username.contains(searchQuery, ignoreCase = true)
             matchesStatus && matchesQuery
         }
         adapter.submitList(filtered)
-        binding.tvEmptyAccounts.isVisible = filtered.isEmpty()
-        binding.rvAccounts.isVisible = filtered.isNotEmpty()
+        b.tvEmptyAccounts.isVisible = filtered.isEmpty()
+        b.rvAccounts.isVisible = filtered.isNotEmpty()
     }
 
     private fun refreshData() {
+        val ctx = context
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
-                delay(300L)
+                AccountRepository.fetchUsersFromApi(ctx)
                 if (_binding == null) return@launch
                 allUsers = AccountRepository.users.value
                 updateCountsAndSummary()

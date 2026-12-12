@@ -50,26 +50,18 @@ data class CreateUserRequest(
     @SerializedName("username")
     val username: String,
     @SerializedName("password")
-    val password: String
+    val password: String,
+    @SerializedName("is_active")
+    val isActive: Int = 1
 )
 
 data class UpdateUserRequest(
     @SerializedName("full_name")
-    val fullName: String,
+    val fullName: String? = null,
     @SerializedName("username")
-    val username: String
-)
-
-data class ResetPasswordRequest(
-    @SerializedName("new_password")
-    val newPassword: String,
-    @SerializedName("current_user_password")
-    val currentUserPassword: String
-)
-
-data class UpdateUserStatusRequest(
+    val username: String? = null,
+    @SerializedName("password")
+    val password: String? = null,
     @SerializedName("is_active")
-    val isActive: Boolean,
-    @SerializedName("current_user_password")
-    val currentUserPassword: String? = null
+    val isActive: Int? = null
 )

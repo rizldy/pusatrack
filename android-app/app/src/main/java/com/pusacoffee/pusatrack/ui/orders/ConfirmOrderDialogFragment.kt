@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
 import com.pusacoffee.pusatrack.data.repository.InventoryRepository
@@ -24,6 +25,7 @@ import com.pusacoffee.pusatrack.utils.CurrencyFormatter
 import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
+import kotlinx.coroutines.launch
 
 class ConfirmOrderDialogFragment : DialogFragment() {
 
@@ -115,27 +117,36 @@ class ConfirmOrderDialogFragment : DialogFragment() {
     }
 
     private fun saveOrder() {
-        val session = SessionManager(requireContext())
+        val ctx = context ?: return
+        val session = SessionManager(ctx)
         val userId = session.getUserId().takeIf { it > 0 } ?: 1
         val userName = session.getFullName().orEmpty().ifBlank { "Karyawan" }
 
-        when (
-            val result = PurchaseOrderRepository.createOrder(
-                supplierName = supplierName,
-                orderDateMillis = orderDateMillis,
-                items = itemsMap,
-                userId = userId,
-                userName = userName
-            )
-        ) {
-            is RepoResult.Success -> {
-                val bundle = Bundle().apply { putInt(KEY_ORDER_ID, result.data.orderId) }
-                setFragmentResult(RESULT_KEY, bundle)
-                dismiss()
-            }
+        binding.btnConfirmSaveOrder.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                when (
+                    val result = PurchaseOrderRepository.createOrderToApi(
+                        supplierName = supplierName,
+                        orderDateMillis = orderDateMillis,
+                        items = itemsMap,
+                        userId = userId,
+                        userName = userName,
+                        context = ctx
+                    )
+                ) {
+                    is RepoResult.Success -> {
+                        val bundle = Bundle().apply { putInt(KEY_ORDER_ID, result.data.orderId) }
+                        setFragmentResult(RESULT_KEY, bundle)
+                        dismiss()
+                    }
 
-            is RepoResult.Error -> {
-                Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show()
+                    is RepoResult.Error -> {
+                        Toast.makeText(ctx, result.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            } finally {
+                _binding?.btnConfirmSaveOrder?.isEnabled = true
             }
         }
     }

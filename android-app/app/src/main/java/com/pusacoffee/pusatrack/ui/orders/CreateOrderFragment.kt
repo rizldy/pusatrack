@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.navigation.NavOptions
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pusacoffee.pusatrack.R
@@ -26,6 +26,7 @@ import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
 import java.util.Calendar
+import kotlinx.coroutines.launch
 
 class CreateOrderFragment : Fragment() {
 
@@ -56,14 +57,7 @@ class CreateOrderFragment : Fragment() {
         binding.etSupplier.setText("Pusat Pusa Coffee")
         updateDateTimeLabel()
 
-        // Pre-populate with first supplied ingredient if empty
-        if (selectedQuantities.isEmpty()) {
-            val firstSupplied = InventoryRepository.getAllIngredients()
-                .firstOrNull { it.isActive && it.procurementType == ProcurementType.SUPPLIED }
-            if (firstSupplied != null) {
-                selectedQuantities[firstSupplied.ingredientId] = 1
-            }
-        }
+        ensureInitialSuppliedItem()
 
         binding.btnPickOrderDateTime.setOnClickListener { pickOrderDateTime() }
         binding.btnAddOrderItem.setOnClickListener { showAddSuppliedIngredientDialog() }
@@ -89,17 +83,39 @@ class CreateOrderFragment : Fragment() {
         }
 
         renderOrderItems()
+
+        val ctx = context
+        if (ctx != null) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                InventoryRepository.fetchIngredientsFromApi(ctx)
+                if (_binding != null) {
+                    ensureInitialSuppliedItem()
+                    renderOrderItems()
+                }
+            }
+        }
+    }
+
+    private fun ensureInitialSuppliedItem() {
+        if (selectedQuantities.isEmpty()) {
+            val firstSupplied = InventoryRepository.getAllIngredients()
+                .firstOrNull { it.isActive && it.procurementType == ProcurementType.SUPPLIED }
+            if (firstSupplied != null) {
+                selectedQuantities[firstSupplied.ingredientId] = 1
+            }
+        }
     }
 
     private fun pickOrderDateTime() {
+        val ctx = context ?: return
         DatePickerDialog(
-            requireContext(),
+            ctx,
             { _, year, month, dayOfMonth ->
                 orderCalendar.set(Calendar.YEAR, year)
                 orderCalendar.set(Calendar.MONTH, month)
                 orderCalendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
                 TimePickerDialog(
-                    requireContext(),
+                    ctx,
                     { _, hourOfDay, minute ->
                         orderCalendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
                         orderCalendar.set(Calendar.MINUTE, minute)
@@ -122,15 +138,16 @@ class CreateOrderFragment : Fragment() {
     }
 
     private fun showAddSuppliedIngredientDialog() {
+        val ctx = context ?: return
         val available = InventoryRepository.getAllIngredients().filter {
             it.isActive &&
-                it.procurementType == ProcurementType.SUPPLIED &&
-                it.ingredientId !in selectedQuantities
+                    it.procurementType == ProcurementType.SUPPLIED &&
+                    it.ingredientId !in selectedQuantities
         }
 
         if (available.isEmpty()) {
             Toast.makeText(
-                requireContext(),
+                ctx,
                 "Semua bahan dipasok pusat sudah ada di daftar pesanan.",
                 Toast.LENGTH_SHORT
             ).show()
@@ -141,21 +158,22 @@ class CreateOrderFragment : Fragment() {
             "${it.ingredientName} (${CurrencyFormatter.format(it.packagePrice)}/${it.purchaseUnit})"
         }.toTypedArray()
 
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(ctx)
             .setTitle("Tambah bahan dipasok pusat")
             .setItems(labels) { _, which ->
                 val chosen = available[which]
                 selectedQuantities[chosen.ingredientId] = 1
-                binding.layoutErrorBanner.isVisible = false
+                _binding?.layoutErrorBanner?.isVisible = false
                 renderOrderItems()
             }
             .show()
     }
 
     private fun renderOrderItems() {
+        val b = _binding ?: return
         val ingredientsMap = InventoryRepository.getIngredientsMap()
-        binding.containerOrderItems.removeAllViews()
-        binding.tvEmptyOrderItems.isVisible = selectedQuantities.isEmpty()
+        b.containerOrderItems.removeAllViews()
+        b.tvEmptyOrderItems.isVisible = selectedQuantities.isEmpty()
 
         var totalAmount = 0L
         var totalPackages = 0
@@ -168,7 +186,7 @@ class CreateOrderFragment : Fragment() {
 
             val rowBinding = ItemCartRowBinding.inflate(
                 layoutInflater,
-                binding.containerOrderItems,
+                b.containerOrderItems,
                 false
             )
             rowBinding.tvItemName.text = ingredient.ingredientName
@@ -191,11 +209,11 @@ class CreateOrderFragment : Fragment() {
                 selectedQuantities[ingredientId] = qty + 1
                 renderOrderItems()
             }
-            binding.containerOrderItems.addView(rowBinding.root)
+            b.containerOrderItems.addView(rowBinding.root)
         }
 
-        binding.tvOrderCounts.text = "${selectedQuantities.size} bahan · $totalPackages kemasan"
-        binding.tvOrderTotal.text = CurrencyFormatter.format(totalAmount)
+        b.tvOrderCounts.text = "${selectedQuantities.size} bahan · $totalPackages kemasan"
+        b.tvOrderTotal.text = CurrencyFormatter.format(totalAmount)
     }
 
     private fun openConfirmDialog() {

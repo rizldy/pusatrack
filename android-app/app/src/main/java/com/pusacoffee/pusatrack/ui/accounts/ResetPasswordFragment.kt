@@ -3,6 +3,7 @@ package com.pusacoffee.pusatrack.ui.accounts
 import android.os.Bundle
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,7 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
 import com.pusacoffee.pusatrack.data.local.SessionManager
@@ -22,6 +24,7 @@ import com.pusacoffee.pusatrack.databinding.FragmentResetPasswordBinding
 import com.pusacoffee.pusatrack.utils.hideKeyboard
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisYTransition
+import kotlinx.coroutines.launch
 
 class ResetPasswordFragment : Fragment() {
 
@@ -31,6 +34,7 @@ class ResetPasswordFragment : Fragment() {
     private var targetUserId: Int = -1
     private var newVisible = false
     private var confirmVisible = false
+    private var isSubmitting = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,7 +55,7 @@ class ResetPasswordFragment : Fragment() {
 
         targetUserId = arguments?.getInt("userId", -1) ?: -1
         val targetUser = AccountRepository.getUserById(targetUserId)
-        if (targetUser == null) {
+        if (targetUserId <= 0 || targetUser == null) {
             findNavController().navigateUp()
             return
         }
@@ -60,14 +64,14 @@ class ResetPasswordFragment : Fragment() {
         binding.tvTargetUser.text = "${targetUser.fullName} (@${targetUser.username})"
 
         binding.etNewPassword.setOnFocusChangeListener { _, hasFocus ->
-            binding.containerNewPassword.isActivated = hasFocus
+            _binding?.containerNewPassword?.isActivated = hasFocus
         }
         binding.etConfirmPassword.setOnFocusChangeListener { _, hasFocus ->
-            binding.containerConfirmPassword.isActivated = hasFocus
+            _binding?.containerConfirmPassword?.isActivated = hasFocus
         }
 
-        binding.etNewPassword.doAfterTextChanged { binding.layoutErrorBanner.isVisible = false }
-        binding.etConfirmPassword.doAfterTextChanged { binding.layoutErrorBanner.isVisible = false }
+        binding.etNewPassword.doAfterTextChanged { _binding?.layoutErrorBanner?.isVisible = false }
+        binding.etConfirmPassword.doAfterTextChanged { _binding?.layoutErrorBanner?.isVisible = false }
 
         binding.btnToggleNewPassword.setOnClickListener {
             newVisible = !newVisible
@@ -89,6 +93,7 @@ class ResetPasswordFragment : Fragment() {
         }
 
         binding.btnProceedVerify.setOnSafeClickListener {
+            if (isSubmitting) return@setOnSafeClickListener
             hideKeyboard()
             val newPass = binding.etNewPassword.text?.toString().orEmpty()
             val confirmPass = binding.etConfirmPassword.text?.toString().orEmpty()
@@ -99,8 +104,10 @@ class ResetPasswordFragment : Fragment() {
                 return@setOnSafeClickListener
             }
 
-            VerifyPasswordDialogFragment()
-                .show(childFragmentManager, VerifyPasswordDialogFragment.TAG)
+            if (childFragmentManager.findFragmentByTag(VerifyPasswordDialogFragment.TAG) == null) {
+                VerifyPasswordDialogFragment()
+                    .show(childFragmentManager, VerifyPasswordDialogFragment.TAG)
+            }
         }
 
         childFragmentManager.setFragmentResultListener(
@@ -108,32 +115,51 @@ class ResetPasswordFragment : Fragment() {
             viewLifecycleOwner
         ) { _, bundle ->
             val verifiedPassword = bundle.getString(VerifyPasswordDialogFragment.KEY_PASSWORD).orEmpty()
-            if (verifiedPassword.isNotEmpty()) {
-                val actingUserId = SessionManager(requireContext()).getUserId()
-                val newPass = binding.etNewPassword.text?.toString().orEmpty()
-                val confirmPass = binding.etConfirmPassword.text?.toString().orEmpty()
+            Log.d("ResetPasswordFragment", "Received verified password length=${verifiedPassword.length}")
+            if (verifiedPassword.isNotEmpty() && !isSubmitting) {
+                val ctx = context ?: return@setFragmentResultListener
+                val actingUserId = SessionManager(ctx).getUserId()
+                val newPass = _binding?.etNewPassword?.text?.toString().orEmpty()
+                val confirmPass = _binding?.etConfirmPassword?.text?.toString().orEmpty()
 
-                when (
-                    val result = AccountRepository.resetPassword(
-                        targetUserId = targetUserId,
-                        newPassword = newPass,
-                        confirmPassword = confirmPass,
-                        actingUserId = actingUserId,
-                        actingUserPassword = verifiedPassword
-                    )
-                ) {
-                    is RepoResult.Success -> {
-                        Toast.makeText(
-                            requireContext(),
-                            "Password ${targetUser.fullName} berhasil diperbarui.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        findNavController().navigateUp()
-                    }
+                isSubmitting = true
+                _binding?.btnProceedVerify?.isEnabled = false
 
-                    is RepoResult.Error -> {
-                        binding.tvErrorMessage.text = result.message
-                        binding.layoutErrorBanner.isVisible = true
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        when (
+                            val result = AccountRepository.resetPassword(
+                                targetUserId = targetUserId,
+                                newPassword = newPass,
+                                confirmPassword = confirmPass,
+                                actingUserId = actingUserId,
+                                actingUserPassword = verifiedPassword,
+                                context = ctx
+                            )
+                        ) {
+                            is RepoResult.Success -> {
+                                context?.let { appCtx ->
+                                    Toast.makeText(
+                                        appCtx,
+                                        "Password ${targetUser.fullName} berhasil diperbarui.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                if (_binding != null && isAdded) {
+                                    findNavController().navigateUp()
+                                }
+                            }
+
+                            is RepoResult.Error -> {
+                                _binding?.let { b ->
+                                    b.tvErrorMessage.text = result.message
+                                    b.layoutErrorBanner.isVisible = true
+                                }
+                            }
+                        }
+                    } finally {
+                        isSubmitting = false
+                        _binding?.btnProceedVerify?.isEnabled = true
                     }
                 }
             }

@@ -8,9 +8,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.navigation.NavOptions
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.pusacoffee.pusatrack.R
+import com.pusacoffee.pusatrack.data.model.PurchaseOrder
 import com.pusacoffee.pusatrack.data.repository.PurchaseOrderRepository
 import com.pusacoffee.pusatrack.databinding.FragmentOrderCreatedBinding
 import com.pusacoffee.pusatrack.utils.CurrencyFormatter
@@ -18,11 +19,14 @@ import com.pusacoffee.pusatrack.utils.MotionHelper
 import com.pusacoffee.pusatrack.utils.applyPusaFont
 import com.pusacoffee.pusatrack.utils.navigatePush
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import kotlinx.coroutines.launch
 
 class OrderCreatedFragment : Fragment() {
 
     private var _binding: FragmentOrderCreatedBinding? = null
     private val binding get() = _binding!!
+
+    private var currentOrder: PurchaseOrder? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,17 +46,40 @@ class OrderCreatedFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val orderId = arguments?.getInt("orderId", -1) ?: -1
-        val order = PurchaseOrderRepository.getOrderById(orderId)
-        if (order == null) {
+        val resolvedOrder = PurchaseOrderRepository.getOrderById(orderId)
+            ?: PurchaseOrderRepository.getAllOrders().firstOrNull()
+
+        if (resolvedOrder == null) {
             findNavController().navigateUp()
             return
         }
 
-        binding.tvOrderCreatedSubtitle.text =
-            "${order.orderNumber} · ${CurrencyFormatter.format(order.totalAmount)}"
+        renderOrder(resolvedOrder)
 
-        val ctx = requireContext()
-        binding.containerOrderItems.removeAllViews()
+        val ctx = context
+        if (ctx != null) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                PurchaseOrderRepository.syncOrdersFromApi(ctx)
+                val synced = PurchaseOrderRepository.getOrderById(orderId)
+                    ?: PurchaseOrderRepository.getOrderById(resolvedOrder.orderId)
+                    ?: PurchaseOrderRepository.getAllOrders().firstOrNull()
+                if (synced != null && _binding != null) {
+                    renderOrder(synced)
+                }
+            }
+        }
+    }
+
+    private fun renderOrder(order: PurchaseOrder) {
+        val b = _binding ?: return
+        val ctx = context ?: return
+        currentOrder = order
+
+        val code = order.orderNumber.ifBlank { "PSN-${order.orderId}" }
+        b.tvOrderCreatedSubtitle.text =
+            "$code · ${CurrencyFormatter.format(order.totalAmount)}"
+
+        b.containerOrderItems.removeAllViews()
         for (detail in order.details) {
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -73,15 +100,16 @@ class OrderCreatedFragment : Fragment() {
             }
             row.addView(left)
             row.addView(right)
-            binding.containerOrderItems.addView(row)
+            b.containerOrderItems.addView(row)
         }
 
-        binding.btnSendToWhatsApp.setOnClickListener {
-            val args = Bundle().apply { putInt("orderId", order.orderId) }
+        b.btnSendToWhatsApp.setOnClickListener {
+            val targetOrder = currentOrder ?: order
+            val args = Bundle().apply { putInt("orderId", targetOrder.orderId) }
             findNavController().navigatePush(R.id.whatsAppOrderFragment, args)
         }
 
-        binding.btnViewOrders.setOnClickListener {
+        b.btnViewOrders.setOnClickListener {
             val navOptions = MotionHelper.fadeNavOptions(
                 popUpToId = R.id.ordersFragment,
                 inclusive = false,
