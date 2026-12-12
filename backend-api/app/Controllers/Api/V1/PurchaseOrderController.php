@@ -17,11 +17,69 @@ class PurchaseOrderController extends BaseController
         helper('api');
     }
 
+    private function enrichOrder(array $order): array
+    {
+        $orderId = (int) ($order['order_id'] ?? 0);
+        $rawStatus = strtoupper(trim((string) ($order['status'] ?? 'PENDING')));
+        $androidStatus = $rawStatus === 'RECEIVED' ? 'RECEIVED' : 'ORDERED';
+
+        $orderDateStr = (string) ($order['order_date'] ?? '');
+        $orderTs = $orderDateStr !== '' ? strtotime($orderDateStr) : time();
+        if (! $orderTs) {
+            $orderTs = time();
+        }
+
+        $receivedAtStr = (string) ($order['received_at'] ?? '');
+        $receivedTs = $receivedAtStr !== '' ? strtotime($receivedAtStr) : false;
+
+        $leadTimeSeconds = null;
+        if ($androidStatus === 'RECEIVED' && $receivedTs !== false) {
+            $leadTimeSeconds = max(0, (int) ($receivedTs - $orderTs));
+        }
+
+        $rawDetails = (new PurchaseOrderDetailModel())
+            ->select('purchase_order_details.*, ingredients.ingredient_name, ingredients.purchase_unit, ingredients.usage_unit')
+            ->join('ingredients', 'ingredients.ingredient_id = purchase_order_details.ingredient_id', 'left')
+            ->where('purchase_order_details.order_id', $orderId)
+            ->findAll();
+
+        $details = array_map(static function (array $row): array {
+            $pkgSize = max(1, (int) round((float) ($row['package_size_snapshot'] ?? 1)));
+            $pkgPrice = max(0, (int) round((float) ($row['package_price_snapshot'] ?? 0)));
+            $qty = max(0, (int) round((float) ($row['quantity'] ?? 0)));
+
+            return [
+                'ingredient_id'        => (int) ($row['ingredient_id'] ?? 0),
+                'ingredient_name'      => (string) ($row['ingredient_name'] ?? 'Bahan baku'),
+                'purchase_unit'        => (string) ($row['purchase_unit'] ?? 'kemasan'),
+                'usage_unit'           => (string) ($row['usage_unit'] ?? 'unit'),
+                'quantity'             => $qty,
+                'package_size_snapshot'  => $pkgSize,
+                'package_price_snapshot' => $pkgPrice,
+            ];
+        }, $rawDetails);
+
+        $order['order_number']        = sprintf('PSN-%03d', $orderId);
+        $order['user_name']           = (string) ($order['user_name'] ?? 'Karyawan');
+        $order['order_date_millis']   = (int) ($orderTs * 1000);
+        $order['order_date_label']    = date('d M Y', $orderTs);
+        $order['order_time_label']    = date('H:i', $orderTs);
+        $order['received_at_millis']  = $receivedTs !== false ? (int) ($receivedTs * 1000) : null;
+        $order['received_date_label'] = $receivedTs !== false ? date('d M Y', $receivedTs) : null;
+        $order['status']              = $androidStatus;
+        $order['lead_time_seconds']   = $leadTimeSeconds;
+        $order['details']             = $details;
+        $order['items']               = $details;
+
+        return $order;
+    }
+
     public function index(): ResponseInterface
     {
         $orders = (new PurchaseOrderModel())->orderBy('order_id', 'DESC')->findAll();
+        $enriched = array_map(fn (array $row): array => $this->enrichOrder($row), $orders);
 
-        return api_success($orders, 'Daftar purchase order');
+        return api_success($enriched, 'Daftar purchase order');
     }
 
     public function show($id = null): ResponseInterface
@@ -31,15 +89,7 @@ class PurchaseOrderController extends BaseController
             return api_error('Purchase order tidak ditemukan', null, 404);
         }
 
-        $details = (new PurchaseOrderDetailModel())
-            ->select('purchase_order_details.*, ingredients.ingredient_name, ingredients.purchase_unit, ingredients.usage_unit')
-            ->join('ingredients', 'ingredients.ingredient_id = purchase_order_details.ingredient_id', 'left')
-            ->where('purchase_order_details.order_id', (int) $id)
-            ->findAll();
-
-        $order['items'] = $details;
-
-        return api_success($order, 'Detail purchase order');
+        return api_success($this->enrichOrder($order), 'Detail purchase order');
     }
 
     public function create(): ResponseInterface

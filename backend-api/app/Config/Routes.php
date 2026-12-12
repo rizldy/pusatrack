@@ -24,7 +24,10 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         // Master Bahan Baku
         $routes->get('ingredients', 'Api\V1\IngredientController::index');
         $routes->get('ingredients/(:num)', 'Api\V1\IngredientController::show/$1');
+        $routes->get('ingredients/(:num)/movements', 'Api\V1\InventoryController::movements/$1');
         $routes->post('ingredients', 'Api\V1\IngredientController::create');
+        $routes->post('ingredients/(:num)', 'Api\V1\IngredientController::update/$1');
+        $routes->post('ingredients/(:num)/image', 'Api\V1\IngredientController::uploadImage/$1');
         $routes->put('ingredients/(:num)', 'Api\V1\IngredientController::update/$1');
         $routes->patch('ingredients/(:num)', 'Api\V1\IngredientController::update/$1');
         $routes->delete('ingredients/(:num)', 'Api\V1\IngredientController::delete/$1');
@@ -33,6 +36,8 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->get('products', 'Api\V1\ProductController::index');
         $routes->get('products/(:num)', 'Api\V1\ProductController::show/$1');
         $routes->post('products', 'Api\V1\ProductController::create');
+        $routes->post('products/(:num)', 'Api\V1\ProductController::update/$1');
+        $routes->post('products/(:num)/image', 'Api\V1\ProductController::uploadImage/$1');
         $routes->put('products/(:num)', 'Api\V1\ProductController::update/$1');
         $routes->patch('products/(:num)', 'Api\V1\ProductController::update/$1');
         $routes->delete('products/(:num)', 'Api\V1\ProductController::delete/$1');

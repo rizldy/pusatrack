@@ -19,11 +19,21 @@ class SaleController extends BaseController
         helper('api');
     }
 
+    private function formatSaleRow(array $sale): array
+    {
+        $sale['sale_id']      = (int) ($sale['sale_id'] ?? 0);
+        $sale['user_id']      = (int) ($sale['user_id'] ?? 0);
+        $sale['total_amount'] = (int) round((float) ($sale['total_amount'] ?? 0));
+
+        return $sale;
+    }
+
     public function index(): ResponseInterface
     {
-        $rows = (new SaleModel())->orderBy('sale_id', 'DESC')->findAll();
+        $rows  = (new SaleModel())->orderBy('sale_id', 'DESC')->findAll();
+        $sales = array_map(fn(array $row) => $this->formatSaleRow($row), $rows);
 
-        return api_success($rows, 'Daftar transaksi penjualan');
+        return api_success($sales, 'Daftar transaksi penjualan');
     }
 
     public function show($id = null): ResponseInterface
@@ -39,18 +49,42 @@ class SaleController extends BaseController
             ->where('sale_details.sale_id', (int) $id)
             ->findAll();
 
-        $sale['items'] = $details;
+        foreach ($details as &$detail) {
+            $detail['sale_detail_id']         = (int) ($detail['sale_detail_id'] ?? 0);
+            $detail['sale_id']                = (int) ($detail['sale_id'] ?? 0);
+            $detail['product_id']             = (int) ($detail['product_id'] ?? 0);
+            $detail['quantity']               = (int) ($detail['quantity'] ?? 0);
+            $detail['selling_price_snapshot'] = (int) round((float) ($detail['selling_price_snapshot'] ?? 0));
+            $detail['hpp_snapshot']           = (float) ($detail['hpp_snapshot'] ?? 0);
+            $detail['subtotal']               = (int) round((float) ($detail['subtotal'] ?? 0));
+        }
+        unset($detail);
 
-        return api_success($sale, 'Detail transaksi penjualan');
+        $formattedSale          = $this->formatSaleRow($sale);
+        $formattedSale['items'] = $details;
+
+        return api_success($formattedSale, 'Detail transaksi penjualan');
     }
 
     public function create(): ResponseInterface
     {
-        $payload       = $this->request->getJSON(true) ?: $this->request->getPost();
-        $userId        = (int) ($payload['user_id'] ?? 2);
-        $paymentMethod = strtoupper(trim((string) ($payload['payment_method'] ?? 'CASH')));
-        $items         = $payload['items'] ?? [];
+        $payload = $this->request->getJSON(true) ?: $this->request->getPost();
 
+        $tokenUserId = 0;
+        if (isset($this->request->authUser) && is_array($this->request->authUser)) {
+            $tokenUserId = (int) ($this->request->authUser['user_id'] ?? $this->request->authUser['id'] ?? 0);
+        }
+        $userId = (int) ($payload['user_id'] ?? 0);
+        if ($userId <= 0) {
+            $userId = $tokenUserId > 0 ? $tokenUserId : 2;
+        }
+
+        $paymentMethod = strtoupper(trim((string) ($payload['payment_method'] ?? 'CASH')));
+        if ($paymentMethod === '') {
+            $paymentMethod = 'CASH';
+        }
+
+        $items = $payload['items'] ?? [];
         if (! is_array($items) || $items === []) {
             return api_error('items (minimal 1 produk) wajib diisi', null, 422);
         }
@@ -62,7 +96,7 @@ class SaleController extends BaseController
         $saleNumber = 'INV-' . date('YmdHis') . '-' . random_int(10, 99);
 
         $saleModel = new SaleModel();
-        $saleId    = $saleModel->insert([
+        $saleId    = (int) $saleModel->insert([
             'user_id'        => $userId,
             'sale_number'    => $saleNumber,
             'sale_date'      => $now,
@@ -72,7 +106,7 @@ class SaleController extends BaseController
             'confirmed_at'   => $now,
         ], true);
 
-        $activityId = (new ActivityHistoryModel())->insert([
+        $activityId = (int) (new ActivityHistoryModel())->insert([
             'user_id'       => $userId,
             'activity_type' => 'SALE_CREATED',
             'description'   => "Transaksi penjualan {$saleNumber} (#{$saleId})",
@@ -131,7 +165,7 @@ class SaleController extends BaseController
 
                 $usedQty     = (float) $rec['quantity_required'] * $qtySold;
                 $stockBefore = (float) ($ing['current_stock'] ?? 0);
-                $stockAfter  = max(0, $stockBefore - $usedQty);
+                $stockAfter  = max(0.0, $stockBefore - $usedQty);
 
                 $ingredientModel->update($ingId, [
                     'current_stock' => $stockAfter,

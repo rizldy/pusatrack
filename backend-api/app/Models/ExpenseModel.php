@@ -10,6 +10,7 @@ class ExpenseModel extends Model
     protected $primaryKey       = 'expense_id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
+    protected $useSoftDeletes   = false;
     protected $allowedFields    = [
         'user_id',
         'expense_name',

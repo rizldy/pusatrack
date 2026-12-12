@@ -13,6 +13,7 @@ class ProductModel extends Model
     protected $allowedFields    = [
         'product_name',
         'selling_price',
+        'image_url',
         'is_active',
     ];
 }
