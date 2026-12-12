@@ -64,6 +64,61 @@ object FinanceRepository {
         }
     }
 
+    fun getSummaryForRange(startMillis: Long, endMillis: Long): FinanceSummary {
+        val startLabel = DateFormatter.formatDate(Date(startMillis))
+        val endLabel = DateFormatter.formatDate(Date(endMillis))
+        val todayLabel = DateFormatter.formatDate(Date())
+
+        if (startLabel == todayLabel && endLabel == todayLabel) {
+            return getSummary(FinancePeriod.DAILY)
+        }
+
+        val filteredSales = SalesRepository.getAllSales().filter { sale ->
+            val label = sale.confirmedDateLabel
+            label.isNotBlank() && label >= startLabel && label <= endLabel
+        }
+
+        val totalSales = filteredSales.sumOf { it.totalAmount }
+        val cashSales = filteredSales
+            .filter { it.paymentMethod == PaymentMethod.CASH }
+            .sumOf { it.totalAmount }
+        val qrisSales = filteredSales
+            .filter { it.paymentMethod == PaymentMethod.QRIS }
+            .sumOf { it.totalAmount }
+        val totalHpp = filteredSales.sumOf { sale ->
+            sale.details.sumOf { it.hppSnapshot * it.quantity }
+        }
+
+        val totalExpenses = ExpenseRepository.getAllBatches()
+            .filter { batch ->
+                val label = batch.dateLabel
+                label.isNotBlank() && label >= startLabel && label <= endLabel
+            }
+            .sumOf { it.totalAmount }
+
+        val grossProfit = totalSales - totalHpp
+        val netProfit = grossProfit - totalExpenses
+
+        return FinanceSummary(
+            period = FinancePeriod.DAILY,
+            periodLabel = if (startLabel == endLabel) startLabel else "$startLabel s/d $endLabel",
+            totalSales = totalSales,
+            totalHpp = totalHpp,
+            grossProfit = grossProfit,
+            totalExpenses = totalExpenses,
+            netProfit = netProfit,
+            netMarginPercent = computeMarginPercent(netProfit, totalSales),
+            cashSales = cashSales,
+            qrisSales = qrisSales,
+            openingCashBalance = _openingCashBalance.value,
+            cashChange = 0L,
+            dailyBars = emptyList(),
+            averageDailySales = totalSales,
+            highestDayLabel = if (startLabel == endLabel) startLabel else "-",
+            highestDayAmount = totalSales
+        )
+    }
+
     suspend fun syncDailySummaryFromApi(
         date: String? = null,
         context: Context? = null

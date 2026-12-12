@@ -12,6 +12,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     });
 
     $routes->post('auth/login', 'Api\V1\AuthController::login');
+    $routes->get('reports/download/(:segment)', 'Api\V1\ReportController::download/$1');
 
     // Route Terproteksi (wajib header Authorization: Bearer <token>)
     $routes->group('', ['filter' => 'bearer_auth'], static function (RouteCollection $routes): void {
@@ -61,6 +62,9 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->post('sales', 'Api\V1\SaleController::create');
         $routes->get('expenses', 'Api\V1\ExpenseController::index');
         $routes->post('expenses', 'Api\V1\ExpenseController::create');
+
+        // Laporan & Ekspor
+        $routes->post('reports/export', 'Api\V1\ReportController::export');
 
         // Dashboard & Riwayat Aktivitas
         $routes->get('dashboard/summary', 'Api\V1\DashboardController::summary');

@@ -46,8 +46,8 @@ object RetrofitClient {
             .addInterceptor(loggingInterceptor)
             .retryOnConnectionFailure(true)
             .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(12, TimeUnit.SECONDS)
-            .writeTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
             .build()
 
         val gson = GsonBuilder()

@@ -2,6 +2,7 @@ package com.pusacoffee.pusatrack.ui.reports
 
 import android.app.DatePickerDialog
 import android.os.Bundle
+import android.util.Base64
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,22 +13,31 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.gson.Gson
+import com.google.gson.JsonParser
 import com.pusacoffee.pusatrack.R
-import com.pusacoffee.pusatrack.data.repository.RepoResult
+import com.pusacoffee.pusatrack.data.api.ApiResponse
+import com.pusacoffee.pusatrack.data.api.RetrofitClient
+import com.pusacoffee.pusatrack.data.model.ReportExportRequest
+import com.pusacoffee.pusatrack.data.repository.FinanceRepository
 import com.pusacoffee.pusatrack.databinding.FragmentReportsBinding
 import com.pusacoffee.pusatrack.utils.DateFormatter
-import com.pusacoffee.pusatrack.utils.ReportSheetOption
-import com.pusacoffee.pusatrack.utils.XlsxReportGenerator
 import com.pusacoffee.pusatrack.utils.applyPusaTheme
 import com.pusacoffee.pusatrack.utils.performLightHaptic
 import com.pusacoffee.pusatrack.utils.setOnSafeClickListener
 import com.pusacoffee.pusatrack.utils.setupAxisXTransition
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.File
-import java.util.Calendar
-import java.util.Date
+import kotlinx.coroutines.withContext
 
 class ReportsFragment : Fragment() {
 
@@ -36,11 +46,47 @@ class ReportsFragment : Fragment() {
 
     private enum class PeriodPreset { TODAY, LAST_7_DAYS, THIS_MONTH, CUSTOM }
 
+    private data class ReportOptionItem(
+        val apiKey: String,
+        val title: String,
+        val filePrefix: String,
+        val defaultChecked: Boolean = true
+    )
+
+    private val reportOptions = listOf(
+        ReportOptionItem(
+            apiKey = "daily_transactions",
+            title = "Transaksi Harian",
+            filePrefix = "Transaksi_Harian",
+            defaultChecked = true
+        ),
+        ReportOptionItem(
+            apiKey = "finance_summary",
+            title = "Rekap Keuangan",
+            filePrefix = "Rekap_Keuangan",
+            defaultChecked = true
+        ),
+        ReportOptionItem(
+            apiKey = "sales_products",
+            title = "Produk Terjual",
+            filePrefix = "Produk_Terjual",
+            defaultChecked = true
+        ),
+        ReportOptionItem(
+            apiKey = "expenses",
+            title = "Pengeluaran",
+            filePrefix = "Pengeluaran",
+            defaultChecked = true
+        )
+    )
+
     private var activePreset: PeriodPreset = PeriodPreset.THIS_MONTH
     private val startCal: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
     private val endCal: Calendar = Calendar.getInstance(DateFormatter.WITA_TIMEZONE)
-    private val selectedOptions = linkedSetOf<ReportSheetOption>()
+    private val selectedKeys = linkedSetOf<String>()
     private var refreshJob: Job? = null
+    private var isExporting = false
+    private val gson = Gson()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,12 +104,11 @@ class ReportsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.swipeRefresh.applyPusaTheme { refreshData() }
 
-        selectedOptions.clear()
-        ReportSheetOption.entries.filter { it.defaultSelected }.forEach { selectedOptions.add(it) }
+        selectedKeys.clear()
+        reportOptions.filter { it.defaultChecked }.forEach { selectedKeys.add(it.apiKey) }
 
         setupPresetChips()
         setupDatePickers()
@@ -89,23 +134,17 @@ class ReportsFragment : Fragment() {
         endCal.timeInMillis = now.timeInMillis
 
         when (preset) {
-            PeriodPreset.TODAY -> {
-                startCal.timeInMillis = now.timeInMillis
-            }
-
+            PeriodPreset.TODAY -> startCal.timeInMillis = now.timeInMillis
             PeriodPreset.LAST_7_DAYS -> {
                 startCal.timeInMillis = now.timeInMillis
                 startCal.add(Calendar.DAY_OF_YEAR, -6)
             }
-
             PeriodPreset.THIS_MONTH -> {
                 startCal.timeInMillis = now.timeInMillis
                 startCal.set(Calendar.DAY_OF_MONTH, 1)
             }
-
             PeriodPreset.CUSTOM -> Unit
         }
-
         updatePresetChipStyles()
         updateDateLabels()
         binding.layoutErrorBanner.isVisible = false
@@ -166,14 +205,14 @@ class ReportsFragment : Fragment() {
     private fun buildSheetCheckboxes() {
         val ctx = requireContext()
         binding.containerSheetCheckboxes.removeAllViews()
-        for (option in ReportSheetOption.entries) {
+        for (option in reportOptions) {
             val cb = MaterialCheckBox(ctx).apply {
-                text = option.sheetTitle
-                isChecked = option in selectedOptions
+                text = option.title
+                isChecked = option.apiKey in selectedKeys
                 textSize = 14f
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_ink))
                 setOnCheckedChangeListener { _, checked ->
-                    if (checked) selectedOptions.add(option) else selectedOptions.remove(option)
+                    if (checked) selectedKeys.add(option.apiKey) else selectedKeys.remove(option.apiKey)
                     binding.layoutErrorBanner.isVisible = false
                 }
             }
@@ -182,72 +221,147 @@ class ReportsFragment : Fragment() {
     }
 
     private fun exportReport() {
-        val startMillis = (startCal.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
+        if (isExporting) return
+        val sheets = reportOptions.filter { it.apiKey in selectedKeys }
+        if (sheets.isEmpty()) {
+            showError("Pilih minimal satu isi laporan terlebih dahulu.")
+            return
+        }
 
-        val endMillis = (endCal.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, 23)
-            set(Calendar.MINUTE, 59)
-            set(Calendar.SECOND, 59)
-            set(Calendar.MILLISECOND, 999)
-        }.timeInMillis
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = DateFormatter.WITA_TIMEZONE }
+        val startDate = fmt.format(Date(startCal.timeInMillis))
+        val endDate = fmt.format(Date(endCal.timeInMillis))
+        if (startDate > endDate) {
+            showError("Tanggal awal tidak boleh melebihi tanggal akhir.")
+            return
+        }
 
-        val slug = buildRangeSlug()
-        val exportDir = File(requireContext().cacheDir, "exports")
+        val appCtx = requireContext().applicationContext
+        val api = RetrofitClient.getApiService(appCtx)
+        val exportDir = File(appCtx.cacheDir, "exports").apply { mkdirs() }
+        val defaultName = buildDefaultFileName(startDate, endDate, sheets)
+        val startMillis = startCal.timeInMillis
+        val endMillis = endCal.timeInMillis
+        val apiKeys = sheets.map { it.apiKey }
+        val includeFinance = "finance_summary" in apiKeys
 
-        when (
-            val result = XlsxReportGenerator.generate(
-                outputDir = exportDir,
-                startDateMillis = startMillis,
-                endDateMillis = endMillis,
-                rangeSlug = slug,
-                selectedSheets = selectedOptions.toList()
-            )
-        ) {
-            is RepoResult.Success -> {
-                binding.layoutErrorBanner.isVisible = false
+        isExporting = true
+        setControlsEnabled(false)
+        binding.layoutErrorBanner.isVisible = false
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val outFile = withContext(Dispatchers.IO) {
+                    if (includeFinance) {
+                        runCatching { FinanceRepository.getSummaryForRange(startMillis, endMillis) }
+                    }
+                    val res = api.exportReport(
+                        ReportExportRequest(
+                            startDate = startDate,
+                            endDate = endDate,
+                            sheets = apiKeys
+                        )
+                    )
+                    val body = res.body()
+                    if (!res.isSuccessful || body?.isSuccess != true || body.data == null) {
+                        error(
+                            ApiResponse.parseError(
+                                res.code(),
+                                body?.message,
+                                res.errorBody()?.string(),
+                                "Gagal ekspor laporan"
+                            )
+                        )
+                    }
+
+                    val json = JsonParser.parseString(gson.toJson(body.data))
+                        .takeIf { it.isJsonObject }
+                        ?.asJsonObject
+                    val base64 = json?.get("base64_xlsx")?.takeIf { !it.isJsonNull }?.asString
+                    val url = json?.get("download_url")?.takeIf { !it.isJsonNull }?.asString
+
+                    val bytes = when {
+                        !base64.isNullOrBlank() -> Base64.decode(base64, Base64.DEFAULT)
+                        !url.isNullOrBlank() -> downloadBytes(url)
+                        else -> error("File laporan kosong dari server.")
+                    }
+                    if (bytes.isEmpty()) error("File laporan kosong dari server.")
+
+                    File(exportDir, defaultName).apply {
+                        if (exists()) delete()
+                        writeBytes(bytes)
+                    }
+                }
+
+                if (_binding == null || !isAdded) return@launch
                 ExportReadyBottomSheet.newInstance(
-                    filePath = result.data.file.absolutePath,
-                    fileName = result.data.fileName,
-                    sheetCount = result.data.sheetCount,
-                    fileSizeLabel = result.data.formatFileSize()
+                    filePath = outFile.absolutePath,
+                    fileName = outFile.name,
+                    sheetCount = sheets.size,
+                    fileSizeLabel = formatSize(outFile.length())
                 ).show(childFragmentManager, ExportReadyBottomSheet.TAG)
-            }
-
-            is RepoResult.Error -> {
-                binding.tvErrorMessage.text = result.message
-                binding.layoutErrorBanner.isVisible = true
+            } catch (e: Exception) {
+                if (_binding != null && isAdded) {
+                    showError(e.message ?: "Gagal mengekspor laporan.")
+                }
+            } finally {
+                isExporting = false
+                if (_binding != null) setControlsEnabled(true)
             }
         }
     }
 
-    private fun buildRangeSlug(): String {
-        val months = arrayOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
-        val sDay = startCal.get(Calendar.DAY_OF_MONTH)
-        val eDay = endCal.get(Calendar.DAY_OF_MONTH)
-        val eMonth = months[endCal.get(Calendar.MONTH)]
-        val eYear = endCal.get(Calendar.YEAR)
-        return "$sDay-${eDay}${eMonth}$eYear"
+    private fun downloadBytes(urlString: String): ByteArray {
+        val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000
+            readTimeout = 25000
+            requestMethod = "GET"
+        }
+        return try {
+            if (conn.responseCode !in 200..299) error("Gagal mengunduh file (HTTP ${conn.responseCode})")
+            conn.inputStream.use { it.readBytes() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun setControlsEnabled(enabled: Boolean) {
+        binding.btnExportXlsx.isEnabled = enabled
+        binding.btnStartDate.isEnabled = enabled
+        binding.btnEndDate.isEnabled = enabled
+        binding.chipToday.isEnabled = enabled
+        binding.chip7Days.isEnabled = enabled
+        binding.chipThisMonth.isEnabled = enabled
+        binding.chipCustom.isEnabled = enabled
+    }
+
+    private fun showError(msg: String) {
+        binding.tvErrorMessage.text = msg
+        binding.layoutErrorBanner.isVisible = true
+    }
+
+    private fun buildDefaultFileName(
+        startDate: String,
+        endDate: String,
+        sheets: List<ReportOptionItem>
+    ): String {
+        val periodPart = if (startDate == endDate) startDate else "${startDate}_sd_${endDate}"
+        val prefix = if (sheets.size == 1) sheets.first().filePrefix else "Laporan"
+        return "${prefix}_${periodPart}.xlsx"
+    }
+
+    private fun formatSize(bytes: Long): String {
+        val kb = bytes / 1024.0
+        return if (kb < 1024.0) String.format(Locale.US, "%.1f KB", kb.coerceAtLeast(0.1))
+        else String.format(Locale.US, "%.2f MB", kb / 1024.0)
     }
 
     private fun refreshData() {
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // TODO: Replace with Retrofit API sync call when CI4 backend hosting is live
-                delay(300L)
-                if (_binding == null) return@launch
-                if (activePreset == PeriodPreset.CUSTOM) {
-                    updatePresetChipStyles()
-                    updateDateLabels()
-                    binding.layoutErrorBanner.isVisible = false
-                } else {
-                    applyPreset(activePreset)
-                }
+                delay(200L)
+                if (_binding != null) applyPreset(activePreset)
             } finally {
                 _binding?.swipeRefresh?.isRefreshing = false
             }
